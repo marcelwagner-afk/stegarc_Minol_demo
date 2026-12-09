@@ -12,7 +12,7 @@ let meta = store.get('meta', null), tech = store.get('tech', null), jobs = store
 let clientId = store.get('client', null);
 if (!clientId) { clientId = 'c' + Math.random().toString(36).slice(2, 10); store.set('client', clientId); }
 let openId = null, lastErr = store.get('errs', {});
-const MAT = {HKV:'Heizkostenverteiler', RWM:'Rauchwarnmelder', WZ:'Wasserzähler'};
+const MAT = {HKV:'Heizkostenverteiler', RWM:'Rauchwarnmelder', WZ:'Wasserzähler', WMZ:'Wärmezähler', GW:'Gateway'};
 
 async function api(path, body) {
   const r = await fetch(path, {method: body ? 'POST' : 'GET', body: body && JSON.stringify(body),
@@ -84,7 +84,7 @@ async function refresh() {
 
 function pickTech() {
   const ts = meta?.technicians || [];
-  $('#title').textContent = 'Techniker-App';
+  $('#title').textContent = 'Servicepartner';
   $('#main').innerHTML = `<div class="job"><h3>Wer bist du?</h3><p class="small muted">Testzugang, später Anmeldung über Entra ID oder Partnerkonto.</p>
    ${ts.map(t => `<button class="big" data-t="${esc(t.id)}" style="margin-top:8px">${esc(t.name)} · ${esc(meta.partners.find(p => p.id === t.partner_id)?.name)}</button>`).join('') || '<p>Bitte einmal online öffnen.</p>'}</div>`;
   $('#main').onclick = e => { const b = e.target.closest('[data-t]'); if (!b) return; tech = ts.find(t => t.id === b.dataset.t); store.set('tech', tech); refresh(); };
@@ -139,7 +139,7 @@ function renderJob(j) {
   } else body = `<p><b>${j.done_at || l.completed ? 'Abgeschlossen' + (j.done_at ? ', an SAP gemeldet.' : ', wird übertragen.') : esc(j.status)}</b></p>`;
   $('#main').innerHTML = `<button id="back">← Alle Aufträge</button><div class="job"><h3>${esc(j.id)} · ${esc(p.street)}</h3>
    <p class="small muted">${esc(p.plz)} ${esc(p.city)} · ${esc(p.kind)}, ${p.units} Einheiten<br>${esc(p.access_note || '')}<br>Kunde: ${esc(j.customer)}</p>
-   <p class="small">${j.items.map(i => i.qty + ' ' + MAT[i.material]).join(', ')}</p>
+   <p class="small"><b>${esc(j.service || '')}</b><br>${j.items.map(i => i.qty + ' ' + MAT[i.material]).join(', ')}</p>
    ${lastErr[j.id] ? `<p class="q">${esc(lastErr[j.id])}</p>` : ''}<p class="msg" id="m"></p>${body}</div>
    ${[...(j.devices || []), ...((l.devices) || [])].length ? `<div class="job"><h4>Erfasste Geräte</h4>${[...(j.devices || []), ...(l.devices || [])].slice(-12).reverse().map(d => `<div class="dev"><span>${esc(d.serial)}</span><span class="muted">${esc(d.unit || '')}</span></div>`).join('')}</div>` : ''}`;
   $('#back').onclick = () => { openId = null; render(); };

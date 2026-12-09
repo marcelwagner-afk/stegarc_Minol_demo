@@ -66,7 +66,7 @@ function renderOrder(o) {
     ${mp.lines.map(l => `<tr><td>${esc(l.name)}</td><td>${l.need}</td><td>${l.home_qty}</td><td>${l.transfer ? esc(l.transfer.qty + ' aus ' + l.transfer.from_name) : 'reicht'}</td></tr>`).join('')}</table>
     <div class="row" style="margin-top:10px">${mp.feasible ? '<button class="pri" data-a="transfer">Umlagerung in SAP buchen</button>' : ''}<button data-a="recheck">Bestand neu prüfen</button></div></div>`;
   } else if (o.step === 5) {
-    act = `<div class="box"><h4>Partner zuweisen</h4><table><tr><th>Partner</th><th>Score</th><th>Auslastung frei</th><th></th></tr>
+    act = `<div class="box"><h4>Servicepartner zuweisen</h4><table><tr><th>Servicepartner</th><th>Score</th><th>Auslastung frei</th><th></th></tr>
     ${o.partner_proposals.map(x => `<tr><td>${esc(x.partner.name)}<div class="small muted">Qualität ${Math.round(x.partner.quality*100)} %${x.reasons.length ? ' · ' + esc(x.reasons.join(', ')) : ''}</div></td><td>${x.score}</td><td>${Math.round(x.free_ratio*100)} %</td>
     <td>${x.eligible ? `<button class="pri" data-a="partner" data-p="${esc(x.partner.id)}">Zuweisen</button>` : '<span class="small muted">nicht zulässig</span>'}</td></tr>`).join('') || '<tr><td colspan=4>Kein Partner deckt die Region ab</td></tr>'}</table></div>`;
   } else if (o.step === 6 && !o.appointment) {
@@ -83,9 +83,9 @@ function renderOrder(o) {
   $('#detail').innerHTML = `<div class="row" style="justify-content:space-between"><h2>${esc(o.id)} · ${esc(p.street)}, ${esc(p.city)}</h2><span class="small muted">${esc(o.status)}</span></div>
    ${stepBar(o)}<div class="small muted">Schritt ${o.step} von 9: ${esc(o.step_name)}</div>
    <dl class="facts"><dt>Kunde</dt><dd>${esc(o.customer)}</dd><dt>Objekt</dt><dd>${esc(p.kind)}, ${p.units} Einheiten · ${esc(p.access_note || 'kein Zugangshinweis')}</dd>
-   <dt>Positionen</dt><dd>${o.items.map(i => esc(i.qty + ' ' + META.materials[i.material])).join(', ')}</dd>
+   <dt>Leistung</dt><dd>${esc(o.service || '–')}</dd><dt>Geräte</dt><dd>${o.items.map(i => esc(i.qty + ' ' + META.short[i.material])).join(', ')}</dd>
    <dt>SAP</dt><dd>Kundenauftrag ${esc(o.sap_sales_order || '–')} · Serviceauftrag ${esc(o.sap_service_order || '–')}</dd>
-   <dt>Partner</dt><dd>${esc(o.partner?.name || '–')}${o.technician ? ' · ' + esc(o.technician.name) : ''}</dd><dt>Termin</dt><dd>${esc(fmt(o.appointment))}${o.appointment_confirmed ? ' (bestätigt)' : ''}</dd></dl>
+   <dt>Servicepartner</dt><dd>${esc(o.partner?.name || '–')}${o.technician ? ' · ' + esc(o.technician.name) : ''}</dd><dt>Termin</dt><dd>${esc(fmt(o.appointment))}${o.appointment_confirmed ? ' (bestätigt)' : ''}</dd></dl>
    ${act}<p class="msg" id="omsg"></p>
    <div class="row"><button id="cp">Copilot: nächster Schritt</button></div><div id="cpout"></div>
    <h4 style="margin:18px 0 8px">Verlauf</h4>${o.events.slice().reverse().map(e => `<div class="ev ${esc(e.kind)}"><b>${esc(fmt(e.ts))}</b> · ${esc(e.actor)} · <span class="sys" data-s="${esc(e.system)}">${esc(e.system)}</span><br>${esc(e.text)}</div>`).join('')}`;
@@ -120,7 +120,7 @@ $('#board').onclick = e => { const b = e.target.closest('.item'); if (b) { sel =
 async function loadQuotes() {
   const qs = await api('/api/quotes');
   $('#quotes').innerHTML = qs.map(q => `<tr><td><b>${esc(q.id)}</b></td><td>${esc(q.customer)}<div class="small muted">${esc(q.street)}, ${esc(q.city)} · ${esc(q.kind)} ${q.units} E.</div></td>
-    <td>${q.items.map(i => esc(i.qty + ' ' + i.material)).join(', ')}</td><td>${esc(q.status)}</td>
+    <td>${esc(q.service || '')}<div class="small muted">${q.items.map(i => esc(i.qty + ' ' + (META.short[i.material] || i.material))).join(', ')}</div></td><td>${esc(q.status)}</td>
     <td>${q.status === 'offen' ? `<button class="pri" data-q="${esc(q.id)}">Annehmen</button>` : ''}</td></tr>`).join('');
 }
 $('#quotes').onclick = async e => {
@@ -133,8 +133,8 @@ $('#quotes').onclick = async e => {
 $('#qform').onsubmit = async e => {
   e.preventDefault();
   const v = id => $('#q_' + id).value.trim();
-  const items = ['HKV','RWM','WZ'].map(m => ({material:m, qty:+v(m) || 0})).filter(i => i.qty > 0);
-  try { const r = await api('/api/portal/quotes', {customer:v('customer'), street:v('street'), plz:v('plz'), city:v('city'), kind:v('kind'), units:+v('units') || 0, access_note:v('access'), items});
+  const items = ['HKV','RWM','WZ','WMZ','GW'].map(m => ({material:m, qty:+v(m) || 0})).filter(i => i.qty > 0);
+  try { const r = await api('/api/portal/quotes', {customer:v('customer'), street:v('street'), plz:v('plz'), city:v('city'), kind:v('kind'), units:+v('units') || 0, access_note:v('access'), service:v('service'), items});
     $('#qmsg').className = 'msg ok'; $('#qmsg').textContent = `${r.id} angelegt`; loadQuotes();
   } catch (err) { $('#qmsg').className = 'msg err'; $('#qmsg').textContent = err.message; }
 };
@@ -159,11 +159,11 @@ async function loadStamm() {
   const st = await api('/api/stock');
   $('#stock').innerHTML = '<tr><th>Lager</th><th>Material</th><th>Bestand</th></tr>' + st.map(s => `<tr><td>${esc(s.name)}</td><td>${esc(META.materials[s.material])}</td><td>${s.qty}</td></tr>`).join('');
   META = await api('/api/meta');
-  $('#partners').innerHTML = '<tr><th>Partner</th><th>PLZ-Gebiete</th><th>Kapazität/Woche</th><th>Offen</th><th>Qualität</th><th>Gewerbe</th></tr>' + META.partners.map(p => `<tr><td>${esc(p.name)}</td><td>${esc(p.regions)}</td><td>${p.capacity_week}</td><td>${p.open_jobs}</td><td>${Math.round(p.quality*100)} %</td><td>${p.commercial ? 'ja' : 'nein'}</td></tr>`).join('');
+  $('#partners').innerHTML = '<tr><th>Servicepartner</th><th>PLZ-Gebiete</th><th>Kapazität/Woche</th><th>Offen</th><th>Qualität</th><th>Gewerbe</th></tr>' + META.partners.map(p => `<tr><td>${esc(p.name)}</td><td>${esc(p.regions)}</td><td>${p.capacity_week}</td><td>${p.open_jobs}</td><td>${Math.round(p.quality*100)} %</td><td>${p.commercial ? 'ja' : 'nein'}</td></tr>`).join('');
 }
 
 (async () => {
-  try { META = await api('/api/meta'); $('#status').textContent = `SAP: ${META.sap} · KI: ${META.llm || 'regelbasiert'}`; show(); }
+  try { META = await api('/api/meta'); $('#q_service').innerHTML = META.services.map(x => `<option>${esc(x)}</option>`).join(''); $('#status').textContent = `SAP: ${META.sap} · KI: ${META.llm || 'regelbasiert'}`; show(); }
   catch (e) { $('#status').textContent = 'Server nicht erreichbar: ' + e.message; }
   setInterval(() => { if (!document.hidden && location.hash.slice(1) !== 'zcode' && location.hash.slice(1) !== 'portal') show(); }, 15000);
 })();

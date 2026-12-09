@@ -22,7 +22,12 @@ STEPS = [
     (9, "Zurück in SAP", "S/4 Service"),
 ]
 STEP_NAME = {n: t for n, t, _ in STEPS}
-MATERIAL = {"HKV": "Heizkostenverteiler", "RWM": "Rauchwarnmelder", "WZ": "Wasserzähler"}
+MATERIAL = {"HKV": "Funk-Heizkostenverteiler minometer M8 radio", "WMZ": "Funk-Wärmezähler minocal C5",
+            "WZ": "Funk-Wasserzähler", "RWM": "Funk-Rauchwarnmelder minoprotect 4 radio",
+            "GW": "Minol Connect Gateway"}
+SHORT = {"HKV": "Heizkostenverteiler", "WMZ": "Wärmezähler", "WZ": "Wasserzähler", "RWM": "Rauchwarnmelder", "GW": "Gateway"}
+SERVICES = ["Umrüstung auf Funk", "Erstausstattung Neubau", "B.One Rauchwarnmelderservice", "Geräte-Wartungsservice",
+            "Geräte-Mietservice"]
 
 
 class RuleError(Exception):
@@ -49,18 +54,20 @@ def set_step(con, oid, step, status, **fields):
 
 
 # ---------- Schritt 1: Anfrage im Portal ----------
-def create_quote(con, customer, property_data, items, actor="Portal"):
+def create_quote(con, customer, property_data, items, actor="Portal", service="Umrüstung auf Funk"):
     missing = [k for k in ("street", "plz", "city", "kind", "units") if not property_data.get(k)]
     if missing:
         raise RuleError("Objektangaben unvollständig: " + ", ".join(missing))
     if not items or any(i.get("material") not in MATERIAL or int(i.get("qty", 0)) <= 0 for i in items):
-        raise RuleError("Positionen unvollständig: Material HKV, RWM oder WZ mit Menge > 0")
+        raise RuleError("Positionen unvollständig: mindestens ein Gerät mit Menge > 0")
+    if service not in SERVICES:
+        raise RuleError("Leistung unbekannt")
     pid = "O-" + str(1000 + con.execute("SELECT COUNT(*) FROM properties").fetchone()[0] + 1)
     con.execute("INSERT INTO properties VALUES(?,?,?,?,?,?,?,?)",
                 (pid, property_data["street"], property_data["plz"], property_data["city"], property_data["kind"],
                  int(property_data["units"]), customer, property_data.get("access_note", "")))
     qid = f"ANG-{2200 + con.execute('SELECT COUNT(*) FROM quotes').fetchone()[0] + 1}"
-    con.execute("INSERT INTO quotes VALUES(?,?,?,?,?,?)", (qid, pid, customer, json.dumps(items), "offen", db.now()))
+    con.execute("INSERT INTO quotes VALUES(?,?,?,?,?,?,?)", (qid, pid, customer, json.dumps(items), "offen", db.now(), service))
     return qid
 
 
@@ -73,9 +80,9 @@ def accept_quote(con, qid, actor="Innendienst"):
         raise RuleError(f"Angebot ist bereits {q['status']}")
     items = json.loads(q["items"])
     oid = f"MO-{48200 + con.execute('SELECT COUNT(*) FROM orders').fetchone()[0] + 13}"
-    con.execute("""INSERT INTO orders(id,quote_id,property_id,customer,items,step,status,created_at,updated_at)
-                   VALUES(?,?,?,?,?,?,?,?,?)""", (oid, qid, q["property_id"], q["customer"], json.dumps(items),
-                                                 1, "neu", db.now(), db.now()))
+    con.execute("""INSERT INTO orders(id,quote_id,property_id,customer,items,step,status,created_at,updated_at,service)
+                   VALUES(?,?,?,?,?,?,?,?,?,?)""", (oid, qid, q["property_id"], q["customer"], json.dumps(items),
+                                                 1, "neu", db.now(), db.now(), q["service"]))
     con.execute("UPDATE quotes SET status='angenommen' WHERE id=?", (qid,))
     log(con, oid, 1, actor, f"Angebot {qid} angenommen", system="Portal")
     sap = adapter()
@@ -109,7 +116,7 @@ def material_plan(con, oid):
     for it in o["items"]:
         have = (db.row(con, "SELECT qty FROM stock WHERE warehouse_id=? AND material=?", home["id"], it["material"])
                 or {"qty": 0})["qty"]
-        line = {"material": it["material"], "name": MATERIAL[it["material"]], "need": it["qty"],
+        line = {"material": it["material"], "name": SHORT[it["material"]], "need": it["qty"],
                 "home": home["id"], "home_qty": have, "transfer": None}
         if have < it["qty"]:
             missing = it["qty"] - have
@@ -199,7 +206,7 @@ def assign_partner(con, oid, partner_id, actor="Disposition"):
         raise RuleError("Partner nicht zulässig: " + ", ".join(prop["reasons"]))
     con.execute("UPDATE partners SET open_jobs=open_jobs+1 WHERE id=?", (partner_id,))
     set_step(con, oid, 6, "Wartet auf Partner", partner_id=partner_id)
-    log(con, oid, 5, actor, f"Partner {prop['partner']['name']} zugewiesen (Score {prop['score']})")
+    log(con, oid, 5, actor, f"Servicepartner {prop['partner']['name']} zugewiesen (Score {prop['score']})")
 
 
 # ---------- Schritt 6: Annahme und Termin ----------
@@ -255,7 +262,7 @@ def add_device(con, oid, kind, serial, unit, actor, ts=None):
     have = con.execute("SELECT COUNT(*) FROM devices WHERE order_id=? AND kind=?", (oid, kind)).fetchone()[0]
     need = sum(i["qty"] for i in o["items"] if i["material"] == kind)
     if have >= need:
-        raise RuleError(f"Alle {need} {MATERIAL[kind]} sind bereits erfasst")
+        raise RuleError(f"Alle {need} {SHORT[kind]} sind bereits erfasst")
     serial = serial.strip().upper()
     if len(serial) < 6:
         raise RuleError("Gerätenummer zu kurz")
@@ -264,7 +271,7 @@ def add_device(con, oid, kind, serial, unit, actor, ts=None):
                     (oid, kind, serial, unit, ts or db.now()))
     except Exception:
         raise RuleError(f"Gerät {serial} ist bereits erfasst")
-    log(con, oid, 8, actor, f"{MATERIAL[kind]} {serial} in {unit or 'Objekt'} erfasst", system="Mobile App")
+    log(con, oid, 8, actor, f"{SHORT[kind]} {serial} in {unit or 'Objekt'} erfasst", system="Mobile App")
 
 
 def add_photo(con, oid, unit, name, data, actor, ts=None):

@@ -1,28 +1,31 @@
 <!doctype html>
 <html lang="de"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
-<title>Minol Montageplattform</title>
+<title>Brunata Minol Montageplattform</title>
 <link rel="preconnect" href="https://fonts.googleapis.com">
-<link href="https://fonts.googleapis.com/css2?family=Red+Hat+Display:wght@500;700;800&family=Red+Hat+Text:wght@400;500;700&display=swap" rel="stylesheet">
+<link href="https://fonts.googleapis.com/css2?family=Source+Sans+3:wght@400;600;700&display=swap" rel="stylesheet">
+<link rel="icon" href="/static/icon.svg">
 <link rel="stylesheet" href="/static/style.css">
 <style>
-header{background:var(--navy);color:#fff;padding-top:calc(env(safe-area-inset-top,0px) + 12px)}
+header{background:#fff;color:var(--ink);padding-top:calc(env(safe-area-inset-top,0px) + 14px);border-bottom:1px solid var(--line);box-shadow:0 2px 10px rgba(0,0,0,.04)}
 .hrow{display:flex;flex-wrap:wrap;gap:10px 24px;align-items:center;justify-content:space-between}
-header h1{font-size:22px}
-header .st{font-size:13px;color:#c9d3ee}
-header select{width:auto;background:#14295e;color:#fff;border-color:#2b3e70}
+header h1{font-size:20px;font-weight:600}
+header .st{font-size:13px;color:var(--soft)}
+header select{width:auto}
 nav{display:flex;gap:2px;overflow-x:auto;margin-top:10px;scrollbar-width:none}
-nav a{flex:none;color:#c9d3ee;text-decoration:none;padding:10px 14px;font-weight:700;border-radius:6px 6px 0 0}
-nav a[aria-current=page]{background:var(--bg);color:var(--ink)}
+nav a{flex:none;color:var(--ink);text-decoration:none;padding:10px 14px 12px;font-weight:600;border-bottom:3px solid transparent}
+nav a:hover{color:var(--mag)}
+nav a[aria-current=page]{color:var(--mag);border-bottom-color:var(--mag)}
+.redbar{height:6px;background:var(--mag)}
 main{padding-block:20px 40px}
 .split{display:grid;grid-template-columns:minmax(0,380px) minmax(0,1fr);gap:20px;align-items:start}
-.kpis{display:grid;grid-template-columns:repeat(auto-fit,minmax(8.5em,1fr));gap:1px;background:var(--line);border:1px solid var(--line);border-radius:10px;overflow:hidden;margin-bottom:18px}
-.kpis div{background:var(--bg);padding:10px 14px}.kpis b{display:block;font:800 26px/1.1 "Red Hat Display",sans-serif}.kpis span{font-size:13px;color:var(--soft)}
+.kpis{display:grid;grid-template-columns:repeat(auto-fit,minmax(8.5em,1fr));gap:12px;margin-bottom:20px}
+.kpis div{background:var(--panel);padding:12px 16px;border-radius:0 0 16px 0;border-top:3px solid var(--mag)}.kpis b{display:block;font:700 30px/1.1 "Source Sans 3",sans-serif;color:var(--mag)}.kpis span{font-size:13px;color:var(--soft)}
 .list{display:grid;gap:6px}
 .item{display:block;width:100%;text-align:left;font-weight:500;padding:10px 12px;border-radius:8px;min-height:0}
-.item b{display:block}.item[aria-pressed=true]{border-color:var(--mag);background:var(--magsoft)}
+.item{color:var(--ink);border-color:var(--line);background:#fff}.item b{display:block}.item[aria-pressed=true]{border-color:var(--mag);background:var(--magsoft)}
 .item .flag{float:right;font-size:12px;font-weight:700;color:var(--mag)}
 .steps{display:grid;grid-template-columns:repeat(9,minmax(0,1fr));gap:3px;margin:12px 0 4px}
-.steps i{height:8px;border-radius:4px;background:var(--line)}.steps i.d{background:#2a6fdb}.steps i.c{background:var(--mag)}
+.steps i{height:8px;border-radius:4px;background:var(--line)}.steps i.d{background:var(--dark)}.steps i.c{background:var(--mag)}
 .facts{display:grid;grid-template-columns:auto minmax(0,1fr);gap:4px 14px;font-size:14px;margin:12px 0}.facts dt{color:var(--soft)}.facts dd{margin:0}
 .box{border:1px solid var(--mag);background:var(--magsoft);border-radius:10px;padding:14px;margin:14px 0}
 .box h4{margin-bottom:8px}
@@ -30,23 +33,23 @@ main{padding-block:20px 40px}
 .ev.decision{border-color:var(--mag)}.ev.error{border-color:var(--mag);color:var(--mag)}
 .copilot{border-left:3px solid #6b4bd6;background:var(--panel);padding:10px 12px;border-radius:0 8px 8px 0;font-size:14px;margin-top:12px}
 .board{display:grid;grid-template-columns:repeat(9,minmax(150px,1fr));gap:8px;min-width:1400px}
-.col{background:var(--panel);border-radius:10px;padding:8px;min-height:200px}
+.col{background:var(--panel);border-radius:0 0 12px 0;padding:8px;min-height:200px;border-top:3px solid var(--mag)}
 .col h4{font-size:13px;margin:2px 4px 8px}
 .form{display:grid;grid-template-columns:repeat(auto-fit,minmax(12em,1fr));gap:10px}
 textarea.code{font:13px/1.45 ui-monospace,Menlo,monospace;min-height:320px}
-.dec{font:800 22px "Red Hat Display",sans-serif;color:var(--mag)}
+.dec{font:700 24px "Source Sans 3",sans-serif;color:var(--mag)}
 @media(max-width:820px){.split{grid-template-columns:minmax(0,1fr)}}
 </style></head>
 <body>
 <header class="pad">
  <div class="hrow">
-  <h1>Minol Montageplattform</h1>
+  <div class="brand"><img src="/static/logo.svg" alt="Brunata Minol"><span>Montageplattform · Prototyp</span></div>
   <div class="row">
-   <label style="color:#c9d3ee">Rolle<select id="role"><option value="dispo">Disposition Montage</option><option value="service">Kundenservice</option><option value="lead">Leitung IT und Prozesse</option></select></label>
+   <label>Rolle<select id="role"><option value="dispo">Disposition Montage</option><option value="service">Kundenservice</option><option value="lead">Leitung IT und Prozesse</option></select></label>
    <span class="st" id="status"></span>
   </div>
  </div>
- <nav id="nav"><a href="#arbeitsplatz">Arbeitsplatz</a><a href="#board">Montage-Board</a><a href="#portal">Portal und Angebote</a><a href="#zcode">Z-Code-Analyse</a><a href="#stamm">Lager und Partner</a><a href="/mobil" target="_blank" rel="noopener">Techniker-App öffnen</a></nav>
+ <nav id="nav"><a href="#arbeitsplatz">Arbeitsplatz</a><a href="#board">Montage-Board</a><a href="#portal">Portal und Angebote</a><a href="#zcode">Z-Code-Analyse</a><a href="#stamm">Lager und Servicepartner</a><a href="/mobil" target="_blank" rel="noopener">Techniker-App öffnen</a></nav>
 </header>
 <main class="pad">
  <section id="v-arbeitsplatz">
@@ -64,14 +67,17 @@ textarea.code{font:13px/1.45 ui-monospace,Menlo,monospace;min-height:320px}
      <label>Ort<input id="q_city" value="Sindelfingen"></label>
      <label>Objektart<select id="q_kind"><option>MFH</option><option>Gewerbe</option></select></label>
      <label>Einheiten<input id="q_units" type="number" min="1" value="8"></label>
-     <label>Heizkostenverteiler<input id="q_HKV" type="number" min="0" value="16"></label>
-     <label>Rauchwarnmelder<input id="q_RWM" type="number" min="0" value="12"></label>
-     <label>Wasserzähler<input id="q_WZ" type="number" min="0" value="0"></label>
+     <label style="grid-column:1/-1">Leistung<select id="q_service"></select></label>
+     <label>Funk-Heizkostenverteiler minometer M8 radio<input id="q_HKV" type="number" min="0" value="16"></label>
+     <label>Funk-Rauchwarnmelder minoprotect 4 radio<input id="q_RWM" type="number" min="0" value="12"></label>
+     <label>Funk-Wasserzähler<input id="q_WZ" type="number" min="0" value="16"></label>
+     <label>Funk-Wärmezähler minocal C5<input id="q_WMZ" type="number" min="0" value="0"></label>
+     <label>Minol Connect Gateway<input id="q_GW" type="number" min="0" value="1"></label>
      <label style="grid-column:1/-1">Zugang<input id="q_access" value="Hausmeister Mo–Fr 8–12 Uhr"></label>
     </div>
     <div class="row" style="margin-top:12px"><button class="pri">Anfrage anlegen</button><span class="msg" id="qmsg"></span></div>
    </form>
-   <div><h3 style="margin-bottom:8px">Angebote</h3><div class="scroll"><table><thead><tr><th>Angebot</th><th>Kunde und Objekt</th><th>Positionen</th><th>Status</th><th></th></tr></thead><tbody id="quotes"></tbody></table></div><p class="msg" id="amsg"></p></div>
+   <div><h3 style="margin-bottom:8px">Angebote</h3><div class="scroll"><table><thead><tr><th>Angebot</th><th>Kunde und Objekt</th><th>Leistung und Geräte</th><th>Status</th><th></th></tr></thead><tbody id="quotes"></tbody></table></div><p class="msg" id="amsg"></p></div>
   </div>
  </section>
  <section id="v-zcode" hidden>
@@ -84,7 +90,8 @@ textarea.code{font:13px/1.45 ui-monospace,Menlo,monospace;min-height:320px}
    <div id="z_out" class="panel"><div class="empty">Quelltext einfügen und analysieren. Der Code verlässt das System nur, wenn ein externes Sprachmodell konfiguriert ist.</div></div>
   </div>
  </section>
- <section id="v-stamm" hidden><div class="split"><div><h3 style="margin-bottom:8px">Lagerbestand</h3><div class="scroll"><table id="stock"></table></div></div><div><h3 style="margin-bottom:8px">Partner</h3><div class="scroll"><table id="partners"></table></div><p class="small muted">Alle Stammdaten sind synthetisch.</p></div></div></section>
+ <section id="v-stamm" hidden><div class="split"><div><h3 style="margin-bottom:8px">Lagerbestand</h3><div class="scroll"><table id="stock"></table></div></div><div><h3 style="margin-bottom:8px">Servicepartner</h3><div class="scroll"><table id="partners"></table></div><p class="small muted">Alle Stammdaten sind synthetisch.</p></div></div></section>
 </main>
+<footer class="pad small muted" style="border-top:1px solid var(--line);padding-block:14px">Prototyp für Brunata Minol, erstellt von STEGARC. Alle Aufträge, Objekte, Servicepartner und Bestände sind Testdaten. Logo und Produktnamen: Brunata Minol.</footer>
 <script src="/static/app.js"></script>
 </body></html>

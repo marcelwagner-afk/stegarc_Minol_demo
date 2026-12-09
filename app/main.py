@@ -12,7 +12,7 @@ from .sap import adapter
 
 STATIC = os.path.join(os.path.dirname(__file__), "..", "static")
 TEAMS = os.path.join(os.path.dirname(__file__), "..", "teams")
-app = FastAPI(title="Minol Montageplattform (Prototyp)", version="0.1")
+app = FastAPI(title="Brunata Minol Montageplattform (Prototyp)", version="0.1")
 db.init()
 
 
@@ -59,7 +59,7 @@ def order_view(con, oid):
 @app.get("/api/meta")
 def meta():
     with db.tx() as con:
-        return {"steps": wf.STEPS, "materials": wf.MATERIAL, "sap": adapter().name, "llm": llm.available(),
+        return {"steps": wf.STEPS, "materials": wf.MATERIAL, "short": wf.SHORT, "services": wf.SERVICES, "sap": adapter().name, "llm": llm.available(),
                 "partners": db.rows(con, "SELECT * FROM partners"),
                 "technicians": db.rows(con, "SELECT * FROM technicians"),
                 "warehouses": db.rows(con, "SELECT * FROM warehouses")}
@@ -94,13 +94,14 @@ class QuoteIn(BaseModel):
     kind: str = "MFH"
     units: int = 0
     access_note: str = ""
+    service: str = "Umrüstung auf Funk"
     items: list[dict]
 
 
 @app.post("/api/portal/quotes")
 def portal_quote(q: QuoteIn, req: Request):
     with db.tx() as con:
-        qid = wf.create_quote(con, q.customer, q.model_dump(), q.items, actor(req, "Portal"))
+        qid = wf.create_quote(con, q.customer, q.model_dump(), q.items, actor(req, "Portal"), q.service)
         return {"id": qid}
 
 

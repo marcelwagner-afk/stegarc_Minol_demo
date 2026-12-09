@@ -1,23 +1,25 @@
 <!doctype html>
 <html lang="de"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
-<title>Minol Techniker</title>
-<meta name="theme-color" content="#0b1f4b">
+<title>Minol Servicepartner</title>
+<meta name="theme-color" content="#dd181e">
+<link href="https://fonts.googleapis.com/css2?family=Source+Sans+3:wght@400;600;700&display=swap" rel="stylesheet">
 <link rel="manifest" href="/static/manifest.webmanifest">
 <link rel="apple-touch-icon" href="/static/icon.svg">
 <meta name="apple-mobile-web-app-capable" content="yes">
 <link rel="stylesheet" href="/static/style.css">
 <style>
 body{max-width:640px;margin:0 auto}
-header{background:var(--navy);color:#fff;padding:calc(env(safe-area-inset-top,0px) + 12px) 16px 12px;position:sticky;top:0;z-index:2}
-header h1{font-size:19px}
+header{background:#fff;padding:calc(env(safe-area-inset-top,0px) + 10px) 16px 10px;position:sticky;top:0;z-index:2;border-bottom:4px solid var(--mag);display:flex;flex-wrap:wrap;align-items:center;gap:4px 12px}
+header img{height:30px}
+header h1{font-size:17px;font-weight:600;flex:1}
 .net{display:inline-block;font-size:12px;font-weight:700;border-radius:3px;padding:1px 7px;margin-top:4px}
 .net.on{background:#4fd3a0;color:#052b1d}.net.off{background:#ffd25e;color:#3b2a00}
 main{padding:12px 16px calc(env(safe-area-inset-bottom,0px) + 24px);display:grid;gap:12px}
-.job{border:1px solid var(--line);border-radius:12px;padding:14px;background:var(--bg)}
+.job{border:1px solid var(--line);border-radius:0 0 16px 0;padding:14px;background:var(--bg);color:var(--ink);border-left:4px solid var(--mag)}
 .job h3{font-size:17px;margin-bottom:2px}
 .big{width:100%;min-height:50px;font-size:16px}
 .cnt{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:8px;margin:10px 0}
-.cnt div{background:var(--panel);border-radius:8px;padding:8px;text-align:center}.cnt b{display:block;font:800 22px "Red Hat Display",sans-serif}
+.cnt div{background:var(--panel);border-radius:0 0 12px 0;padding:8px;text-align:center}.cnt b{display:block;font:700 24px "Source Sans 3",sans-serif;color:var(--mag)}
 .cnt .ok b{color:var(--ok)}
 video{width:100%;border-radius:10px;background:#000}
 canvas#sig{width:100%;height:150px;border:1px dashed var(--soft);border-radius:10px;touch-action:none;background:var(--bg)}
@@ -25,7 +27,7 @@ canvas#sig{width:100%;height:150px;border:1px dashed var(--soft);border-radius:1
 .q{font-size:13px;color:var(--warn);font-weight:700}
 </style></head>
 <body>
-<header><h1 id="title">Techniker-App</h1><span class="net" id="net"></span> <span class="small" id="qinfo" style="color:#c9d3ee"></span></header>
+<header><img src="/static/logo.svg" alt="Brunata Minol"><h1 id="title">Servicepartner</h1><span class="net" id="net"></span><span class="small muted" id="qinfo" style="flex-basis:100%"></span></header>
 <main id="main"></main>
 <script src="/static/mobile.js"></script>
 </body></html>

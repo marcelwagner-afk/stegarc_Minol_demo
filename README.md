@@ -1,7 +1,7 @@
-# Minol Montageplattform (Prototyp)
+# Brunata Minol Montageplattform (Prototyp)
 
 Funktionaler Prototyp für das Folgegespräch mit Brunata Minol am 21.12.2026.
-Alle Stammdaten (Partner, Lager, Objekte, Aufträge) sind **synthetisch**.
+Alle Stammdaten (Servicepartner, Lager, Objekte, Aufträge) sind **synthetisch**. Gestaltung, Logo und Produktnamen (minometer M8 radio, minocal C5, minoprotect 4 radio, Minol Connect) nach minol.de, nur für die Präsentation bei Brunata Minol.
 
 ## Was funktioniert
 

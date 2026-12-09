@@ -22,12 +22,12 @@ CREATE TABLE IF NOT EXISTS technicians(id TEXT PRIMARY KEY, partner_id TEXT, nam
 CREATE TABLE IF NOT EXISTS properties(id TEXT PRIMARY KEY, street TEXT, plz TEXT, city TEXT, kind TEXT,
   units INTEGER, contact TEXT, access_note TEXT);
 CREATE TABLE IF NOT EXISTS quotes(id TEXT PRIMARY KEY, property_id TEXT, customer TEXT, items TEXT,
-  status TEXT, created_at TEXT);
+  status TEXT, created_at TEXT, service TEXT);
 CREATE TABLE IF NOT EXISTS orders(id TEXT PRIMARY KEY, quote_id TEXT, property_id TEXT, customer TEXT,
   items TEXT, step INTEGER, status TEXT, sap_sales_order TEXT, sap_service_order TEXT,
   warehouse_id TEXT, transfer_from TEXT, partner_id TEXT, technician_id TEXT, appointment TEXT,
   appointment_confirmed INTEGER DEFAULT 0, signature TEXT, blocked_reason TEXT,
-  created_at TEXT, updated_at TEXT, done_at TEXT);
+  created_at TEXT, updated_at TEXT, done_at TEXT, service TEXT);
 CREATE TABLE IF NOT EXISTS devices(id INTEGER PRIMARY KEY AUTOINCREMENT, order_id TEXT, kind TEXT,
   serial TEXT, unit TEXT, scanned_at TEXT, UNIQUE(order_id, serial));
 CREATE TABLE IF NOT EXISTS photos(id INTEGER PRIMARY KEY AUTOINCREMENT, order_id TEXT, unit TEXT,
@@ -100,9 +100,9 @@ def seed(con):
         ("WH-WEST", "Lager West (Köln)", "50"),
     ])
     stock = {
-        "WH-SUED": {"HKV": 400, "RWM": 4, "WZ": 120},
-        "WH-MITTE": {"HKV": 250, "RWM": 300, "WZ": 80},
-        "WH-WEST": {"HKV": 180, "RWM": 150, "WZ": 40},
+        "WH-SUED": {"HKV": 400, "RWM": 4, "WZ": 120, "WMZ": 30, "GW": 12},
+        "WH-MITTE": {"HKV": 250, "RWM": 300, "WZ": 80, "WMZ": 60, "GW": 20},
+        "WH-WEST": {"HKV": 180, "RWM": 150, "WZ": 40, "WMZ": 25, "GW": 8},
     }
     con.executemany("INSERT INTO stock VALUES(?,?,?)",
                     [(w, m, q) for w, ms in stock.items() for m, q in ms.items()])
@@ -131,9 +131,11 @@ def seed(con):
          "Mieter Whg. 2 ist am Termin verreist.", "offen", None, now()),
     ])
     # Ein Angebot im Portal, das noch nicht angenommen ist
-    con.execute("INSERT INTO quotes VALUES(?,?,?,?,?,?)",
+    con.execute("INSERT INTO quotes VALUES(?,?,?,?,?,?,?)",
                 ("ANG-2207", "O-1001", "Hausverwaltung Beispiel",
-                 json.dumps([{"material": "HKV", "qty": 14}, {"material": "RWM", "qty": 9}]), "offen", now()))
-    con.execute("INSERT INTO quotes VALUES(?,?,?,?,?,?)",
+                 json.dumps([{"material": "HKV", "qty": 14}, {"material": "RWM", "qty": 9}]), "offen", now(),
+                 "Umrüstung auf Funk"))
+    con.execute("INSERT INTO quotes VALUES(?,?,?,?,?,?,?)",
                 ("ANG-2211", "O-1004", "Wohnbau Muster eG",
-                 json.dumps([{"material": "RWM", "qty": 22}, {"material": "WZ", "qty": 22}]), "offen", now()))
+                 json.dumps([{"material": "RWM", "qty": 22}, {"material": "WZ", "qty": 22}, {"material": "GW", "qty": 1}]),
+                 "offen", now(), "B.One Rauchwarnmelderservice"))
