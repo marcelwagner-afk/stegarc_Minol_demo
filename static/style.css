@@ -6,7 +6,7 @@ h1,h2,h3,h4{font-family:"Source Sans 3","Source Sans Pro",system-ui,sans-serif;f
 .pad{padding-left:max(3vw,16px,env(safe-area-inset-left,0px));padding-right:max(3vw,16px,env(safe-area-inset-right,0px))}
 .muted{color:var(--soft)}.small{font-size:13px}
 .sys{display:inline-block;font-size:12px;font-weight:700;color:#fff;border-radius:3px;padding:0 6px;margin:2px 4px 0 0;white-space:nowrap;background:#7a8399}
-.sys[data-s="S/4HANA"],.sys[data-s="S/4 Service"]{background:#3a5f8f}.sys[data-s="Plattform"],.sys[data-s="Mobile App"]{background:var(--mag)}
+.sys[data-s="SAP"],.sys[data-s="S/4HANA"],.sys[data-s="S/4 Service"]{background:#3a5f8f}.sys[data-s="STEGARC"]{background:#6a45f0}.sys[data-s="STEGARC App"]{background:#8f74f5}.sys[data-s="Portal"]{background:#8a8a8a}
 .sys[data-s="Dynamics 365"]{background:#0e8a8a}.sys[data-s="Zendesk"]{background:#b3661b}.sys[data-s="Snowflake"]{background:#2a9bd6}.sys[data-s="Outlook"]{background:#6b4bd6}
 button{font:600 15px "Source Sans 3","Source Sans Pro",sans-serif;border:1px solid var(--mag);background:#fff;color:var(--mag);border-radius:0 0 12px 0;padding:9px 14px;min-height:40px;cursor:pointer}
 button:hover{background:var(--magsoft)}button:disabled{opacity:.5;cursor:default}

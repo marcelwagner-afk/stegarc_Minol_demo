@@ -18,12 +18,12 @@ const sys = l => (l || []).map(s => `<span class="sys" data-s="${esc(s)}">${esc(
 const fmt = t => t ? new Date(t).toLocaleString('de-DE', {dateStyle:'short', timeStyle:'short'}) : '–';
 
 /* Routing */
-const views = ['arbeitsplatz','board','portal','zcode','stamm'];
+const views = ['start','arbeitsplatz','board','portal','abloesung','zcode','stamm'];
 function show() {
-  const v = views.includes(location.hash.slice(1)) ? location.hash.slice(1) : 'arbeitsplatz';
+  const v = views.includes(location.hash.slice(1)) ? location.hash.slice(1) : 'start';
   views.forEach(x => $('#v-' + x).hidden = x !== v);
   document.querySelectorAll('#nav a').forEach(a => a.getAttribute('href') === '#' + v ? a.setAttribute('aria-current','page') : a.removeAttribute('aria-current'));
-  ({arbeitsplatz:loadWork, board:loadBoard, portal:loadQuotes, zcode:()=>{}, stamm:loadStamm})[v]();
+  ({start:loadStart, arbeitsplatz:loadWork, board:loadBoard, portal:loadQuotes, abloesung:loadTransition, zcode:()=>{}, stamm:loadStamm})[v]();
 }
 addEventListener('hashchange', show);
 $('#role').value = role;
@@ -31,6 +31,7 @@ $('#role').onchange = e => { role = e.target.value; try { localStorage.setItem('
 
 /* Arbeitsplatz */
 async function loadWork() {
+  phaseBar();
   const [k, wl] = await Promise.all([api('/api/kpis'), api('/api/worklist?role=' + role)]);
   $('#kpis').innerHTML = [['Aufträge offen', k.open], ['Mit Entscheidung', wl.filter(w => w.action_needed && w.type==='order').length],
     ['Blockiert', k.blocked], ['Abgeschlossen', k.done], ['Ø Tage bis Rückmeldung', k.avg_days ?? '–']]
@@ -47,6 +48,7 @@ async function openItem(type, id) {
   document.querySelectorAll('#worklist .item').forEach(b => b.setAttribute('aria-pressed', b.dataset.id === id));
   if (type === 'order') return renderOrder(await api('/api/orders/' + id));
   if (type === 'quote') { location.hash = 'portal'; return; }
+  if (type === 'recon') { location.hash = 'abloesung'; return; }
   const t = await api('/api/tickets/' + id);
   $('#detail').innerHTML = `<h2>${esc(t.subject)}</h2><dl class="facts"><dt>Ticket</dt><dd>${esc(t.id)}</dd><dt>Kunde</dt><dd>${esc(t.customer)}</dd><dt>Anliegen</dt><dd>${esc(t.body)}</dd>
     <dt>Aufträge</dt><dd>${t.related_orders.map(o => esc(o.id + ' · ' + o.status)).join('<br>') || 'keine'}</dd></dl>${sys(['Zendesk','S/4HANA','Snowflake'])}
@@ -54,7 +56,11 @@ async function openItem(type, id) {
   $('#cp').onclick = () => copilot('ticket', id);
 }
 
-function stepBar(o) { return `<div class="steps">${META.steps.map(([n]) => `<i class="${n < o.step || o.done_at ? 'd' : n === o.step ? 'c' : ''}" title="${n}"></i>`).join('')}</div>`; }
+function stepBar(o) {
+  return `<div class="steps">${META.steps.map(([n, t]) => { const m = (o.systems || {})[n];
+    return `<i class="${m ? 'm-' + m : n === o.step && !o.done_at ? 'c' : ''}" title="${n}. ${esc(t)}: ${esc(MODE_LABEL[m] || 'offen')}"></i>`; }).join('')}</div>
+    <div class="legend" style="margin-top:4px">${['sap','parallel','stegarc','app'].map(m => `<span><i class="m-${m}"></i>${MODE_LABEL[m]}</span>`).join('')}</div>`;
+}
 
 function renderOrder(o) {
   const p = o.property;
@@ -72,8 +78,8 @@ function renderOrder(o) {
   } else if (o.step === 6 && !o.appointment) {
     act = `<div class="box"><h4>Wartet auf Annahme durch ${esc(o.partner?.name)}</h4><p class="small">Der Partner nimmt in der Techniker-App an und schlägt einen Termin vor.</p></div>`;
   } else if (o.step === 6) {
-    const link = `${location.origin}/api/confirm/${encodeURIComponent(o.id)}/${encodeURIComponent(o.confirm_token)}`;
-    act = `<div class="box"><h4>Termin ${esc(fmt(o.appointment))} beim Kunden bestätigen</h4><p class="small">Link für die Hausverwaltung:<br><a href="${esc(link)}" target="_blank" rel="noopener" style="overflow-wrap:anywhere">${esc(link)}</a></p><div class="row"><button data-a="confirm">Telefonisch bestätigt</button></div></div>`;
+    const link = o.confirm_token ? `${location.origin}/api/confirm/${encodeURIComponent(o.id)}/${encodeURIComponent(o.confirm_token)}` : null;
+    act = `<div class="box"><h4>Termin ${esc(fmt(o.appointment))} beim Kunden bestätigen</h4>${link ? `<p class="small">Link für die Hausverwaltung (STEGARC):<br><a href="${esc(link)}" target="_blank" rel="noopener" style="overflow-wrap:anywhere">${esc(link)}</a></p>` : '<p class="small">Terminabstimmung läuft in SAP per Anschreiben (Z_TERMIN_MAIL) und Telefon.</p>'}<div class="row"><button data-a="confirm">Telefonisch bestätigt</button></div></div>`;
   } else if (o.step === 9 && !o.done_at) {
     act = `<div class="box"><h4>Rückmeldung an SAP fehlgeschlagen</h4><p class="small">${esc(o.blocked_reason)}</p><button class="pri" data-a="resend">Erneut senden</button></div>`;
   } else if (o.step >= 7) {
@@ -84,7 +90,7 @@ function renderOrder(o) {
    ${stepBar(o)}<div class="small muted">Schritt ${o.step} von 9: ${esc(o.step_name)}</div>
    <dl class="facts"><dt>Kunde</dt><dd>${esc(o.customer)}</dd><dt>Objekt</dt><dd>${esc(p.kind)}, ${p.units} Einheiten · ${esc(p.access_note || 'kein Zugangshinweis')}</dd>
    <dt>Leistung</dt><dd>${esc(o.service || '–')}</dd><dt>Geräte</dt><dd>${o.items.map(i => esc(i.qty + ' ' + META.short[i.material])).join(', ')}</dd>
-   <dt>SAP</dt><dd>Kundenauftrag ${esc(o.sap_sales_order || '–')} · Serviceauftrag ${esc(o.sap_service_order || '–')}</dd>
+   <dt>Belege</dt><dd>${o.sap_sales_order ? `<span class="sys" data-s="SAP">SAP</span> Kundenauftrag ${esc(o.sap_sales_order)}<br>` : ''}${o.st_sales_order ? `<span class="sys" data-s="STEGARC">STEGARC</span> Kundenauftrag ${esc(o.st_sales_order)}<br>` : ''}${o.sap_service_order ? `<span class="sys" data-s="SAP">SAP</span> Serviceauftrag ${esc(o.sap_service_order)}<br>` : ''}${o.st_service_order ? `<span class="sys" data-s="STEGARC">STEGARC</span> Montageauftrag ${esc(o.st_service_order)}` : ''}</dd>
    <dt>Servicepartner</dt><dd>${esc(o.partner?.name || '–')}${o.technician ? ' · ' + esc(o.technician.name) : ''}</dd><dt>Termin</dt><dd>${esc(fmt(o.appointment))}${o.appointment_confirmed ? ' (bestätigt)' : ''}</dd></dl>
    ${act}<p class="msg" id="omsg"></p>
    <div class="row"><button id="cp">Copilot: nächster Schritt</button></div><div id="cpout"></div>
@@ -162,9 +168,65 @@ async function loadStamm() {
   $('#partners').innerHTML = '<tr><th>Servicepartner</th><th>PLZ-Gebiete</th><th>Kapazität/Woche</th><th>Offen</th><th>Qualität</th><th>Gewerbe</th></tr>' + META.partners.map(p => `<tr><td>${esc(p.name)}</td><td>${esc(p.regions)}</td><td>${p.capacity_week}</td><td>${p.open_jobs}</td><td>${Math.round(p.quality*100)} %</td><td>${p.commercial ? 'ja' : 'nein'}</td></tr>`).join('');
 }
 
+
+/* ---------- Übersicht und Ablöse-Cockpit ---------- */
+const MODE_LABEL = {sap:'SAP führend', parallel:'Parallelbetrieb', stegarc:'STEGARC führend', portal:'Portal', app:'STEGARC App'};
+function stepMode(proc, modes) { return proc === 'portal' ? 'portal' : proc === 'app' ? 'app' : modes[proc]; }
+function flowHTML(modes) {
+  return META.steps.map(([n, t, proc]) => { const m = stepMode(proc, modes);
+    let short = {sap:'SAP', parallel:'SAP + STEGARC', stegarc:'STEGARC', portal:'Portal', app:'STEGARC App'}[m];
+    if (n === 9 && m !== 'sap') short += ' · Faktura SAP';
+    return `<div class="fc"><div class="band m-${m}">${esc(short)}</div><div class="nm">${n}. ${esc(t)}<span>${esc(MODE_LABEL[m])}</span></div></div>`; }).join('');
+}
+const legendHTML = () => ['sap','parallel','stegarc','app','portal'].map(m => `<span><i class="m-${m}"></i>${MODE_LABEL[m]}</span>`).join('');
+function modesOf(t) { const m = {}; t.processes.forEach(p => m[p.process] = p.mode); return m; }
+
+async function loadStart() {
+  const t = await api('/api/transition'); const ph = t.phases[t.phase];
+  $('#s_phase').innerHTML = `<span class="small muted">Aktuelles Szenario</span><b>${esc(ph ? ph.label + ' · ' + ph.when : 'Individuell')}</b>
+    <p class="small" style="margin:6px 0 10px">${esc(ph ? ph.text : 'Prozesse einzeln umgestellt.')}</p>
+    <span class="big">${Math.round(t.share_stegarc * 100)} %</span><span class="small muted"> der Montageprozesse führt STEGARC · ${t.z_retired.length} von ${t.z_total.length} Z-Objekten entfallen</span>`;
+  $('#s_flow').innerHTML = flowHTML(modesOf(t)); $('#s_legend').innerHTML = legendHTML();
+}
+
+async function loadTransition() {
+  const t = await api('/api/transition'); const modes = modesOf(t);
+  $('#t_phases').innerHTML = Object.entries(t.phases).map(([k, p]) => `<button class="ph" data-ph="${k}" aria-pressed="${t.phase === k}"><span class="w">${esc(p.when)}</span><b>${esc(p.label)}</b><p>${esc(p.text)}</p></button>`).join('');
+  $('#t_flow').innerHTML = flowHTML(modes); $('#t_legend').innerHTML = legendHTML();
+  const open = t.recon.filter(r => r.diff && !r.resolved).length;
+  $('#t_kpis').innerHTML = [[Math.round(t.share_stegarc * 100) + ' %', 'Prozesse führt STEGARC'], [`${t.z_retired.length}/${t.z_total.length}`, 'Z-Objekte entfallen'],
+    [t.sap_calls_per_order ?? '–', 'SAP-Aufrufe je Auftrag (bisher)'], [open, 'offene Abweichungen']].map(([v, l]) => `<div><b>${esc(v)}</b><span>${esc(l)}</span></div>`).join('');
+  $('#t_proc').innerHTML = '<tr><th>Prozess</th><th>System of Record</th><th>Aufträge bisher</th><th>Abstimmung</th><th>Z-Objekte</th></tr>' + t.processes.map(p => `<tr>
+    <td><b>${esc(p.label)}</b><div class="small muted">Schritt ${p.step}</div></td>
+    <td>${p.fixed ? '<span class="sys" data-s="SAP">SAP bleibt führend</span>' : `<div class="seg">${['sap','parallel','stegarc'].map(m => `<button class="${m}" data-p="${p.process}" data-m="${m}" aria-pressed="${p.mode === m}">${{sap:'SAP', parallel:'Parallel', stegarc:'STEGARC'}[m]}</button>`).join('')}</div>`}</td>
+    <td class="small">${p.fixed ? '' : `SAP ${p.runs.sap} · parallel ${p.runs.parallel} · STEGARC ${p.runs.stegarc}`}</td>
+    <td class="small">${p.recon.cases ? `${p.recon.cases} Fälle, ${p.recon.diffs} Abweichung(en)${p.recon.open ? `, <b style="color:var(--mag)">${p.recon.open} offen</b>` : ''}` : '–'}</td>
+    <td class="small">${p.z.map(z => `<div style="${p.mode === 'stegarc' ? 'text-decoration:line-through;color:var(--soft)' : ''}">${esc(z)}</div>`).join('') || '–'}</td></tr>`).join('');
+  $('#t_recon').innerHTML = t.recon.length ? t.recon.map(r => `<div class="rc ${r.diff && !r.resolved ? 'open' : 'ok'}"><b>${esc(META.process_labels[r.process] || r.process)}</b> · ${esc(r.order_id)} · ${r.diff ? (r.resolved ? 'geklärt' : 'Abweichung') : 'Differenz 0'}
+    <div class="small">${esc(r.note || '')}</div>${r.diff && !r.resolved ? `<button style="margin-top:6px" data-rc="${r.id}">STEGARC-Regel bestätigen</button>` : ''}</div>`).join('')
+    : '<div class="empty">Noch keine Abstimmung. Einen Prozess auf „Parallel“ stellen und ein Angebot annehmen.</div>';
+  $('#t_log').innerHTML = t.log.map(l => `<div class="ev">${esc(fmt(l.ts))} · ${esc(l.actor)} · ${esc(META.process_labels[l.process] || l.process)}: ${esc(MODE_LABEL[l.old] || '–')} → ${esc(MODE_LABEL[l.new])}${l.note ? ' · ' + esc(l.note) : ''}</div>`).join('');
+}
+const tmsg = (txt, ok) => { $('#t_msg').className = 'msg ' + (ok ? 'ok' : 'err'); $('#t_msg').textContent = txt; };
+$('#v-abloesung').onclick = async e => {
+  const b = e.target.closest('button'); if (!b) return;
+  try {
+    if (b.dataset.ph) { await api('/api/transition/phase/' + b.dataset.ph, {}); tmsg('Szenario geladen. Neue Aufträge laufen ab jetzt so.', true); }
+    else if (b.dataset.p) { if (b.getAttribute('aria-pressed') === 'true') return; await api(`/api/transition/process/${b.dataset.p}`, {mode: b.dataset.m}); tmsg(`${META.process_labels[b.dataset.p]}: ${MODE_LABEL[b.dataset.m]}`, true); }
+    else if (b.dataset.rc) { await api(`/api/transition/recon/${b.dataset.rc}/resolve`, {note: 'STEGARC-Regel (Kapazität und Qualität) bestätigt'}); tmsg('Abweichung geklärt.', true); }
+    else return;
+    loadTransition();
+  } catch (err) { tmsg(err.message); }
+};
+async function phaseBar() {
+  try { const t = await api('/api/transition'); const ph = t.phases[t.phase];
+    $('#phasebar').innerHTML = `<b>${esc(ph ? 'Szenario ' + ph.label : 'Individuelles Szenario')}</b><span>${Math.round(t.share_stegarc * 100)} % der Montageprozesse führt STEGARC</span>${t.recon.some(r => r.diff && !r.resolved) ? '<span style="color:var(--mag);font-weight:700">Abweichung im Parallelbetrieb offen</span>' : ''}<span class="muted">Ablöse-Cockpit öffnen →</span>`;
+  } catch {}
+}
+
 (async () => {
-  try { META = await api('/api/meta'); $('#q_service').innerHTML = META.services.map(x => `<option>${esc(x)}</option>`).join(''); $('#status').textContent = `SAP: ${META.sap} · KI: ${META.llm || 'regelbasiert'}`; show(); }
+  try { META = await api('/api/meta'); $('#q_service').innerHTML = META.services.map(x => `<option>${esc(x)}</option>`).join(''); $('#status').textContent = `${META.sap} · KI: ${META.llm || 'regelbasiert'}`; show(); }
   catch (e) { $('#status').textContent = 'Server nicht erreichbar: ' + e.message; }
-  setInterval(() => { if (!document.hidden && location.hash.slice(1) !== 'zcode' && location.hash.slice(1) !== 'portal') show(); }, 15000);
+  setInterval(() => { if (!document.hidden && !['zcode','portal','abloesung',''].includes(location.hash.slice(1)) && location.hash !== '#start') show(); }, 15000);
 })();
 }

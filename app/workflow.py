@@ -7,20 +7,22 @@ import json
 import secrets
 from datetime import datetime, timedelta
 
-from . import db
+from . import db, transition as tr
 from .sap import adapter, SAPError
 
+# (Schritt, Bezeichnung, Prozess im Ablöse-Cockpit oder feste Stelle)
 STEPS = [
-    (1, "Anfrage und Angebot", "Portal"),
-    (2, "Auftrag in SAP", "S/4HANA"),
-    (3, "Montageauftrag", "S/4 Service"),
-    (4, "Material und Geräte", "S/4HANA"),
-    (5, "Partner zuweisen", "Plattform"),
-    (6, "Annahme und Termin", "Plattform"),
-    (7, "Montage vor Ort", "Mobile App"),
-    (8, "Digitale Rückmeldung", "Mobile App"),
-    (9, "Zurück in SAP", "S/4 Service"),
+    (1, "Anfrage und Angebot", "portal"),
+    (2, "Kundenauftrag", "kundenauftrag"),
+    (3, "Montageauftrag", "serviceauftrag"),
+    (4, "Material und Geräte", "material"),
+    (5, "Servicepartner wählen", "partnerwahl"),
+    (6, "Annahme und Termin", "termin"),
+    (7, "Montage vor Ort", "app"),
+    (8, "Digitale Rückmeldung", "app"),
+    (9, "Rückmeldung und Faktura", "rueckmeldung"),
 ]
+SAP, ST = "SAP", "STEGARC"
 STEP_NAME = {n: t for n, t, _ in STEPS}
 MATERIAL = {"HKV": "Funk-Heizkostenverteiler minometer M8 radio", "WMZ": "Funk-Wärmezähler minocal C5",
             "WZ": "Funk-Wasserzähler", "RWM": "Funk-Rauchwarnmelder minoprotect 4 radio",
@@ -34,7 +36,7 @@ class RuleError(Exception):
     """Fachliche Regel verletzt: wird dem Anwender als Hinweis gezeigt."""
 
 
-def log(con, order_id, step, actor, text, kind="info", system="Plattform"):
+def log(con, order_id, step, actor, text, kind="info", system="STEGARC"):
     con.execute("INSERT INTO events(order_id,ts,step,actor,kind,text,system) VALUES(?,?,?,?,?,?,?)",
                 (order_id, db.now(), step, actor, kind, text, system))
 
@@ -85,20 +87,58 @@ def accept_quote(con, qid, actor="Innendienst"):
                                                  1, "neu", db.now(), db.now(), q["service"]))
     con.execute("UPDATE quotes SET status='angenommen' WHERE id=?", (qid,))
     log(con, oid, 1, actor, f"Angebot {qid} angenommen", system="Portal")
-    sap = adapter()
+    tr.record(con, oid, 1, "portal")
     try:
-        so = sap.create_sales_order(con, q["customer"], items)
-        set_step(con, oid, 2, "SAP-Auftrag angelegt", sap_sales_order=so)
-        log(con, oid, 2, "System", f"Kundenauftrag {so} angelegt", system=sap.name)
-        sv = sap.create_service_order(con, so)
-        set_step(con, oid, 3, "Montageauftrag angelegt", sap_service_order=sv)
-        log(con, oid, 3, "System", f"Serviceauftrag {sv} angelegt", system=sap.name)
+        create_sales_doc(con, oid, q["customer"], items)
+        create_service_doc(con, oid)
     except SAPError as e:
         set_step(con, oid, 2, "Fehler SAP", blocked_reason=str(e))
-        log(con, oid, 2, "System", f"SAP-Fehler: {e}", kind="error", system=sap.name)
+        log(con, oid, 2, "System", f"SAP-Fehler: {e}", kind="error", system=SAP)
         return oid
     check_material(con, oid)
     return oid
+
+
+def _seq(con, prefix):
+    n = con.execute("SELECT COUNT(*) FROM events WHERE text LIKE ?", (f"%{prefix}-%angelegt%",)).fetchone()[0]
+    return f"{prefix}-{30001 + n}"
+
+
+def create_sales_doc(con, oid, customer, items):
+    """Schritt 2 nach System of Record: SAP, STEGARC oder beide mit Abstimmung."""
+    m = tr.mode(con, "kundenauftrag")
+    so = st = None
+    if m in ("sap", "parallel"):
+        so = adapter().create_sales_order(con, customer, items)
+        log(con, oid, 2, "System", f"Kundenauftrag {so} in SAP angelegt", system=SAP)
+    if m in ("stegarc", "parallel"):
+        st = _seq(con, "KA")
+        log(con, oid, 2, "System", f"Kundenauftrag {st} in STEGARC angelegt", system=ST)
+    if m == "parallel":
+        d = tr.reconcile(con, oid, "kundenauftrag", items, items, f"{so} ↔ {st}")
+        log(con, oid, 2, "Abstimmung", f"Positionen SAP und STEGARC verglichen: Differenz {d}", system=ST)
+    set_step(con, oid, 2, "Kundenauftrag angelegt", sap_sales_order=so, st_sales_order=st)
+    tr.record(con, oid, 2, m)
+
+
+def create_service_doc(con, oid):
+    m = tr.mode(con, "serviceauftrag")
+    o = get_order(con, oid)
+    if m in ("sap", "parallel") and not o["sap_sales_order"]:
+        m = "stegarc"
+        log(con, oid, 3, "System", "Kein SAP-Kundenauftrag vorhanden, Montageauftrag wird in STEGARC geführt", system=ST)
+    sv = st = None
+    if m in ("sap", "parallel"):
+        sv = adapter().create_service_order(con, o["sap_sales_order"])
+        log(con, oid, 3, "System", f"Serviceauftrag {sv} in S/4HANA Service angelegt", system=SAP)
+    if m in ("stegarc", "parallel"):
+        st = _seq(con, "MA")
+        log(con, oid, 3, "System", f"Montageauftrag {st} in STEGARC angelegt", system=ST)
+    if m == "parallel":
+        d = tr.reconcile(con, oid, "serviceauftrag", o["items"], o["items"], f"{sv} ↔ {st}")
+        log(con, oid, 3, "Abstimmung", f"Serviceauftrag und STEGARC-Montageauftrag verglichen: Differenz {d}", system=ST)
+    set_step(con, oid, 3, "Montageauftrag angelegt", sap_service_order=sv, st_service_order=st)
+    tr.record(con, oid, 3, m)
 
 
 def nearest_warehouses(con, plz):
@@ -132,19 +172,25 @@ def material_plan(con, oid):
 
 
 def check_material(con, oid, actor="System"):
+    m = tr.mode(con, "material")
+    sysname = SAP if m == "sap" else ST
+    tr.record(con, oid, 4, m)
     p = material_plan(con, oid)
     if not p["feasible"]:
         set_step(con, oid, 4, "Material fehlt", warehouse_id=p["warehouse"]["id"],
                  blocked_reason="Kein Lager mit ausreichendem Bestand")
-        log(con, oid, 4, actor, "Material in keinem Lager ausreichend vorhanden", kind="warn")
+        log(con, oid, 4, actor, "Material in keinem Lager ausreichend vorhanden", kind="warn", system=sysname)
     elif p["needs_decision"]:
         t = "; ".join(f"{l['transfer']['qty']} {l['name']} aus {l['transfer']['from_name']}" for l in p["lines"] if l["transfer"])
         set_step(con, oid, 4, "Umlagerung bestätigen", warehouse_id=p["warehouse"]["id"], blocked_reason=None)
-        log(con, oid, 4, actor, f"Fehlmenge im {p['warehouse']['name']}. Vorschlag: {t}", kind="decision")
+        log(con, oid, 4, actor, f"Fehlmenge im {p['warehouse']['name']}. Vorschlag: {t}", kind="decision", system=sysname)
     else:
         reserve(con, oid, p)
-        set_step(con, oid, 5, "Partner zuweisen", warehouse_id=p["warehouse"]["id"], blocked_reason=None)
-        log(con, oid, 4, actor, f"Material vollständig im {p['warehouse']['name']} reserviert")
+        set_step(con, oid, 5, "Servicepartner wählen", warehouse_id=p["warehouse"]["id"], blocked_reason=None)
+        log(con, oid, 4, actor, f"Material vollständig im {p['warehouse']['name']} reserviert", system=sysname)
+        if m == "parallel":
+            tr.reconcile(con, oid, "material", p["lines"], p["lines"], "Reservierung")
+        partner_step(con, oid)
     return p
 
 
@@ -161,16 +207,23 @@ def confirm_transfer(con, oid, actor="Disposition"):
     p = material_plan(con, oid)
     if not p["feasible"]:
         raise RuleError("Umlagerung nicht möglich, Bestand reicht nirgends")
-    sap = adapter()
+    m = tr.mode(con, "material")
     for l in p["lines"]:
         if l["transfer"]:
             t = l["transfer"]
-            sap.transfer_stock(con, l["material"], t["qty"], t["from"], l["home"])
+            if m in ("sap", "parallel"):
+                adapter().transfer_stock(con, l["material"], t["qty"], t["from"], l["home"])
+                log(con, oid, 4, actor, f"Umlagerung {t['qty']} {l['name']} {t['from']} → {l['home']} in SAP gebucht", system=SAP)
+            if m in ("stegarc", "parallel"):
+                log(con, oid, 4, actor, f"Umlagerung {t['qty']} {l['name']} {t['from']} → {l['home']} in STEGARC-Bestandsführung gebucht", system=ST)
             con.execute("UPDATE stock SET qty=qty-? WHERE warehouse_id=? AND material=?", (t["qty"], t["from"], l["material"]))
-            log(con, oid, 4, actor, f"Umlagerung {t['qty']} {l['name']} {t['from']} → {l['home']} gebucht", system=sap.name)
+    if m == "parallel":
+        d = tr.reconcile(con, oid, "material", p["lines"], p["lines"], "Umlagerung")
+        log(con, oid, 4, "Abstimmung", f"Umlagerung SAP und STEGARC verglichen: Differenz {d}", system=ST)
     reserve(con, oid, p)
-    set_step(con, oid, 5, "Partner zuweisen", transfer_from=",".join(
+    set_step(con, oid, 5, "Servicepartner wählen", transfer_from=",".join(
         l["transfer"]["from"] for l in p["lines"] if l["transfer"]), blocked_reason=None)
+    partner_step(con, oid)
 
 
 # ---------- Schritt 5: Partnerwahl ----------
@@ -195,6 +248,47 @@ def partner_proposals(con, oid):
     return sorted(out, key=lambda x: (not x["eligible"], -x["score"]))
 
 
+def legacy_partner(con, oid):
+    """Nachbildung von Z_MONT_PARTNER_SEL: erster Partner der Region, Gewerbe nur zertifiziert.
+    Keine Prüfung von Kapazität oder Qualität."""
+    o = get_order(con, oid)
+    prop = db.row(con, "SELECT * FROM properties WHERE id=?", o["property_id"])
+    for p in db.rows(con, "SELECT * FROM partners ORDER BY id"):
+        if prop["plz"][:2] in p["regions"].split(",") and (prop["kind"] != "Gewerbe" or p["commercial"]):
+            return p
+    return None
+
+
+def partner_step(con, oid):
+    """Schritt 5 nach System of Record."""
+    m = tr.mode(con, "partnerwahl")
+    tr.record(con, oid, 5, m)
+    if m == "stegarc":
+        best = next((x for x in partner_proposals(con, oid) if x["eligible"]), None)
+        log(con, oid, 5, "STEGARC", "Vorschlag: " + (f"{best['partner']['name']} (Score {best['score']})" if best
+                                                     else "kein zulässiger Servicepartner frei") + ". Disposition entscheidet.",
+            kind="decision", system=ST)
+        return
+    legacy = legacy_partner(con, oid)
+    if not legacy:
+        log(con, oid, 5, "System", "Z_MONT_PARTNER_SEL findet keinen Servicepartner, Disposition übernimmt", kind="decision", system=SAP)
+        return
+    if m == "parallel":
+        best = next((x for x in partner_proposals(con, oid) if x["eligible"]), None)
+        st_name = best["partner"]["name"] if best else "keiner"
+        d = tr.reconcile(con, oid, "partnerwahl", legacy["name"], st_name,
+                         f"Z-Programm: {legacy['name']} · STEGARC: {st_name}" + (f" (Score {best['score']})" if best else ""))
+        log(con, oid, 5, "Abstimmung", f"STEGARC empfiehlt {st_name}, Z-Programm wählt {legacy['name']}: "
+            + ("Differenz 0" if not d else "Abweichung zur Klärung"), kind="decision" if d else "info", system=ST)
+    _assign(con, oid, legacy, "Z_MONT_PARTNER_SEL", SAP, "automatisch, ohne Kapazitätsprüfung")
+
+
+def _assign(con, oid, partner, actor, system, why):
+    con.execute("UPDATE partners SET open_jobs=open_jobs+1 WHERE id=?", (partner["id"],))
+    set_step(con, oid, 6, "Wartet auf Servicepartner", partner_id=partner["id"])
+    log(con, oid, 5, actor, f"Servicepartner {partner['name']} gesetzt ({why})", system=system)
+
+
 def assign_partner(con, oid, partner_id, actor="Disposition"):
     o = get_order(con, oid)
     if o["step"] != 5:
@@ -204,9 +298,7 @@ def assign_partner(con, oid, partner_id, actor="Disposition"):
         raise RuleError("Partner deckt die Region nicht ab")
     if not prop["eligible"]:
         raise RuleError("Partner nicht zulässig: " + ", ".join(prop["reasons"]))
-    con.execute("UPDATE partners SET open_jobs=open_jobs+1 WHERE id=?", (partner_id,))
-    set_step(con, oid, 6, "Wartet auf Partner", partner_id=partner_id)
-    log(con, oid, 5, actor, f"Servicepartner {prop['partner']['name']} zugewiesen (Score {prop['score']})")
+    _assign(con, oid, prop["partner"], actor, ST, f"Score {prop['score']}")
 
 
 # ---------- Schritt 6: Annahme und Termin ----------
@@ -223,10 +315,16 @@ def partner_accept(con, oid, technician_id, appointment, actor=None):
         raise RuleError("Termin im Format JJJJ-MM-TTTHH:MM angeben")
     if when < datetime.now() - timedelta(hours=1):
         raise RuleError("Termin liegt in der Vergangenheit")
-    token = secrets.token_urlsafe(8)
+    m = tr.mode(con, "termin")
+    tr.record(con, oid, 6, m)
+    token = secrets.token_urlsafe(8) if m != "sap" else None
     set_step(con, oid, 6, "Termin beim Kunden bestätigen", technician_id=technician_id,
              appointment=appointment, blocked_reason=token)
-    log(con, oid, 6, actor or tech["name"], f"Auftrag angenommen, Termin {when:%d.%m.%Y %H:%M} vorgeschlagen")
+    log(con, oid, 6, actor or tech["name"], f"Auftrag angenommen, Termin {when:%d.%m.%Y %H:%M} vorgeschlagen", system=ST)
+    if m in ("sap", "parallel"):
+        log(con, oid, 6, "System", "Termin im Serviceauftrag gepflegt, Z_TERMIN_MAIL verschickt Anschreiben", system=SAP)
+    if m in ("stegarc", "parallel"):
+        log(con, oid, 6, "System", "Bestätigungslink an die Hausverwaltung erzeugt", system=ST)
     return token
 
 
@@ -234,10 +332,10 @@ def confirm_appointment(con, oid, token=None, actor="Kunde"):
     o = get_order(con, oid)
     if o["step"] != 6 or not o["appointment"]:
         raise RuleError("Kein Termin zur Bestätigung offen")
-    if token is not None and token != o["blocked_reason"]:
+    if token is not None and (not o["blocked_reason"] or token != o["blocked_reason"]):
         raise RuleError("Bestätigungslink ungültig")
     set_step(con, oid, 7, "Termin bestätigt", appointment_confirmed=1, blocked_reason=None)
-    log(con, oid, 6, actor, "Termin bestätigt")
+    log(con, oid, 6, actor, "Termin bestätigt" + (" per Link" if token else ""), system=ST if token else SAP)
 
 
 # ---------- Schritte 7-8: Montage und Rückmeldung ----------
@@ -246,7 +344,8 @@ def start_job(con, oid, actor):
     if o["step"] != 7:
         raise RuleError("Montage kann erst nach bestätigtem Termin starten")
     set_step(con, oid, 8, "Montage läuft")
-    log(con, oid, 7, actor, "Montage gestartet", system="Mobile App")
+    tr.record(con, oid, 7, "app")
+    log(con, oid, 7, actor, "Montage gestartet", system="STEGARC App")
 
 
 def expected_devices(o):
@@ -271,7 +370,7 @@ def add_device(con, oid, kind, serial, unit, actor, ts=None):
                     (oid, kind, serial, unit, ts or db.now()))
     except Exception:
         raise RuleError(f"Gerät {serial} ist bereits erfasst")
-    log(con, oid, 8, actor, f"{SHORT[kind]} {serial} in {unit or 'Objekt'} erfasst", system="Mobile App")
+    log(con, oid, 8, actor, f"{SHORT[kind]} {serial} in {unit or 'Objekt'} erfasst", system="STEGARC App")
 
 
 def add_photo(con, oid, unit, name, data, actor, ts=None):
@@ -282,7 +381,7 @@ def add_photo(con, oid, unit, name, data, actor, ts=None):
         raise RuleError("Foto zu groß (max. ca. 2 MB)")
     con.execute("INSERT INTO photos(order_id,unit,name,data,taken_at) VALUES(?,?,?,?,?)",
                 (oid, unit, name, data, ts or db.now()))
-    log(con, oid, 8, actor, f"Foto {unit or ''} aufgenommen", system="Mobile App")
+    log(con, oid, 8, actor, f"Foto {unit or ''} aufgenommen", system="STEGARC App")
 
 
 def completeness(con, oid):
@@ -310,24 +409,42 @@ def complete_job(con, oid, signature, actor):
     if c["missing"]:
         raise RuleError("Noch nicht vollständig: " + "; ".join(c["missing"]))
     con.execute("UPDATE orders SET signature=? WHERE id=?", (signature.strip(), oid))
-    log(con, oid, 8, actor, f"Montage abgeschlossen, Unterschrift {signature.strip()}", system="Mobile App")
-    post_to_sap(con, oid)
+    tr.record(con, oid, 8, "app")
+    log(con, oid, 8, actor, f"Montage abgeschlossen, Unterschrift {signature.strip()}", system="STEGARC App")
+    post_back(con, oid)
 
 
-# ---------- Schritt 9: Rückmeldung in SAP ----------
-def post_to_sap(con, oid, actor="System"):
+# ---------- Schritt 9: Rückmeldung nach System of Record, Faktura immer in SAP ----------
+def post_back(con, oid, actor="System"):
     o = get_order(con, oid)
     devs = db.rows(con, "SELECT kind,serial,unit FROM devices WHERE order_id=?", oid)
+    m = tr.mode(con, "rueckmeldung")
+    if m in ("sap", "parallel") and not o["sap_service_order"]:
+        m = "stegarc"
     sap = adapter()
     try:
-        sap.post_confirmation(con, o["sap_service_order"], {"order": oid, "devices": devs, "signature": o["signature"]})
+        if m in ("sap", "parallel"):
+            sap.post_confirmation(con, o["sap_service_order"], {"order": oid, "devices": devs, "signature": o["signature"]})
+            log(con, oid, 9, actor, f"Rückmeldung mit {len(devs)} Geräten an {o['sap_service_order']} gebucht "
+                "(Z_RM_GERAETE_UPLOAD)", system=SAP)
+        if m in ("stegarc", "parallel"):
+            log(con, oid, 9, actor, f"Rückmeldung in STEGARC gebucht, {len(devs)} Geräte im Gerätestamm, "
+                "Wartungstermine Rauchwarnmelder geplant", system=ST)
+        if m == "parallel":
+            d = tr.reconcile(con, oid, "rueckmeldung", len(devs), len(devs), "Geräteanzahl")
+            log(con, oid, 9, "Abstimmung", f"Rückmeldung SAP und STEGARC verglichen: Differenz {d}", system=ST)
+        bill = sap.post_billing(con, oid, o["sap_sales_order"] or o["st_sales_order"], len(devs))
+        log(con, oid, 9, actor, f"Fakturavorlage {bill} an SAP FI übergeben", system=SAP)
     except SAPError as e:
         set_step(con, oid, 9, "Rückmeldung fehlgeschlagen", blocked_reason=str(e))
-        log(con, oid, 9, actor, f"SAP-Fehler: {e}", kind="error", system=sap.name)
+        log(con, oid, 9, actor, f"SAP-Fehler: {e}", kind="error", system=SAP)
         return
+    tr.record(con, oid, 9, m)
     con.execute("UPDATE partners SET open_jobs=MAX(open_jobs-1,0) WHERE id=?", (o["partner_id"],))
     set_step(con, oid, 9, "Abgeschlossen", blocked_reason=None, done_at=db.now())
-    log(con, oid, 9, actor, f"Rückmeldung an {o['sap_service_order']} gebucht, Abrechnung freigegeben", system=sap.name)
+
+
+post_to_sap = post_back
 
 
 # ---------- Auswertung ----------
@@ -340,6 +457,7 @@ def kpis(con):
     return {
         "orders": len(orders), "open": len(orders) - len(done), "done": len(done),
         "blocked": sum(1 for o in orders if o["status"] in ("Material fehlt", "Fehler SAP", "Rückmeldung fehlgeschlagen")),
+        "open_diffs": con.execute("SELECT COUNT(*) FROM recon WHERE diff=1 AND resolved=0").fetchone()[0],
         "avg_days": round(sum(map(days, done)) / len(done), 2) if done else None,
         "decisions": manual,
         "by_step": {n: sum(1 for o in orders if o["step"] == n and not o["done_at"]) for n, _, _ in STEPS},

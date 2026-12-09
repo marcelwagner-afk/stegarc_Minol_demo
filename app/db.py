@@ -27,7 +27,8 @@ CREATE TABLE IF NOT EXISTS orders(id TEXT PRIMARY KEY, quote_id TEXT, property_i
   items TEXT, step INTEGER, status TEXT, sap_sales_order TEXT, sap_service_order TEXT,
   warehouse_id TEXT, transfer_from TEXT, partner_id TEXT, technician_id TEXT, appointment TEXT,
   appointment_confirmed INTEGER DEFAULT 0, signature TEXT, blocked_reason TEXT,
-  created_at TEXT, updated_at TEXT, done_at TEXT, service TEXT);
+  created_at TEXT, updated_at TEXT, done_at TEXT, service TEXT,
+  systems TEXT, st_sales_order TEXT, st_service_order TEXT);
 CREATE TABLE IF NOT EXISTS devices(id INTEGER PRIMARY KEY AUTOINCREMENT, order_id TEXT, kind TEXT,
   serial TEXT, unit TEXT, scanned_at TEXT, UNIQUE(order_id, serial));
 CREATE TABLE IF NOT EXISTS photos(id INTEGER PRIMARY KEY AUTOINCREMENT, order_id TEXT, unit TEXT,
@@ -42,6 +43,7 @@ CREATE TABLE IF NOT EXISTS sap_service_orders(id TEXT PRIMARY KEY, sales_order T
   created_at TEXT, confirmed_at TEXT);
 CREATE TABLE IF NOT EXISTS sap_confirmations(id INTEGER PRIMARY KEY AUTOINCREMENT, service_order TEXT,
   payload TEXT, created_at TEXT);
+CREATE TABLE IF NOT EXISTS sap_billing(id TEXT PRIMARY KEY, order_id TEXT, sales_order TEXT, devices INTEGER, created_at TEXT);
 CREATE TABLE IF NOT EXISTS sap_stock_transfers(id INTEGER PRIMARY KEY AUTOINCREMENT, material TEXT, qty INTEGER,
   from_wh TEXT, to_wh TEXT, created_at TEXT);
 """
@@ -90,6 +92,8 @@ def init(reset: bool = False):
         con.executescript(SCHEMA)
         if not row(con, "SELECT 1 AS x FROM warehouses LIMIT 1"):
             seed(con)
+        from . import transition
+        transition.init(con)
 
 
 def seed(con):
@@ -107,9 +111,9 @@ def seed(con):
     con.executemany("INSERT INTO stock VALUES(?,?,?)",
                     [(w, m, q) for w, ms in stock.items() for m, q in ms.items()])
     con.executemany("INSERT INTO partners VALUES(?,?,?,?,?,?,?)", [
-        ("P-01", "Haustechnik Beispiel GmbH", "70,71,73", 12, 0.97, 1, 4),
+        ("P-01", "Haustechnik Beispiel GmbH", "70,71,73", 12, 0.97, 1, 11),
         ("P-02", "Elektro Muster KG", "70,72", 8, 0.88, 0, 7),
-        ("P-03", "Messtechnik Service Süd", "71,73,74,75", 15, 0.93, 1, 13),
+        ("P-03", "Messtechnik Service Süd", "71,73,74,75", 15, 0.93, 1, 3),
         ("P-04", "Rhein-Main Montage GmbH", "60,61,63,65", 10, 0.95, 1, 2),
         ("P-05", "Westmontage Beispiel", "50,51,53", 9, 0.91, 0, 3),
     ])

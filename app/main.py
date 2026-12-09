@@ -7,7 +7,7 @@ from fastapi.responses import FileResponse, HTMLResponse, JSONResponse
 from fastapi.staticfiles import StaticFiles
 from pydantic import BaseModel
 
-from . import db, llm, workflow as wf, zcode
+from . import db, llm, transition as tr, workflow as wf, zcode
 from .sap import adapter
 
 STATIC = os.path.join(os.path.dirname(__file__), "..", "static")
@@ -45,6 +45,8 @@ def order_view(con, oid):
     o["devices"] = db.rows(con, "SELECT kind,serial,unit,scanned_at FROM devices WHERE order_id=? ORDER BY id", oid)
     o["photos"] = db.rows(con, "SELECT id,unit,name,taken_at FROM photos WHERE order_id=?", oid)
     o["step_name"] = wf.STEP_NAME[o["step"]]
+    o["systems"] = json.loads(o["systems"] or "{}")
+    o["recon"] = db.rows(con, "SELECT * FROM recon WHERE order_id=? ORDER BY id", oid)
     if o["step"] == 4 and not o["done_at"]:
         o["material_plan"] = wf.material_plan(con, oid)
     if o["step"] == 5:
@@ -59,7 +61,8 @@ def order_view(con, oid):
 @app.get("/api/meta")
 def meta():
     with db.tx() as con:
-        return {"steps": wf.STEPS, "materials": wf.MATERIAL, "short": wf.SHORT, "services": wf.SERVICES, "sap": adapter().name, "llm": llm.available(),
+        return {"steps": wf.STEPS, "modes_now": tr.modes(con), "process_labels": {k: v["label"] for k, v in tr.PROCESSES.items()},
+                "materials": wf.MATERIAL, "short": wf.SHORT, "services": wf.SERVICES, "sap": adapter().name, "llm": llm.available(),
                 "partners": db.rows(con, "SELECT * FROM partners"),
                 "technicians": db.rows(con, "SELECT * FROM technicians"),
                 "warehouses": db.rows(con, "SELECT * FROM warehouses")}
@@ -220,7 +223,12 @@ def worklist(role: str = "dispo"):
                 need = o["step"] in (4, 5) or o["status"] in ("Fehler SAP", "Rückmeldung fehlgeschlagen")
                 items.append({"type": "order", "id": o["id"], "title": f"{o['id']} {o['street']}",
                               "sub": f"Schritt {o['step']}: {o['status']}", "prio": "Entscheidung" if need else "läuft",
-                              "systems": systems_for(o["step"]), "action_needed": need})
+                              "systems": systems_for(con, o["step"]), "action_needed": need})
+            if role == "lead":
+                for r in db.rows(con, "SELECT * FROM recon WHERE diff=1 AND resolved=0"):
+                    items.append({"type": "recon", "id": str(r["id"]), "title": f"Abweichung {tr.PROCESSES[r['process']]['label']}",
+                                  "sub": f"{r['order_id']}: {r['note']}", "prio": "Parallelbetrieb",
+                                  "systems": ["SAP", "STEGARC"], "action_needed": True})
         if role in ("service", "lead"):
             for t in db.rows(con, "SELECT * FROM tickets WHERE status='offen'"):
                 items.append({"type": "ticket", "id": t["id"], "title": f"{t['id']} {t['subject']}", "sub": t["customer"],
@@ -232,9 +240,50 @@ def worklist(role: str = "dispo"):
         return sorted(items, key=lambda i: not i["action_needed"])
 
 
-def systems_for(step):
-    return {1: ["Portal", "Dynamics 365"], 2: ["S/4HANA"], 3: ["S/4 Service"], 4: ["S/4HANA"], 5: ["Plattform"],
-            6: ["Plattform", "Outlook"], 7: ["Mobile App"], 8: ["Mobile App"], 9: ["S/4 Service"]}[step]
+def systems_for(con, step):
+    proc = wf.STEPS[step - 1][2]
+    if proc == "portal":
+        return ["Portal", "Dynamics 365"]
+    if proc == "app":
+        return ["STEGARC App"]
+    m = tr.mode(con, proc)
+    return {"sap": ["SAP", "STEGARC"], "parallel": ["SAP", "STEGARC"], "stegarc": ["STEGARC"]}[m]
+
+
+# ---------- Ablöse-Cockpit ----------
+@app.get("/api/transition")
+def transition_view():
+    with db.tx() as con:
+        return tr.summary(con)
+
+
+class ModeIn(BaseModel):
+    mode: str
+
+
+@app.post("/api/transition/phase/{name}")
+def transition_phase(name: str, req: Request):
+    with db.tx() as con:
+        tr.apply_phase(con, name, actor(req, "Leitung"))
+        return tr.summary(con)
+
+
+@app.post("/api/transition/process/{process}")
+def transition_set(process: str, m: ModeIn, req: Request):
+    with db.tx() as con:
+        tr.set_mode(con, process, m.mode, actor(req, "Leitung"))
+        return tr.summary(con)
+
+
+class NoteIn(BaseModel):
+    note: str = ""
+
+
+@app.post("/api/transition/recon/{rid}/resolve")
+def transition_resolve(rid: int, n: NoteIn, req: Request):
+    with db.tx() as con:
+        tr.resolve(con, rid, actor(req, "Leitung"), n.note)
+        return tr.summary(con)
 
 
 @app.get("/api/tickets/{tid}")
@@ -277,7 +326,7 @@ def next_hint(o):
         return "Umlagerung bestätigen." if p.get("feasible") else "Bestand nachbestellen, dann neu prüfen."
     if s == 5:
         best = next((x for x in o["partner_proposals"] if x["eligible"]), None)
-        return f"Partner {best['partner']['name']} zuweisen (Score {best['score']})." if best else "Kein zulässiger Partner frei."
+        return f"Servicepartner {best['partner']['name']} zuweisen (Score {best['score']})." if best else "Kein zulässiger Servicepartner frei."
     return {2: "SAP-Fehler prüfen und erneut anlegen.", 6: "Auf Annahme und Terminbestätigung warten.",
             7: "Techniker startet am Termin.", 8: "Vollständigkeit vor Ort sicherstellen.",
             9: "Rückmeldung erneut senden."}.get(s, "")

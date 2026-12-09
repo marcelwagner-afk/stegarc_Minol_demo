@@ -37,22 +37,95 @@ main{padding-block:20px 40px}
 .col h4{font-size:13px;margin:2px 4px 8px}
 .form{display:grid;grid-template-columns:repeat(auto-fit,minmax(12em,1fr));gap:10px}
 textarea.code{font:13px/1.45 ui-monospace,Menlo,monospace;min-height:320px}
+.stg{color:#6a45f0;font-weight:700}
+.hero{display:grid;grid-template-columns:minmax(0,1.4fr) minmax(0,1fr);gap:28px;align-items:center;padding-top:10px}
+.hero h1{font-size:clamp(28px,3.4vw,42px);line-height:1.1}.hero p{font-size:18px;color:var(--soft);max-width:60ch}
+a.btn{display:inline-flex;align-items:center;text-decoration:none;font-weight:600;border:1px solid var(--mag);color:var(--mag);padding:10px 16px;border-radius:0 0 12px 0;min-height:44px}
+a.btn.pri{background:var(--mag);color:#fff}a.btn:hover{background:var(--magsoft)}a.btn.pri:hover{background:var(--dark)}
+.phasecard{background:var(--panel);border-left:6px solid #6a45f0;padding:18px 20px;border-radius:0 0 16px 0}
+.phasecard b{display:block;font-size:24px}.phasecard .big{font:700 54px/1 "Source Sans 3",sans-serif;color:#6a45f0}
+.flow{display:grid;grid-template-columns:repeat(9,minmax(118px,1fr));gap:6px;min-width:1100px}
+.fc{border-radius:0 0 12px 0;overflow:hidden;background:var(--panel);position:relative}
+.fc .band{height:56px;display:flex;align-items:center;justify-content:center;color:#fff;font:700 15px "Source Sans 3",sans-serif;text-align:center;padding:0 6px}
+.fc .nm{padding:8px 10px 10px;font-size:14px;font-weight:600;line-height:1.25}.fc .nm span{display:block;font-weight:400;font-size:12px;color:var(--soft);margin-top:2px}
+.fc.cur{outline:3px solid var(--mag);outline-offset:-3px}
+.m-sap{background:#3a5f8f}.m-stegarc{background:#6a45f0}.m-parallel{background:repeating-linear-gradient(135deg,#3a5f8f 0 10px,#6a45f0 10px 20px)}
+.m-portal{background:#8a8a8a}.m-app{background:#8f74f5}.m-none{background:#d6d6d6}
+.legend{display:flex;flex-wrap:wrap;gap:6px 16px;font-size:13px;color:var(--soft);margin-top:10px}.legend span{display:inline-flex;align-items:center;gap:6px}.legend i{width:14px;height:14px;border-radius:2px;display:inline-block}
+.cards{display:grid;grid-template-columns:repeat(auto-fit,minmax(220px,1fr));gap:14px;margin-top:26px}
+.card{display:block;text-decoration:none;color:var(--ink);background:#fff;border:1px solid var(--line);border-top:4px solid var(--mag);padding:16px;border-radius:0 0 16px 0}
+.card:hover{background:var(--magsoft)}.card b{display:block;font-size:18px;margin-bottom:4px}.card span{color:var(--soft);font-size:15px}
+.guide{margin:0;padding-left:22px;display:grid;gap:8px}
+.phases{display:grid;grid-template-columns:repeat(5,minmax(0,1fr));gap:8px}
+.ph{text-align:left;color:var(--ink);border:1px solid var(--line);border-top:5px solid #d6d6d6;padding:12px 14px;background:#fff;font-weight:400;min-height:0}
+.ph b{display:block;font-size:17px}.ph .w{font-size:13px;font-weight:700;color:var(--mag)}.ph p{margin:4px 0 0;font-size:13px;color:var(--soft)}
+.ph[aria-pressed=true]{border-top-color:#6a45f0;background:#f3effe}
+.seg{display:inline-flex;border:1px solid var(--line);border-radius:0 0 10px 0;overflow:hidden}
+.seg button{border:0;border-radius:0;min-height:36px;padding:6px 10px;color:var(--ink);font-size:14px;background:#fff}
+.seg button+button{border-left:1px solid var(--line)}
+.seg button[aria-pressed=true].sap{background:#3a5f8f;color:#fff}.seg button[aria-pressed=true].parallel{background:repeating-linear-gradient(135deg,#3a5f8f 0 8px,#6a45f0 8px 16px);color:#fff}.seg button[aria-pressed=true].stegarc{background:#6a45f0;color:#fff}
+.split2{display:grid;grid-template-columns:minmax(0,1.5fr) minmax(0,1fr);gap:22px;margin-top:20px}
+.rc{border-left:4px solid var(--line);padding:6px 10px;margin-bottom:8px;font-size:14px;background:var(--panel)}.rc.open{border-left-color:var(--mag)}.rc.ok{border-left-color:var(--ok)}
+.phasebar{display:flex;flex-wrap:wrap;gap:6px 14px;align-items:center;text-decoration:none;color:var(--ink);background:#f3effe;border-left:5px solid #6a45f0;padding:10px 14px;margin-bottom:16px;border-radius:0 0 12px 0;font-size:15px}
+.phasebar:empty{display:none}
+.steps i.m-sap{background:#3a5f8f}.steps i.m-stegarc{background:#6a45f0}.steps i.m-parallel{background:repeating-linear-gradient(135deg,#3a5f8f 0 6px,#6a45f0 6px 12px)}.steps i.m-portal{background:#8a8a8a}.steps i.m-app{background:#8f74f5}
+@media(max-width:900px){.hero,.split2{grid-template-columns:minmax(0,1fr)}.phases{grid-template-columns:repeat(2,minmax(0,1fr))}}
 .dec{font:700 24px "Source Sans 3",sans-serif;color:var(--mag)}
 @media(max-width:820px){.split{grid-template-columns:minmax(0,1fr)}}
 </style></head>
 <body>
 <header class="pad">
  <div class="hrow">
-  <div class="brand"><img src="/static/logo.svg" alt="Brunata Minol"><span>Montageplattform · Prototyp</span></div>
+  <div class="brand"><img src="/static/logo.svg" alt="Brunata Minol"><span>Montageplattform <b class="stg">auf STEGARC</b></span></div>
   <div class="row">
    <label>Rolle<select id="role"><option value="dispo">Disposition Montage</option><option value="service">Kundenservice</option><option value="lead">Leitung IT und Prozesse</option></select></label>
    <span class="st" id="status"></span>
   </div>
  </div>
- <nav id="nav"><a href="#arbeitsplatz">Arbeitsplatz</a><a href="#board">Montage-Board</a><a href="#portal">Portal und Angebote</a><a href="#zcode">Z-Code-Analyse</a><a href="#stamm">Lager und Servicepartner</a><a href="/mobil" target="_blank" rel="noopener">Techniker-App öffnen</a></nav>
+ <nav id="nav"><a href="#start">Übersicht</a><a href="#arbeitsplatz">Arbeitsplatz</a><a href="#board">Montage-Board</a><a href="#portal">Portal und Angebote</a><a href="#abloesung">Ablöse-Cockpit</a><a href="#zcode">Z-Code-Analyse</a><a href="#stamm">Lager und Servicepartner</a><a href="/mobil" target="_blank" rel="noopener">Techniker-App öffnen</a></nav>
 </header>
 <main class="pad">
+ <section id="v-start" hidden>
+  <div class="hero">
+   <div>
+    <h1>Montage bei Brunata Minol: ein Arbeitsplatz, Schritt für Schritt auf STEGARC</h1>
+    <p>Disposition, Kundenservice und Servicepartner arbeiten in einer Oberfläche. Dahinter entscheidet das Ablöse-Cockpit für jeden Prozess, ob SAP oder STEGARC führt. Die Anwender merken davon nichts, außer dass es schneller geht.</p>
+    <div class="row" style="margin-top:16px"><a class="btn pri" href="#arbeitsplatz">Arbeitsplatz öffnen</a><a class="btn" href="#abloesung">Ablöse-Cockpit</a><a class="btn" href="/mobil" target="_blank" rel="noopener">Servicepartner-App</a></div>
+   </div>
+   <div class="phasecard" id="s_phase"></div>
+  </div>
+  <h3 style="margin:26px 0 10px">So läuft ein neuer Montageauftrag gerade</h3>
+  <div class="scroll"><div class="flow" id="s_flow"></div></div>
+  <div class="legend" id="s_legend"></div>
+  <div class="cards">
+   <a class="card" href="#arbeitsplatz"><b>Arbeitsplatz</b><span>Rollen für Disposition, Kundenservice und Leitung. Eine Vorgangsakte statt sieben Systeme.</span></a>
+   <a class="card" href="/mobil" target="_blank" rel="noopener"><b>Servicepartner-App</b><span>Offline auf dem iPhone. Abschluss nur mit allen Geräten, Fotos und Unterschrift.</span></a>
+   <a class="card" href="#abloesung"><b>Ablöse-Cockpit</b><span>System of Record je Prozess, Parallelbetrieb mit Abstimmung, Rückweg jederzeit.</span></a>
+   <a class="card" href="#zcode"><b>Z-Code-Analyse</b><span>Aus ABAP wird eine Fachregel und eine Entscheidung für die Zielarchitektur.</span></a>
+  </div>
+  <div class="panel" style="margin-top:22px"><h3 style="margin-bottom:8px">Demo-Ablauf für den Termin</h3>
+   <ol class="guide"><li><b>Heute:</b> Im Ablöse-Cockpit Szenario „Heute“ laden. Im Portal ein Angebot annehmen: Alles läuft in SAP, das Z-Programm setzt einen ausgelasteten Servicepartner.</li>
+   <li><b>Experience Layer:</b> Szenario wechseln, im Portal eine neue Anfrage (Sindelfingen) anlegen und annehmen, Umlagerung bestätigen. STEGARC rechnet die Partnerwahl parallel und meldet die Abweichung zum Z-Programm.</li>
+   <li><b>Abweichung klären und umschalten:</b> Partnerwahl auf STEGARC stellen. Ab jetzt schlägt STEGARC vor, die Disposition entscheidet.</li>
+   <li><b>Servicepartner-App:</b> Auftrag annehmen, Geräte scannen, Fotos, Unterschrift. Rückmeldung und Faktura laufen automatisch.</li>
+   <li><b>Zielbild:</b> Szenario „Zielbild“: Kundenauftrag bis Rückmeldung in STEGARC, SAP bekommt nur die Faktura. Die Oberfläche bleibt dieselbe.</li></ol></div>
+ </section>
+ <section id="v-abloesung" hidden>
+  <div class="phases" id="t_phases"></div>
+  <p class="msg" id="t_msg"></p>
+  <h3 style="margin:8px 0 10px">So läuft ein neuer Montageauftrag</h3>
+  <div class="scroll"><div class="flow" id="t_flow"></div></div>
+  <div class="legend" id="t_legend"></div>
+  <div class="kpis" id="t_kpis" style="margin-top:18px"></div>
+  <div class="split2">
+   <div><h3 style="margin-bottom:8px">System of Record je Prozess</h3><div class="scroll"><table id="t_proc"></table></div>
+    <p class="small muted">Umschalten auf STEGARC geht nur aus dem Parallelbetrieb und nur ohne offene Abweichung. Der Rückweg auf SAP ist jederzeit möglich. Szenarien setzen alle Prozesse direkt.</p></div>
+   <div><h3 style="margin-bottom:8px">Abstimmung im Parallelbetrieb</h3><div id="t_recon"></div>
+    <details style="margin-top:14px"><summary class="small"><b>Änderungsprotokoll</b></summary><div id="t_log" class="small"></div></details></div>
+  </div>
+ </section>
  <section id="v-arbeitsplatz">
+  <a class="phasebar" id="phasebar" href="#abloesung"></a>
   <div class="kpis" id="kpis"></div>
   <div class="split"><div><h3 style="margin-bottom:8px">Arbeitsliste</h3><div class="list" id="worklist"></div></div><div id="detail" class="panel"><div class="empty">Vorgang links auswählen</div></div></div>
  </section>

@@ -21,7 +21,7 @@ class SAPError(Exception):
 
 
 class MockSAP:
-    name = "SAP-Mock"
+    name = "SAP S/4HANA (simuliert)"
 
     def create_sales_order(self, con, customer: str, items: list) -> str:
         so = f"45{random.randint(10_000_000, 99_999_999)}"
@@ -43,6 +43,11 @@ class MockSAP:
         con.execute("INSERT INTO sap_confirmations(service_order,payload,created_at) VALUES(?,?,?)",
                     (service_order, json.dumps(payload), db.now()))
         con.execute("UPDATE sap_service_orders SET status='CNF', confirmed_at=? WHERE id=?", (db.now(), service_order))
+
+    def post_billing(self, con, order_id, sales_order, devices) -> str:
+        bill = f"90{random.randint(100_000, 999_999)}"
+        con.execute("INSERT INTO sap_billing VALUES(?,?,?,?,?)", (bill, order_id, sales_order, devices, db.now()))
+        return bill
 
 
 class ODataSAP:
@@ -91,6 +96,16 @@ class ODataSAP:
                 "ServiceConfirmationDescription": f"Montage {payload.get('order')}",
                 "YY1_DeviceList_SDH": json.dumps(payload.get("devices", []))[:1000]}
         self._post("/sap/opu/odata/sap/API_SERVICE_CONFIRMATION_SRV/A_ServiceConfirmation", body)
+
+
+def _odata_billing(self, con, order_id, sales_order, devices):
+    body = {"SDDocument": sales_order, "BillingDocumentType": os.environ.get("SAP_BILL_TYPE", "F2"),
+            "YY1_STEGARC_Order_BDH": order_id}
+    d = self._post("/sap/opu/odata/sap/API_BILLING_DOCUMENT_REQUEST_SRV/A_BillingDocumentRequest", body)
+    return d.get("BillingDocumentRequest", "")
+
+
+ODataSAP.post_billing = _odata_billing
 
 
 def adapter():

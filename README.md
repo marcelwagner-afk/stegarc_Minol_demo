@@ -14,6 +14,18 @@ Alle Stammdaten (Servicepartner, Lager, Objekte, Aufträge) sind **synthetisch**
 | **Z-Code-Analyse** | ABAP einfügen → Tabellenzugriffe, Bedingungen, Abhängigkeiten, Befunde (Clean-Core-Verstöße, veraltete Tabellen, Altfälle) und Empfehlung: Standard, Clean-Core-Erweiterung, eigene Plattform oder Stilllegen |
 | **Microsoft 365** | Teams-App-Paket mit zwei persönlichen Tabs (Cockpit, Techniker), läuft auch in Outlook und M365 |
 
+## STEGARC: Ablöse-Cockpit
+
+Die Plattform zeigt, wie Minol Prozess für Prozess aus SAP auf STEGARC wechselt, ohne dass sich die Oberfläche ändert:
+
+- **System of Record je Prozess:** Kundenauftrag, Montageauftrag, Material, Servicepartnerwahl, Termin und Rückmeldung laufen wahlweise in SAP, im Parallelbetrieb oder in STEGARC. Faktura und Finanzbuchhaltung bleiben in SAP.
+- **Parallelbetrieb mit Abstimmung:** STEGARC rechnet mit, jede Abweichung wird protokolliert. Beispiel: Das nachgebildete Z-Programm `Z_MONT_PARTNER_SEL` wählt einen ausgelasteten Servicepartner, STEGARC einen mit freier Kapazität.
+- **Umschaltregeln:** auf STEGARC nur aus dem Parallelbetrieb und ohne offene Abweichung; Rückweg auf SAP jederzeit; Abhängigkeiten zwischen den Belegen werden geprüft.
+- **Szenarien:** Heute, Experience Layer, Entkoppeln, Clean Core und Zielbild setzen alle Prozesse auf einmal.
+- **Belege:** Je nach Modus entstehen SAP-Belege, STEGARC-Belege (KA-…, MA-…) oder beide. Die Vorgangsakte zeigt für jeden Schritt, welches System ihn ausgeführt hat.
+
+Begriffe und Regeln entsprechen dem Ablöse-Cockpit der STEGARC Suite.
+
 ## Starten (Mac)
 
 ```bash
