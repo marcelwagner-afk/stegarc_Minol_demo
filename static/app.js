@@ -1,44 +1,124 @@
 {
 const $ = s => document.querySelector(s);
 const esc = v => String(v ?? '').replace(/[&<>"']/g, c => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
-const token = new URLSearchParams(location.search).get('token') || '';
-const ROLE_NAME = {dispo:'Disposition', service:'Kundenservice', lead:'Leitung'};
+const ROLE_NAME = {dispo: 'Disposition', service: 'Kundenservice', lead: 'Leitung'};
 let META = null, role = 'dispo', sel = null;
 try { role = localStorage.getItem('minol_role') || 'dispo'; } catch {}
 
 async function api(path, body) {
-  const opt = {headers:{'content-type':'application/json','x-user':ROLE_NAME[role], 'x-token':token}};
-  if (body !== undefined) { opt.method = 'POST'; opt.body = JSON.stringify(body); }
-  const r = await fetch(path, opt);
-  const j = await r.json().catch(() => ({}));
-  if (!r.ok) throw new Error(j.error || j.detail || r.statusText);
-  return j;
+  const r = await STEGARC.call(body === undefined ? 'GET' : 'POST', path, body, ROLE_NAME[role]);
+  if (r.status !== 200) throw new Error(r.data.error || 'Fehler ' + r.status);
+  return r.data;
 }
+const eur = v => (+v || 0).toLocaleString('de-DE', {style: 'currency', currency: 'EUR'});
+const fmt = t => t ? new Date(t).toLocaleString('de-DE', {dateStyle: 'short', timeStyle: 'short'}) : '–';
+const fdate = t => t ? new Date(t).toLocaleDateString('de-DE') : '–';
 const sys = l => (l || []).map(s => `<span class="sys" data-s="${esc(s)}">${esc(s)}</span>`).join('');
-const fmt = t => t ? new Date(t).toLocaleString('de-DE', {dateStyle:'short', timeStyle:'short'}) : '–';
+const chip = (r, label) => `<span class="chip r-${esc(r)}">${esc(label || r)}</span>`;
+const MODE_LABEL = {sap: 'Altsystem führt', parallel: 'Parallelbetrieb', stegarc: 'STEGARC führt', app: 'STEGARC App', portal: 'Portal', nachsorge: 'STEGARC'};
+const UNIT_LABEL = {offen: 'offen', erledigt: 'erledigt', folgetermin: 'nicht angetroffen', verweigert: 'verweigert', nicht_montierbar: 'nicht montierbar'};
 
-/* Routing */
-const views = ['start','arbeitsplatz','board','portal','abloesung','protokoll','business','zcode','stamm'];
+/* ---------- Routing ---------- */
+const views = ['start', 'cases', 'arbeitsplatz', 'board', 'finanzen', 'abloesung', 'monitor', 'protokoll', 'business', 'zcode', 'stamm'];
+const loaders = {start: loadStart, cases: loadCases, arbeitsplatz: loadWork, board: loadBoard, finanzen: loadFin, abloesung: loadTransition,
+  monitor: loadMonitor, protokoll: loadLedger, business: calcBC, zcode: async () => {}, stamm: loadStamm};
+function current() { const h = location.hash.slice(1); return views.includes(h) ? h : 'start'; }
 function show() {
-  const v = views.includes(location.hash.slice(1)) ? location.hash.slice(1) : 'start';
+  const v = current();
   views.forEach(x => $('#v-' + x).hidden = x !== v);
-  document.querySelectorAll('#nav a').forEach(a => a.getAttribute('href') === '#' + v ? a.setAttribute('aria-current','page') : a.removeAttribute('aria-current'));
-  ({start:loadStart, arbeitsplatz:loadWork, board:loadBoard, portal:loadQuotes, abloesung:loadTransition, protokoll:loadLedger, business:calcBC, zcode:()=>{}, stamm:loadStamm})[v]();
+  document.querySelectorAll('#nav a').forEach(a => a.getAttribute('href') === '#' + v ? a.setAttribute('aria-current', 'page') : a.removeAttribute('aria-current'));
+  loaders[v]().catch(e => console.error(e));
 }
 addEventListener('hashchange', show);
 $('#role').value = role;
 $('#role').onchange = e => { role = e.target.value; try { localStorage.setItem('minol_role', role); } catch {} sel = null; loadWork(); };
+const open = id => { sel = {type: 'order', id}; location.hash === '#arbeitsplatz' ? loadWork() : location.hash = 'arbeitsplatz'; };
+async function refreshMeta() { META = await api('/api/meta'); $('#clock').textContent = 'Demo-Datum ' + fdate(META.today) + (META.clock_offset ? ` (+${META.clock_offset} Tage)` : ''); }
 
-/* Arbeitsplatz */
+/* ---------- Ablauf-Darstellung ---------- */
+function stepMode(proc, modes) { return proc === 'app' ? 'app' : modes[proc]; }
+function legacyName(proc) { return proc === 'app' ? '' : META.processes[proc].legacy; }
+function flowHTML(modes) {
+  return META.steps.map(([n, t, proc]) => { const m = stepMode(proc, modes);
+    const leg = legacyName(proc);
+    let short = {sap: leg === 'Dynamics 365' ? 'Dynamics' : leg, parallel: (leg === 'Dynamics 365' ? 'Dynamics' : leg) + ' + STEGARC', stegarc: 'STEGARC', app: 'STEGARC App'}[m];
+    if (proc === 'finanzen') short = 'SAP FI';
+    if (proc === 'faktura' && m === 'stegarc') short = 'STEGARC → SAP FI';
+    return `<div class="fc"><div class="band m-${m}">${esc(short)}</div><div class="nm">${n}. ${esc(t)}<span>${esc(MODE_LABEL[m])}</span></div></div>`; }).join('');
+}
+const legendHTML = () => ['sap', 'parallel', 'stegarc', 'app'].map(m => `<span><i class="m-${m}"></i>${MODE_LABEL[m]}</span>`).join('');
+const modesOf = t => Object.fromEntries(t.processes.map(p => [p.process, p.mode]));
+function stepBar(o) {
+  return `<div class="steps">${META.steps.map(([n, t]) => { const m = o.systems[n];
+    return `<i class="${m ? 'm-' + m : n === o.step && !o.done_at ? 'c' : ''}" title="${n}. ${esc(t)}: ${esc(MODE_LABEL[m] || 'offen')}"></i>`; }).join('')}</div>
+    <div class="legend">${['sap', 'parallel', 'stegarc', 'app'].map(m => `<span><i class="m-${m}"></i>${MODE_LABEL[m]}</span>`).join('')}</div>`;
+}
+
+/* ---------- Start ---------- */
+async function loadStart() {
+  const t = await api('/api/transition'); const ph = t.phases[t.phase]; const modes = modesOf(t);
+  $('#s_phase').innerHTML = `<span class="small muted">Aktuelles Szenario</span><b>${esc(ph ? ph.label + ' · ' + ph.when : 'Individuell')}</b>
+    <p class="small" style="margin:6px 0 10px">${esc(ph ? ph.text : 'Prozesse einzeln umgestellt.')}</p>
+    <span class="big">${Math.round(t.share_stegarc * 100)} %</span><span class="small muted"> der Prozesse führt STEGARC · ${t.z_retired.length} von ${t.z_total.length} Z-Objekten entfallen</span>`;
+  $('#s_flow').innerHTML = flowHTML(modes); $('#s_legend').innerHTML = legendHTML();
+  const stepNow = {heute: 0, layer: 1, entkoppeln: 2, cleancore: 2, ziel: 3}[t.phase] ?? 2;
+  document.querySelectorAll('#s_three .st3').forEach(el => { const on = +el.dataset.k === stepNow; el.classList.toggle('on', on);
+    el.querySelector('.now')?.remove(); if (on) el.querySelector('h3').insertAdjacentHTML('beforeend', '<span class="now">Minol ist hier</span>'); });
+  const leads = (legacy) => META.steps.filter(([, , pr]) => pr !== 'app' && (legacy ? META.processes[pr].legacy === legacy && modes[pr] !== 'stegarc' : modes[pr] !== 'sap')).map(([n]) => n);
+  const lst = a => a.length ? 'führt Schritt ' + a.join(', ') : 'führt keinen Schritt';
+  const SYS = [['live', 'STEGARC-Engine', 'eigenes ERP', lst(leads(null))], ['live', 'STEGARC App', 'Servicepartner vor Ort', 'führt Schritt 7'],
+    ['sim', 'SAP S/4HANA und S/4HANA Service', 'simuliert', lst(leads('SAP'))], ['sim', 'Dynamics 365', 'simuliert', lst(leads('Dynamics 365'))],
+    ['sim', 'Minol Connect', 'LoRaWAN, simuliert', 'Funkprüfung bei Abnahme'], ['sim', 'Snowflake', 'simuliert', 'erhält alle Daten'],
+    ['src', 'Zendesk', 'Kundenservice', 'Tickets in der Inbox'], ['src', 'Minol direct', 'Kundenportal', 'Anfragen, Angebotslinks']];
+  $('#s_systems').innerHTML = SYS.map(([c, n, sub, l]) => `<div class="sysbox ${c}"><b>${esc(n)}</b><span>${esc(sub)}</span><div class="lead">${esc(l)}</div></div>`).join('');
+}
+
+/* ---------- Business Cases ---------- */
+async function loadCases() {
+  const d = await api('/api/cases');
+  $('#c_cases').innerHTML = Object.entries(d.cases).map(([k, c]) => `<div class="case"><h3>${esc(c.title)}</h3><p style="margin:0">${esc(c.why)}</p>
+    <div class="bill"><b>Abrechnung:</b> ${esc(c.billing_text)}</div><b class="small">Varianten in diesem Case</b><ul>${c.variants.map(v => `<li>${esc(v)}</li>`).join('')}</ul>
+    <div class="row">${k === 'eichtausch' ? '<button class="pri" data-scan="1">Eichfristen im Gerätestamm prüfen</button>' : `<button class="pri" data-newlead="${k}">Neue Anfrage für diesen Case</button>`}</div></div>`).join('');
+  $('#c_leads').innerHTML = '<tr><th>Anfrage</th><th>Case</th><th>Kunde und Objekt</th><th>Quelle</th><th>Angebot</th><th>Status</th><th></th></tr>' + d.leads.map(l => {
+    const q = l.quote; let act = '';
+    if (l.status === 'neu') act = `<button class="pri" data-quote="${esc(l.id)}">Angebot erstellen</button>`;
+    else if (q && q.status === 'offen') act = `<button class="pri" data-accept="${esc(q.id)}">Annehmen (Innendienst)</button> <a class="btn" href="angebot.html?t=${encodeURIComponent(q.link)}" target="_blank" rel="noopener">Angebotslink öffnen</a>`;
+    else if (l.order) act = `<button data-open="${esc(l.order.id)}">${esc(l.order.id)} öffnen</button>`;
+    return `<tr><td><b>${esc(l.id)}</b></td><td>${esc(d.cases[l.case_type].short)}</td><td>${esc(l.customer)}<div class="small muted">${esc(l.street)}, ${esc(l.city)} · ${l.units} Einheiten</div></td>
+      <td class="small">${esc(l.source)}</td><td class="small">${q ? `${esc(q.id)}<br>einmalig ${eur(q.once)}${q.year ? `<br>jährlich ${eur(q.year)}` : ''}` : '–'}</td>
+      <td>${chip(l.order ? (l.order.done_at ? 'bezahlt' : 'offen') : 'offen', l.order ? (l.order.done_at ? 'abgeschlossen' : 'Schritt ' + l.order.step) : l.status)}</td><td>${act}</td></tr>`; }).join('');
+}
+$('#v-cases').onclick = async e => {
+  const b = e.target.closest('button'); if (!b) return;
+  const msg = (t, ok) => { $('#c_msg').className = 'msg ' + (ok ? 'ok' : 'err'); $('#c_msg').textContent = t; };
+  try {
+    if (b.dataset.newlead) { const r = await api('/api/leads', {case_type: b.dataset.newlead}); msg(`Anfrage ${r.id} angelegt`, true); }
+    else if (b.dataset.quote) { const r = await api(`/api/leads/${b.dataset.quote}/quote`, {}); msg(`Angebot ${r.id} erstellt`, true); }
+    else if (b.dataset.accept) { const o = await api(`/api/quotes/${b.dataset.accept}/accept`, {}); msg(`Auftrag ${o.id} angelegt: ${o.status}`, true); }
+    else if (b.dataset.scan) { const r = await api('/api/calibration/scan', {}); msg(r.orders.length ? `Eichtausch-Auftrag ${r.orders.join(', ')} aus dem Gerätestamm erzeugt` : 'Keine ablaufenden Eichfristen ohne Auftrag', true); }
+    else if (b.dataset.open) return open(b.dataset.open);
+    else return;
+    loadCases();
+  } catch (err) { msg(err.message); }
+};
+$('#pform').onsubmit = async e => {
+  e.preventDefault(); const v = id => $('#p_' + id).value.trim();
+  const items = ['HKV', 'WZK', 'WZW', 'RWM', 'WMZ'].map(m => ({material: m, per_unit: +v(m) || 0})).filter(i => i.per_unit > 0);
+  try { const r = await api('/api/portal/leads', {case_type: v('case'), customer: v('customer'), street: v('street'), plz: v('plz'), city: v('city'),
+      units: +v('units'), heating: v('heating'), payment: v('payment'), items});
+    $('#p_msg').className = 'msg ok'; $('#p_msg').textContent = `Anfrage ${r.id} angelegt`; loadCases();
+  } catch (err) { $('#p_msg').className = 'msg err'; $('#p_msg').textContent = err.message; }
+};
+
+/* ---------- Inbox ---------- */
 async function loadWork() {
   phaseBar();
   const [k, wl] = await Promise.all([api('/api/kpis'), api('/api/worklist?role=' + role)]);
-  $('#kpis').innerHTML = [['Aufträge offen', k.open], ['Mit Entscheidung', wl.filter(w => w.action_needed && w.type==='order').length],
-    ['Blockiert', k.blocked], ['Abgeschlossen', k.done], ['Ø Tage bis Rückmeldung', k.avg_days ?? '–']]
+  $('#kpis').innerHTML = [['Aufträge offen', k.open], ['Entscheidung nötig', k.decisions], ['dringend', k.urgent], ['Abgeschlossen', k.done], ['Offene Posten', eur(k.open_items)]]
     .map(([l, v]) => `<div><b>${esc(v)}</b><span>${esc(l)}</span></div>`).join('');
-  $('#worklist').innerHTML = wl.length ? wl.map(w => `<button class="item" data-t="${w.type}" data-id="${esc(w.id)}" aria-pressed="${sel && sel.id===w.id}">
-    <span class="flag">${esc(w.prio)}</span><b>${esc(w.title)}</b><span class="small muted">${esc(w.sub)}</span><div>${sys(w.systems)}</div></button>`).join('')
-    : '<div class="empty">Nichts offen. Neue Anfrage im Portal anlegen.</div>';
+  $('#worklist').innerHTML = wl.length ? wl.map(w => `<button class="item" data-t="${w.type}" data-id="${esc(w.id)}" aria-pressed="${!!sel && sel.id === w.id}">
+    <span class="flag ${w.prio === 'dringend' ? 'dr' : ''}">${esc(w.prio)}</span><b>${esc(w.title)}</b><span class="small muted">${esc(w.sub)}</span><div>${sys(w.systems)}</div></button>`).join('')
+    : '<div class="empty">Nichts offen. Unter „Business Cases“ eine Anfrage anlegen.</div>';
   if (sel) openItem(sel.type, sel.id);
 }
 $('#worklist').onclick = e => { const b = e.target.closest('.item'); if (b) openItem(b.dataset.t, b.dataset.id); };
@@ -47,236 +127,245 @@ async function openItem(type, id) {
   sel = {type, id};
   document.querySelectorAll('#worklist .item').forEach(b => b.setAttribute('aria-pressed', b.dataset.id === id));
   if (type === 'order') return renderOrder(await api('/api/orders/' + id));
-  if (type === 'quote') { location.hash = 'portal'; return; }
+  if (type === 'lead') { location.hash = 'cases'; return; }
   if (type === 'recon') { location.hash = 'abloesung'; return; }
   const t = await api('/api/tickets/' + id);
-  $('#detail').innerHTML = `<h2>${esc(t.subject)}</h2><dl class="facts"><dt>Ticket</dt><dd>${esc(t.id)}</dd><dt>Kunde</dt><dd>${esc(t.customer)}</dd><dt>Anliegen</dt><dd>${esc(t.body)}</dd>
-    <dt>Aufträge</dt><dd>${t.related_orders.map(o => esc(o.id + ' · ' + o.status)).join('<br>') || 'keine'}</dd></dl>${sys(['Zendesk','S/4HANA','Snowflake'])}
-    <div class="row" style="margin-top:12px"><button class="pri" id="cp">STEGARC-Assistent: zusammenfassen</button></div><div id="cpout"></div>`;
+  $('#detail').innerHTML = `<h2>${esc(t.subject)}</h2><dl class="facts"><dt>Ticket</dt><dd>${esc(t.id)} (Zendesk)</dd><dt>Kunde</dt><dd>${esc(t.customer)}</dd><dt>Anliegen</dt><dd>${esc(t.body)}</dd>
+    <dt>Aufträge</dt><dd>${t.related_orders.map(o => `<a href="#" data-open="${esc(o.id)}">${esc(o.id)}</a> Schritt ${o.step}: ${esc(o.status)}`).join('<br>') || 'keine'}</dd></dl>
+    <div class="row"><button class="pri" id="cp">STEGARC-Assistent: zusammenfassen</button></div><div id="cpout"></div>`;
   $('#cp').onclick = () => copilot('ticket', id);
 }
+$('#detail').addEventListener('click', e => { const a = e.target.closest('[data-open]'); if (a) { e.preventDefault(); open(a.dataset.open); } });
 
-function stepBar(o) {
-  return `<div class="steps">${META.steps.map(([n, t]) => { const m = (o.systems || {})[n];
-    return `<i class="${m ? 'm-' + m : n === o.step && !o.done_at ? 'c' : ''}" title="${n}. ${esc(t)}: ${esc(MODE_LABEL[m] || 'offen')}"></i>`; }).join('')}</div>
-    <div class="legend" style="margin-top:4px">${['sap','parallel','stegarc','app'].map(m => `<span><i class="m-${m}"></i>${MODE_LABEL[m]}</span>`).join('')}</div>`;
+function techOptions(o) { return META.technicians.filter(t => t.partner_id === o.partner_id).map(t => `<option value="${t.id}">${esc(t.name)}</option>`).join(''); }
+function defaultDate(days = 3) { const d = new Date(META.today); d.setDate(d.getDate() + days); return d.toISOString().slice(0, 10) + 'T09:00'; }
+
+function actionBox(o) {
+  if (o.done_at && o.step === 4) return `<div class="box">${chip('abgelehnt', 'abgelehnt')} Auftrag wegen Bonität abgelehnt.</div>`;
+  if (o.done_at) return `<div class="box calm"><h4>Abgeschlossen am ${fdate(o.done_at)}</h4>Alle Rechnungen bezahlt, Folgeprozesse geplant.</div>`;
+  const s = o.step;
+  if (s === 4) return `<div class="box"><h4>Prüfungen</h4><table>${o.checks.map(c => `<tr><td><b>${esc(c.label)}</b><div class="small muted">${esc(c.note)}</div></td>
+    <td>${chip(c.result)}<div class="small muted">${sys([c.system])}</div></td><td>${['ok', 'freigegeben'].includes(c.result) ? '' :
+    Object.entries(META.decisions[c.code] || {}).map(([k, l]) => `<button data-decide="${c.code}" data-d="${k}" class="${k === 'reject' ? '' : 'pri'}" style="margin:2px">${esc(l)}</button>`).join('')}</td></tr>`).join('')}</table></div>`;
+  if (s === 6 && !o.partner_id) return `<div class="box"><h4>Servicepartner wählen</h4><p class="small">Regel: Region, Gewerbe nur zertifiziert, Rauchwarnmelder nur mit DIN-14676-Fachkraft, Score aus Qualität und freier Kapazität.</p>
+    <table><tr><th>Servicepartner</th><th>Score</th><th>frei</th><th></th></tr>${o.partner_proposals.map(x => `<tr><td>${esc(x.partner.name)}<div class="small muted">Qualität ${Math.round(x.partner.quality * 100)} %${x.reasons.length ? ' · ' + esc(x.reasons.join(', ')) : ''}</div></td>
+    <td>${x.score}</td><td>${Math.round(x.free_ratio * 100)} %</td><td>${x.eligible ? `<button class="pri" data-partner="${x.partner.id}">Zuweisen</button>` : '<span class="small muted">nicht zulässig</span>'}</td></tr>`).join('') || '<tr><td colspan=4>Kein Partner in der Region</td></tr>'}</table></div>`;
+  if ((s === 6 && !o.appointment) || (s === 7 && o.status === 'Folgetermin nötig') || (s === 6 && o.appointment && !o.confirm_token && false))
+    return `<div class="box"><h4>${s === 7 ? 'Folgetermin vereinbaren' : 'Wartet auf Annahme durch ' + esc(o.partner?.name)}</h4><p class="small">${s === 7 ? 'Offene Einheiten: ' + o.units.filter(u => !['erledigt', 'nicht_montierbar'].includes(u.status)).map(u => u.name).join(', ') + '. ' : ''}Normalerweise in der Servicepartner-App. Für die Demo hier erfassen:</p>
+    <div class="row"><select id="a_tech" style="width:auto">${techOptions(o)}</select><input id="a_date" type="datetime-local" value="${defaultDate(s === 7 ? 2 : 3)}" style="width:auto"><button class="pri" data-acceptpartner="1">${s === 7 ? 'Folgetermin vorschlagen' : 'Annahme und Termin erfassen'}</button></div></div>`;
+  if (s === 6) { const link = o.confirm_token ? new URL(`termin.html?o=${encodeURIComponent(o.id)}&t=${encodeURIComponent(o.confirm_token)}`, location.href).href : null;
+    return `<div class="box"><h4>Termin ${fmt(o.appointment)} beim Kunden bestätigen</h4>${link ? `<p class="small">Bestätigungslink an die Verwaltung (STEGARC), Mieterankündigung als Aushang und Mail:<br><a href="${esc(link)}" target="_blank" rel="noopener" style="overflow-wrap:anywhere">${esc(link)}</a></p>` : '<p class="small">Altprozess: Anschreiben aus SAP (Z_TERMIN_MAIL), Bestätigung per Telefon.</p>'}
+    <button data-a="confirm">Telefonisch bestätigt</button></div>`; }
+  if (s === 7) return `<div class="box"><h4>Montage vor Ort · Besuch ${o.visits || 1} · ${esc(o.technician?.name || '')}</h4><p class="small">Erfassung je Einheit in der Servicepartner-App. Für die Demo kann der Besuch mit typischen Varianten durchgespielt werden: eine Einheit nicht angetroffen, Mehrmenge, Fernfühler, defektes Gerät.</p>
+    <div class="row"><a class="btn pri" href="mobile.html" target="_blank" rel="noopener">Servicepartner-App öffnen</a><button data-a="simulate">Besuch durchspielen (Demo)</button></div></div>`;
+  if (s === 9) return `<div class="box"><h4>${esc(o.status)}</h4><p class="small">${esc(o.blocked_reason || '')}</p><div class="row"><button class="pri" data-rework="gateway">Gateway nachrüsten (Nachtrag)</button><button data-rework="relearn">Geräte neu anlernen</button></div></div>`;
+  if (s === 11) return `<div class="box"><h4>Zahlung offen</h4>${o.invoices.map(invRow).join('')}<a class="small" href="#finanzen">Alle Rechnungen und Demo-Uhr →</a></div>`;
+  return `<div class="box calm"><b>${esc(o.status)}</b></div>`;
+}
+function invRow(i) {
+  return `<div class="small" style="margin:6px 0"><b>${esc(i.id)}</b> ${eur(i.gross)} brutto · bezahlt ${eur(i.paid)} · ${chip(i.status)} · fällig ${fdate(i.due)} · ${esc(i.method)} · ${esc(i.einvoice)}
+    <div class="row" style="margin-top:4px">${i.status !== 'bezahlt' ? `<button data-pay="${esc(i.id)}" data-amt="${(i.gross - i.paid).toFixed(2)}">Zahlungseingang buchen</button><button data-paypart="${esc(i.id)}" data-amt="${((i.gross - i.paid) / 2).toFixed(2)}">Teilzahlung 50 %</button>` : ''}
+    ${i.payments?.some(p => p.method === 'SEPA-Lastschrift') && i.status === 'bezahlt' ? `<button data-return="${esc(i.id)}">Rücklastschrift</button>` : ''}</div></div>`;
 }
 
 function renderOrder(o) {
-  const p = o.property;
-  let act = '';
-  if (o.done_at) act = `<div class="panel"><b>Abgeschlossen ${esc(fmt(o.done_at))}.</b> Rückmeldung an ${esc(o.sap_service_order)} gebucht.</div>`;
-  else if (o.step === 4 && o.material_plan) {
-    const mp = o.material_plan;
-    act = `<div class="box"><h4>Material: ${mp.feasible ? 'Umlagerung bestätigen' : 'Bestand reicht nicht'}</h4><table><tr><th>Material</th><th>Bedarf</th><th>${esc(mp.warehouse.name)}</th><th>Vorschlag</th></tr>
-    ${mp.lines.map(l => `<tr><td>${esc(l.name)}</td><td>${l.need}</td><td>${l.home_qty}</td><td>${l.transfer ? esc(l.transfer.qty + ' aus ' + l.transfer.from_name) : 'reicht'}</td></tr>`).join('')}</table>
-    <div class="row" style="margin-top:10px">${mp.feasible ? '<button class="pri" data-a="transfer">Umlagerung in SAP buchen</button>' : ''}<button data-a="recheck">Bestand neu prüfen</button></div></div>`;
-  } else if (o.step === 5) {
-    act = `<div class="box"><h4>Servicepartner zuweisen</h4><table><tr><th>Servicepartner</th><th>Score</th><th>Auslastung frei</th><th></th></tr>
-    ${o.partner_proposals.map(x => `<tr><td>${esc(x.partner.name)}<div class="small muted">Qualität ${Math.round(x.partner.quality*100)} %${x.reasons.length ? ' · ' + esc(x.reasons.join(', ')) : ''}</div></td><td>${x.score}</td><td>${Math.round(x.free_ratio*100)} %</td>
-    <td>${x.eligible ? `<button class="pri" data-a="partner" data-p="${esc(x.partner.id)}">Zuweisen</button>` : '<span class="small muted">nicht zulässig</span>'}</td></tr>`).join('') || '<tr><td colspan=4>Kein Partner deckt die Region ab</td></tr>'}</table></div>`;
-  } else if (o.step === 6 && !o.appointment) {
-    act = `<div class="box"><h4>Wartet auf Annahme durch ${esc(o.partner?.name)}</h4><p class="small">Der Partner nimmt in der Techniker-App an und schlägt einen Termin vor.</p></div>`;
-  } else if (o.step === 6) {
-    const link = o.confirm_token ? `${location.origin}/api/confirm/${encodeURIComponent(o.id)}/${encodeURIComponent(o.confirm_token)}` : null;
-    act = `<div class="box"><h4>Termin ${esc(fmt(o.appointment))} beim Kunden bestätigen</h4>${link ? `<p class="small">Link für die Hausverwaltung (STEGARC):<br><a href="${esc(link)}" target="_blank" rel="noopener" style="overflow-wrap:anywhere">${esc(link)}</a></p>` : '<p class="small">Terminabstimmung läuft in SAP per Anschreiben (Z_TERMIN_MAIL) und Telefon.</p>'}<div class="row"><button data-a="confirm">Telefonisch bestätigt</button></div></div>`;
-  } else if (o.step === 9 && !o.done_at) {
-    act = `<div class="box"><h4>Rückmeldung an SAP fehlgeschlagen</h4><p class="small">${esc(o.blocked_reason)}</p><button class="pri" data-a="resend">Erneut senden</button></div>`;
-  } else if (o.step >= 7) {
-    const c = o.completeness;
-    act = `<div class="panel"><b>${o.step === 7 ? 'Termin bestätigt, Montage noch nicht gestartet' : 'Montage läuft'}</b>${c ? `<p class="small">Geräte ${c.devices} von ${c.devices_needed} · Fotos ${c.photos} von ${c.photos_needed}</p>` : ''}</div>`;
-  }
-  $('#detail').innerHTML = `<div class="row" style="justify-content:space-between"><h2>${esc(o.id)} · ${esc(p.street)}, ${esc(p.city)}</h2><span class="small muted">${esc(o.status)}</span></div>
-   ${stepBar(o)}<div class="small muted">Schritt ${o.step} von 9: ${esc(o.step_name)}</div>
-   <dl class="facts"><dt>Kunde</dt><dd>${esc(o.customer)}</dd><dt>Objekt</dt><dd>${esc(p.kind)}, ${p.units} Einheiten · ${esc(p.access_note || 'kein Zugangshinweis')}</dd>
-   <dt>Leistung</dt><dd>${esc(o.service || '–')}</dd><dt>Geräte</dt><dd>${o.items.map(i => esc(i.qty + ' ' + META.short[i.material])).join(', ')}</dd>
-   <dt>Belege</dt><dd>${o.sap_sales_order ? `<span class="sys" data-s="SAP">SAP</span> Kundenauftrag ${esc(o.sap_sales_order)}<br>` : ''}${o.st_sales_order ? `<span class="sys" data-s="STEGARC">STEGARC</span> Kundenauftrag ${esc(o.st_sales_order)}<br>` : ''}${o.sap_service_order ? `<span class="sys" data-s="SAP">SAP</span> Serviceauftrag ${esc(o.sap_service_order)}<br>` : ''}${o.st_service_order ? `<span class="sys" data-s="STEGARC">STEGARC</span> Montageauftrag ${esc(o.st_service_order)}` : ''}</dd>
-   <dt>Servicepartner</dt><dd>${esc(o.partner?.name || '–')}${o.technician ? ' · ' + esc(o.technician.name) : ''}</dd><dt>Termin</dt><dd>${esc(fmt(o.appointment))}${o.appointment_confirmed ? ' (bestätigt)' : ''}</dd></dl>
-   ${act}<p class="msg" id="omsg"></p>
-   <div class="row"><button id="cp">STEGARC-Assistent: nächster Schritt</button></div><div id="cpout"></div>
-   <h4 style="margin:18px 0 8px">Verlauf</h4>${o.events.slice().reverse().map(e => `<div class="ev ${esc(e.kind)}"><b>${esc(fmt(e.ts))}</b> · ${esc(e.actor)} · <span class="sys" data-s="${esc(e.system)}">${esc(e.system)}</span><br>${esc(e.text)}</div>`).join('')}`;
-  $('#detail').querySelectorAll('[data-a]').forEach(b => b.onclick = async () => {
-    b.disabled = true;
-    try { renderOrder(await api(`/api/orders/${encodeURIComponent(o.id)}/${b.dataset.a}`, b.dataset.p ? {partner_id:b.dataset.p} : {})); loadWorkSilent(); }
-    catch (e) { $('#omsg').className = 'msg err'; $('#omsg').textContent = e.message; b.disabled = false; }
-  });
+  const p = o.property, devs = o.devices.filter(d => d.status === 'montiert');
+  const plan = Object.entries(o.totals).map(([k, n]) => `${n} × ${esc(k)}`).join(', ');
+  const ist = Object.entries(devs.reduce((a, d) => (a[d.kind] = (a[d.kind] || 0) + 1, a), {})).map(([k, n]) => `${n} × ${esc(k)}`).join(', ');
+  const docs = [o.sap_sales_order && `<span class="sys" data-s="SAP">SAP</span> Kundenauftrag ${esc(o.sap_sales_order)}`, o.st_sales_order && `<span class="sys" data-s="STEGARC">STEGARC</span> Kundenauftrag ${esc(o.st_sales_order)}`,
+    o.sap_service_order && `<span class="sys" data-s="SAP">SAP</span> Serviceauftrag ${esc(o.sap_service_order)}`, o.st_service_order && `<span class="sys" data-s="STEGARC">STEGARC</span> Montageauftrag ${esc(o.st_service_order)}`,
+    ...o.contracts.map(c => `${esc(c.kind)} ${esc(c.id)} (${esc(c.status)}${c.annual ? ', ' + eur(c.annual) + ' je Jahr' : ''})`),
+    ...o.invoices.map(i => `Rechnung ${esc(i.id)} ${eur(i.gross)}`), ...o.credit_notes.map(c => `Gutschrift ${esc(c.id)} an Servicepartner ${eur(c.net)}`)].filter(Boolean).join('<br>');
+  $('#detail').innerHTML = `<div class="row" style="justify-content:space-between"><h2>${esc(o.id)} · ${esc(p.street)}, ${esc(p.city)}</h2><span>${o.priority === 'dringend' ? chip('fehlt', 'dringend') : ''} ${chip('offen', o.case.short)}</span></div>
+   ${stepBar(o)}<div class="small muted">Schritt ${o.step} von 12: ${esc(o.step_name)} · ${esc(o.status)}</div>
+   ${actionBox(o)}<p class="msg" id="omsg"></p>
+   <dl class="facts"><dt>Kunde</dt><dd>${esc(o.customer.name)} · ${o.customer.existing ? 'Bestandskunde' : 'Neukunde'} · ${esc(o.customer.payment)}</dd>
+   <dt>Objekt</dt><dd>${esc(p.kind)}, ${p.units} Nutzeinheiten, ${esc(p.heating)}, Funk ${p.radio_coverage || p.has_gateway ? 'vorhanden' : 'nicht vorhanden'} · ${esc(p.access_note || '')}</dd>
+   <dt>Abrechnung</dt><dd>${esc(META.billing[o.billing])}${o.maintenance ? ' mit Wartung' : ''}</dd>
+   <dt>Geräte</dt><dd>Plan ${plan}${devs.length ? `<br>Ist ${ist}` : ''}</dd>
+   <dt>Servicepartner</dt><dd>${esc(o.partner?.name || '–')}${o.technician ? ' · ' + esc(o.technician.name) : ''}${o.appointment ? ' · Termin ' + fmt(o.appointment) : ''}</dd>
+   <dt>Belege</dt><dd>${docs || '–'}</dd></dl>
+   ${o.units.length && o.step >= 7 ? `<details ${o.step === 7 ? 'open' : ''}><summary>Einheiten (${o.units.filter(u => u.status === 'erledigt').length}/${o.units.length} erledigt)</summary><div class="unitgrid">${o.units.map(u => `<div class="ug"><b>${esc(u.name)}</b>${chip(u.status, UNIT_LABEL[u.status])}<div class="muted">${Object.entries(u.plan).map(([k, n]) => `${u.scanned[k] || 0}/${n} ${k}`).join(' · ')}</div>${u.note ? `<div class="muted">${esc(u.note)}</div>` : ''}</div>`).join('')}</div></details>` : ''}
+   ${o.followups.length ? `<h4 style="margin:14px 0 6px">Folgeprozesse</h4>${o.followups.map(f => `<div class="small">${fdate(f.due)} · <b>${esc(f.kind)}</b> · ${esc(f.note)} ${sys([f.system])}</div>`).join('')}` : ''}
+   ${o.invoices.length && o.step !== 11 ? `<h4 style="margin:14px 0 6px">Rechnungen</h4>${o.invoices.map(invRow).join('')}` : ''}
+   <div class="row" style="margin-top:12px"><button id="cp">STEGARC-Assistent: nächster Schritt</button></div><div id="cpout"></div>
+   <details style="margin-top:14px"><summary>Verlauf (${o.events.length})</summary>${o.events.slice().reverse().map(e => `<div class="ev ${esc(e.kind)}"><b>${fmt(e.ts)}</b> · ${esc(e.actor)} · <span class="sys" data-s="${esc(e.system)}">${esc(e.system)}</span><br>${esc(e.text)}</div>`).join('')}</details>`;
+  const d = $('#detail'), msg = t => { $('#omsg').className = 'msg err'; $('#omsg').textContent = t; };
+  const run = async (path, body) => { try { renderOrder(await api(path, body)); loadWorkSilent(); } catch (err) { msg(err.message); } };
+  const runPlain = async (path, body) => { try { await api(path, body); renderOrder(await api('/api/orders/' + o.id)); loadWorkSilent(); } catch (err) { msg(err.message); } };
+  d.querySelectorAll('[data-decide]').forEach(b => b.onclick = () => run(`/api/orders/${o.id}/decide`, {code: b.dataset.decide, decision: b.dataset.d}));
+  d.querySelectorAll('[data-partner]').forEach(b => b.onclick = () => run(`/api/orders/${o.id}/partner`, {partner_id: b.dataset.partner}));
+  d.querySelectorAll('[data-a]').forEach(b => b.onclick = () => { b.disabled = true; run(`/api/orders/${o.id}/${b.dataset.a}`, {}); });
+  d.querySelectorAll('[data-rework]').forEach(b => b.onclick = () => run(`/api/orders/${o.id}/rework`, {action: b.dataset.rework}));
+  d.querySelectorAll('[data-acceptpartner]').forEach(b => b.onclick = () => run(`/api/orders/${o.id}/accept`, {technician_id: $('#a_tech').value, appointment: $('#a_date').value}));
+  d.querySelectorAll('[data-pay],[data-paypart]').forEach(b => b.onclick = () => runPlain(`/api/invoices/${b.dataset.pay || b.dataset.paypart}/pay`, {amount: +b.dataset.amt, method: 'Überweisung'}));
+  d.querySelectorAll('[data-return]').forEach(b => b.onclick = () => runPlain(`/api/invoices/${b.dataset.return}/return`, {}));
   $('#cp').onclick = () => copilot('order', o.id);
 }
-async function loadWorkSilent() { const s = sel; sel = null; await loadWork(); sel = s; document.querySelectorAll('#worklist .item').forEach(b => b.setAttribute('aria-pressed', s && b.dataset.id === s.id)); }
-
+async function loadWorkSilent() { const s = sel; sel = null; await loadWork(); sel = s; document.querySelectorAll('#worklist .item').forEach(b => b.setAttribute('aria-pressed', !!s && b.dataset.id === s.id)); refreshMeta(); }
 async function copilot(kind, id) {
   $('#cpout').innerHTML = '<div class="copilot">Wird zusammengefasst …</div>';
-  try {
-    const c = await api(`/api/copilot/${kind}/${encodeURIComponent(id)}`, {});
+  try { const c = await api(`/api/copilot/${kind}/${encodeURIComponent(id)}`, {});
     $('#cpout').innerHTML = `<div class="copilot"><b>STEGARC-Assistent (${esc(c.source)}):</b> ${esc(c.text || c.hint)}${c.text ? `<br><b>Nächster Schritt:</b> ${esc(c.hint)}` : ''}</div>`;
   } catch (e) { $('#cpout').innerHTML = `<div class="copilot">${esc(e.message)}</div>`; }
 }
+async function phaseBar() {
+  try { const t = await api('/api/transition'); const ph = t.phases[t.phase];
+    $('#phasebar').innerHTML = `<b>${esc(ph ? 'Szenario ' + ph.label : 'Individuelles Szenario')}</b><span>${Math.round(t.share_stegarc * 100)} % der Prozesse führt STEGARC</span>${t.recon.some(r => r.diff && !r.resolved) ? '<span style="color:var(--mag);font-weight:700">Abweichung im Parallelbetrieb offen</span>' : ''}<span class="muted">Ablöse-Cockpit →</span>`;
+  } catch {}
+}
 
-/* Board */
+/* ---------- Prozessboard ---------- */
 async function loadBoard() {
-  const os = await api('/api/orders');
-  $('#board').innerHTML = META.steps.map(([n, t, s]) => {
-    const here = os.filter(o => o.step === n && (n === 9 ? true : !o.done_at));
-    return `<div class="col"><h4>${n}. ${esc(t)}<br><span class="sys" data-s="${esc(s)}">${esc(s)}</span></h4>${here.map(o => `<button class="item" data-id="${esc(o.id)}"><b>${esc(o.id)}</b><span class="small">${esc(o.street)}, ${esc(o.city)}</span><br><span class="small muted">${esc(o.status)}</span></button>`).join('') || '<p class="small muted" style="margin:4px">leer</p>'}</div>`;
-  }).join('');
+  const [os, t] = await Promise.all([api('/api/orders'), api('/api/transition')]); const modes = modesOf(t);
+  $('#board').innerHTML = META.steps.map(([n, title, proc]) => { const m = stepMode(proc, modes);
+    const here = os.filter(o => o.step === n && (n === 12 || !o.done_at));
+    return `<div class="col" style="border-top-color:${{sap: '#3a5f8f', parallel: '#6a45f0', stegarc: '#6a45f0', app: '#8f74f5'}[m]}"><h4>${n}. ${esc(title)}<br><span class="small muted">${esc(MODE_LABEL[m])}</span></h4>
+      ${here.map(o => `<button class="item" data-open="${esc(o.id)}"><b>${esc(o.id)}</b><span class="small">${esc(o.case_short)} · ${esc(o.city)}</span><br><span class="small muted">${esc(o.status)}</span>${o.priority === 'dringend' ? ' ' + chip('fehlt', 'dringend') : ''}</button>`).join('') || '<p class="small muted" style="margin:4px">leer</p>'}</div>`; }).join('');
 }
-$('#board').onclick = e => { const b = e.target.closest('.item'); if (b) { sel = {type:'order', id:b.dataset.id}; location.hash = 'arbeitsplatz'; } };
+$('#board').onclick = e => { const b = e.target.closest('[data-open]'); if (b) open(b.dataset.open); };
 
-/* Portal */
-async function loadQuotes() {
-  const qs = await api('/api/quotes');
-  $('#quotes').innerHTML = qs.map(q => `<tr><td><b>${esc(q.id)}</b></td><td>${esc(q.customer)}<div class="small muted">${esc(q.street)}, ${esc(q.city)} · ${esc(q.kind)} ${q.units} E.</div></td>
-    <td>${esc(q.service || '')}<div class="small muted">${q.items.map(i => esc(i.qty + ' ' + (META.short[i.material] || i.material))).join(', ')}</div></td><td>${esc(q.status)}</td>
-    <td>${q.status === 'offen' ? `<button class="pri" data-q="${esc(q.id)}">Annehmen</button>` : ''}</td></tr>`).join('');
+/* ---------- Finanzen ---------- */
+async function loadFin() {
+  await refreshMeta();
+  const [inv, sap] = await Promise.all([api('/api/invoices'), api('/api/sap')]);
+  $('#f_today').textContent = 'Demo-Datum ' + fdate(META.today);
+  const open_ = inv.filter(i => i.status !== 'bezahlt');
+  $('#f_kpis').innerHTML = [['Rechnungen', inv.length], ['offen', open_.length], ['offene Posten', eur(open_.reduce((a, i) => a + i.gross - i.paid, 0))],
+    ['in Mahnung', inv.filter(i => i.dunning).length], ['bezahlt', eur(inv.reduce((a, i) => a + Math.max(i.paid, 0), 0))]].map(([l, v]) => `<div><b>${esc(v)}</b><span>${esc(l)}</span></div>`).join('');
+  $('#f_inv').innerHTML = '<tr><th>Rechnung</th><th>Kunde</th><th>Art</th><th>Brutto</th><th>Bezahlt</th><th>Fällig</th><th>Zahlweise</th><th>Format</th><th>Status</th><th></th></tr>' + inv.map(i => `<tr>
+    <td><b>${esc(i.id)}</b><div class="small"><a href="#" data-open="${esc(i.order_id)}">${esc(i.order_id)}</a> · ${sys([i.system === 'stegarc' ? 'STEGARC' : 'SAP'])}</div></td><td>${esc(i.customer)}</td><td>${esc(i.kind)}</td>
+    <td>${eur(i.gross)}</td><td>${eur(i.paid)}</td><td>${fdate(i.due)}</td><td>${esc(i.method)}</td><td class="small">${esc(i.einvoice)}</td><td>${chip(i.status)}</td>
+    <td>${i.status !== 'bezahlt' ? `<button data-pay="${esc(i.id)}" data-amt="${(i.gross - i.paid).toFixed(2)}">Zahlung buchen</button> <button data-pay="${esc(i.id)}" data-amt="${((i.gross - i.paid) / 2).toFixed(2)}">50 %</button>` : (i.method === 'Lastschrift' ? `<button data-return="${esc(i.id)}">Rücklastschrift</button>` : '')}</td></tr>`).join('');
+  $('#f_fi').innerHTML = '<tr><th>Beleg</th><th>Art</th><th>Referenz</th><th>Betrag</th><th>Zeit</th></tr>' + sap.fi.map(f => `<tr><td>${esc(f.id)}</td><td>${esc(f.kind)}</td><td>${esc(f.ref)}</td><td>${eur(f.amount)}</td><td class="small">${fmt(f.created_at)}</td></tr>`).join('');
 }
-$('#quotes').onclick = async e => {
-  const b = e.target.closest('[data-q]'); if (!b) return; b.disabled = true;
-  try { const o = await api(`/api/quotes/${encodeURIComponent(b.dataset.q)}/accept`, {});
-    $('#amsg').className = 'msg ok'; $('#amsg').textContent = `${o.id} angelegt: SAP-Auftrag ${o.sap_sales_order}, Serviceauftrag ${o.sap_service_order}. Status: ${o.status}.`;
-    sel = {type:'order', id:o.id}; loadQuotes();
-  } catch (err) { $('#amsg').className = 'msg err'; $('#amsg').textContent = err.message; b.disabled = false; }
-};
-$('#qform').onsubmit = async e => {
-  e.preventDefault();
-  const v = id => $('#q_' + id).value.trim();
-  const items = ['HKV','RWM','WZ','WMZ','GW'].map(m => ({material:m, qty:+v(m) || 0})).filter(i => i.qty > 0);
-  try { const r = await api('/api/portal/quotes', {customer:v('customer'), street:v('street'), plz:v('plz'), city:v('city'), kind:v('kind'), units:+v('units') || 0, access_note:v('access'), service:v('service'), items});
-    $('#qmsg').className = 'msg ok'; $('#qmsg').textContent = `${r.id} angelegt`; loadQuotes();
-  } catch (err) { $('#qmsg').className = 'msg err'; $('#qmsg').textContent = err.message; }
-};
-
-/* Z-Code */
-$('#z_sample').onclick = async () => { $('#z_src').value = (await api('/api/zcode/sample')).source; };
-$('#z_run').onclick = async () => {
-  $('#z_out').innerHTML = '<div class="empty">Analyse läuft …</div>';
+$('#v-finanzen').onclick = async e => {
+  const a = e.target.closest('[data-open]'); if (a) { e.preventDefault(); return open(a.dataset.open); }
+  const b = e.target.closest('button'); if (!b) return;
+  const msg = (t, ok) => { $('#f_msg').className = 'msg ' + (ok ? 'ok' : 'err'); $('#f_msg').textContent = t; };
   try {
-    const z = await api('/api/zcode/analyze', {source:$('#z_src').value, name:$('#z_name').value || null, use_llm:$('#z_llm').checked});
-    const li = a => a.length ? a.map(esc).join(', ') : '–';
-    $('#z_out').innerHTML = `<h2>${esc(z.object)}</h2><p class="small muted">${z.loc} Zeilen Code</p><p class="small muted" style="margin:12px 0 0">Empfehlung</p><div class="dec">${esc(z.decision_label)}</div>
-     <h4 style="margin:14px 0 4px">Fachregel (${esc(z.rule_source)})</h4><p>${esc(z.rule)}</p>
-     <h4 style="margin:14px 0 4px">Befunde</h4><ul>${z.findings.map(f => `<li>${esc(f)}</li>`).join('') || '<li>keine Auffälligkeiten</li>'}</ul>
-     <dl class="facts"><dt>Liest</dt><dd>${li(z.reads)}</dd><dt>Schreibt</dt><dd>${li(z.writes)}</dd><dt>Aufrufe</dt><dd>${li(z.calls)}</dd><dt>Bedingungen</dt><dd>${z.conditions.length}</dd><dt>Abhängig von</dt><dd>${li(z.dependencies)}</dd></dl>
-     <p class="small muted">Gewichtung: Standard ${z.score.std} · Clean Core ${z.score.cc} · Plattform ${z.score.st} · Stilllegen ${z.score.ret}. Ergebnis mit dem Fachbereich bestätigen.</p>`;
-  } catch (e) { $('#z_out').innerHTML = `<div class="empty">${esc(e.message)}</div>`; }
+    if (b.dataset.clock) { const r = await api('/api/clock', b.dataset.clock === 'reset' ? {reset: true} : {days: +b.dataset.clock}); msg(`Demo-Datum ${fdate(r.today)}, ${r.processed} Vorgänge im Zahl- und Mahnlauf`, true); }
+    else if (b.id === 'f_run') { const r = await api('/api/finance/run', {}); msg(`${r.processed} Vorgänge im Zahl- und Mahnlauf`, true); }
+    else if (b.dataset.pay) { await api(`/api/invoices/${b.dataset.pay}/pay`, {amount: +b.dataset.amt}); msg('Zahlung gebucht', true); }
+    else if (b.dataset.return) { await api(`/api/invoices/${b.dataset.return}/return`, {}); msg('Rücklastschrift gebucht', true); }
+    loadFin();
+  } catch (err) { msg(err.message); }
 };
 
-/* Stammdaten */
-async function loadStamm() {
-  const st = await api('/api/stock');
-  $('#stock').innerHTML = '<tr><th>Lager</th><th>Material</th><th>Bestand</th></tr>' + st.map(s => `<tr><td>${esc(s.name)}</td><td>${esc(META.materials[s.material])}</td><td>${s.qty}</td></tr>`).join('');
-  META = await api('/api/meta');
-  $('#partners').innerHTML = '<tr><th>Servicepartner</th><th>PLZ-Gebiete</th><th>Kapazität/Woche</th><th>Offen</th><th>Qualität</th><th>Gewerbe</th></tr>' + META.partners.map(p => `<tr><td>${esc(p.name)}</td><td>${esc(p.regions)}</td><td>${p.capacity_week}</td><td>${p.open_jobs}</td><td>${Math.round(p.quality*100)} %</td><td>${p.commercial ? 'ja' : 'nein'}</td></tr>`).join('');
-}
-
-
-/* ---------- Übersicht und Ablöse-Cockpit ---------- */
-const MODE_LABEL = {sap:'SAP führend', parallel:'Parallelbetrieb', stegarc:'STEGARC führend', portal:'Portal', app:'STEGARC App'};
-function stepMode(proc, modes) { return proc === 'portal' ? 'portal' : proc === 'app' ? 'app' : modes[proc]; }
-function flowHTML(modes) {
-  return META.steps.map(([n, t, proc]) => { const m = stepMode(proc, modes);
-    let short = {sap:'SAP', parallel:'SAP + STEGARC', stegarc:'STEGARC', portal:'Portal', app:'STEGARC App'}[m];
-    if (n === 9 && m !== 'sap') short += ' · Faktura SAP';
-    return `<div class="fc"><div class="band m-${m}">${esc(short)}</div><div class="nm">${n}. ${esc(t)}<span>${esc(MODE_LABEL[m])}</span></div></div>`; }).join('');
-}
-const legendHTML = () => ['sap','parallel','stegarc','app','portal'].map(m => `<span><i class="m-${m}"></i>${MODE_LABEL[m]}</span>`).join('');
-function modesOf(t) { const m = {}; t.processes.forEach(p => m[p.process] = p.mode); return m; }
-
-async function loadStart() {
-  const t = await api('/api/transition'); const ph = t.phases[t.phase];
-  $('#s_phase').innerHTML = `<span class="small muted">Aktuelles Szenario</span><b>${esc(ph ? ph.label + ' · ' + ph.when : 'Individuell')}</b>
-    <p class="small" style="margin:6px 0 10px">${esc(ph ? ph.text : 'Prozesse einzeln umgestellt.')}</p>
-    <span class="big">${Math.round(t.share_stegarc * 100)} %</span><span class="small muted"> der Montageprozesse führt STEGARC · ${t.z_retired.length} von ${t.z_total.length} Z-Objekten entfallen</span>`;
-  const modes = modesOf(t);
-  $('#s_flow').innerHTML = flowHTML(modes); $('#s_legend').innerHTML = legendHTML();
-  const stepNow = {heute: 0, layer: 1, entkoppeln: 2, cleancore: 2, ziel: 3}[t.phase] ?? 2;
-  document.querySelectorAll('#s_three .st3').forEach(el => { const on = +el.dataset.k === stepNow; el.classList.toggle('on', on);
-    el.querySelector('.now')?.remove(); if (on) el.querySelector('h3').insertAdjacentHTML('beforeend', '<span class="now">Minol ist hier</span>'); });
-  const leads = sysKey => META.steps.filter(([, , pr]) => pr !== 'portal' && pr !== 'app' && ((sysKey === 'st' && modes[pr] !== 'sap') || (sysKey === 'sap' && modes[pr] !== 'stegarc'))).map(([n]) => n);
-  const lst = a => a.length ? 'führt Schritt ' + a.join(', ') : 'führt keinen Montageschritt';
-  const SYS = [
-    ['live', 'STEGARC-Engine', 'eigenes ERP, live', lst(leads('st')) + (leads('st').length ? '' : ', rechnet im Parallelbetrieb mit')],
-    ['live', 'STEGARC App', 'Servicepartner vor Ort', 'führt Schritt 7 und 8'],
-    ['sim', 'SAP S/4HANA', 'simuliert', lst(leads('sap').filter(n => [2,4,5].includes(n))) + ' · Faktura und Finanzen'],
-    ['sim', 'S/4HANA Service', 'simuliert', lst(leads('sap').filter(n => [3,6,9].includes(n)))],
-    ['src', 'Dynamics 365', 'CRM', 'Anfragen und Kunden'], ['src', 'Zendesk', 'Kundenservice', 'Tickets'],
-    ['src', 'Snowflake', 'Daten', 'Verbrauchsdaten'], ['src', 'Minol-Portale', 'Kunden und Angebote', 'Schritt 1']];
-  $('#s_systems').innerHTML = SYS.map(([c, n, sub, l]) => `<div class="sysbox ${c}"><b>${esc(n)}</b><span>${esc(sub)}</span><div class="lead">${esc(l)}</div></div>`).join('');
-}
-
+/* ---------- Ablöse-Cockpit ---------- */
 async function loadTransition() {
   const t = await api('/api/transition'); const modes = modesOf(t);
   $('#t_phases').innerHTML = Object.entries(t.phases).map(([k, p]) => `<button class="ph" data-ph="${k}" aria-pressed="${t.phase === k}"><span class="w">${esc(p.when)}</span><b>${esc(p.label)}</b><p>${esc(p.text)}</p></button>`).join('');
   $('#t_flow').innerHTML = flowHTML(modes); $('#t_legend').innerHTML = legendHTML();
-  const open = t.recon.filter(r => r.diff && !r.resolved).length;
+  const open_ = t.recon.filter(r => r.diff && !r.resolved).length;
   $('#t_kpis').innerHTML = [[Math.round(t.share_stegarc * 100) + ' %', 'Prozesse führt STEGARC'], [`${t.z_retired.length}/${t.z_total.length}`, 'Z-Objekte entfallen'],
-    [t.sap_calls_per_order ?? '–', 'SAP-Aufrufe je Auftrag (bisher)'], [open, 'offene Abweichungen']].map(([v, l]) => `<div><b>${esc(v)}</b><span>${esc(l)}</span></div>`).join('');
-  $('#t_proc').innerHTML = '<tr><th>Prozess</th><th>System of Record</th><th>Aufträge bisher</th><th>Abstimmung</th><th>Z-Objekte</th></tr>' + t.processes.map(p => `<tr>
-    <td><b>${esc(p.label)}</b><div class="small muted">Schritt ${p.step}</div></td>
-    <td>${p.fixed ? '<span class="sys" data-s="SAP">SAP bleibt führend</span>' : `<div class="seg">${['sap','parallel','stegarc'].map(m => `<button class="${m}" data-p="${p.process}" data-m="${m}" aria-pressed="${p.mode === m}">${{sap:'SAP', parallel:'Parallel', stegarc:'STEGARC'}[m]}</button>`).join('')}</div>`}</td>
-    <td class="small">${p.fixed ? '' : `SAP ${p.runs.sap} · parallel ${p.runs.parallel} · STEGARC ${p.runs.stegarc}`}</td>
-    <td class="small">${p.recon.cases ? `${p.recon.cases} Fälle, ${p.recon.diffs} Abweichung(en)${p.recon.open ? `, <b style="color:var(--mag)">${p.recon.open} offen</b>` : ''}` : '–'}</td>
+    [t.sap_calls_per_order ?? '–', 'Altsystem-Zugriffe je Auftrag'], [open_, 'offene Abweichungen']].map(([v, l]) => `<div><b>${esc(v)}</b><span>${esc(l)}</span></div>`).join('');
+  $('#t_proc').innerHTML = '<tr><th>Prozess</th><th>System of Record</th><th>Aufträge</th><th>Abstimmung</th><th>Z-Objekte</th></tr>' + t.processes.map(p => `<tr>
+    <td><b>${esc(p.label)}</b><div class="small muted">Schritt ${p.steps.join(', ')} · heute ${esc(p.legacy)}</div></td>
+    <td>${p.fixed ? '<span class="sys" data-s="SAP">SAP FI bleibt führend</span>' : `<div class="seg">${['sap', 'parallel', 'stegarc'].map(m => `<button class="${m}" data-p="${p.process}" data-m="${m}" aria-pressed="${p.mode === m}">${{sap: p.legacy === 'Dynamics 365' ? 'Dynamics' : 'SAP', parallel: 'Parallel', stegarc: 'STEGARC'}[m]}</button>`).join('')}</div>`}</td>
+    <td class="small">${p.fixed ? '' : `Alt ${p.runs.sap} · par. ${p.runs.parallel} · STEGARC ${p.runs.stegarc}`}</td>
+    <td class="small">${p.recon.cases ? `${p.recon.cases} Fälle, ${p.recon.diffs} Abw.${p.recon.open ? `, <b style="color:var(--mag)">${p.recon.open} offen</b>` : ''}` : '–'}</td>
     <td class="small">${p.z.map(z => `<div style="${p.mode === 'stegarc' ? 'text-decoration:line-through;color:var(--soft)' : ''}">${esc(z)}</div>`).join('') || '–'}</td></tr>`).join('');
-  $('#t_recon').innerHTML = t.recon.length ? t.recon.map(r => `<div class="rc ${r.diff && !r.resolved ? 'open' : 'ok'}"><b>${esc(META.process_labels[r.process] || r.process)}</b> · ${esc(r.order_id)} · ${r.diff ? (r.resolved ? 'geklärt' : 'Abweichung') : 'Differenz 0'}
+  $('#t_recon').innerHTML = t.recon.length ? t.recon.map(r => `<div class="rc ${r.diff && !r.resolved ? 'open' : 'ok'}"><b>${esc(META.processes[r.process]?.label || r.process)}</b> · ${esc(r.order_id || '')} · ${r.diff ? (r.resolved ? 'geklärt' : 'Abweichung') : 'Differenz 0'}
     <div class="small">${esc(r.note || '')}</div>${r.diff && !r.resolved ? `<button style="margin-top:6px" data-rc="${r.id}">STEGARC-Regel bestätigen</button>` : ''}</div>`).join('')
-    : '<div class="empty">Noch keine Abstimmung. Einen Prozess auf „Parallel“ stellen und ein Angebot annehmen.</div>';
-  $('#t_log').innerHTML = t.log.map(l => `<div class="ev">${esc(fmt(l.ts))} · ${esc(l.actor)} · ${esc(META.process_labels[l.process] || l.process)}: ${esc(MODE_LABEL[l.old] || '–')} → ${esc(MODE_LABEL[l.new])}${l.note ? ' · ' + esc(l.note) : ''}</div>`).join('');
+    : '<div class="empty">Noch keine Abstimmung. Einen Prozess auf „Parallel“ stellen und einen Auftrag durchspielen.</div>';
+  $('#t_log').innerHTML = t.log.map(l => `<div class="ev">${fmt(l.ts)} · ${esc(l.actor)} · ${esc(META.processes[l.process]?.label || l.process)}: ${esc(MODE_LABEL[l.old] || '–')} → ${esc(MODE_LABEL[l.new])}${l.note ? ' · ' + esc(l.note) : ''}</div>`).join('');
 }
-const tmsg = (txt, ok) => { $('#t_msg').className = 'msg ' + (ok ? 'ok' : 'err'); $('#t_msg').textContent = txt; };
 $('#v-abloesung').onclick = async e => {
   const b = e.target.closest('button'); if (!b) return;
+  const msg = (t, ok) => { $('#t_msg').className = 'msg ' + (ok ? 'ok' : 'err'); $('#t_msg').textContent = t; };
   try {
-    if (b.dataset.ph) { await api('/api/transition/phase/' + b.dataset.ph, {}); tmsg('Szenario geladen. Neue Aufträge laufen ab jetzt so.', true); }
-    else if (b.dataset.p) { if (b.getAttribute('aria-pressed') === 'true') return; await api(`/api/transition/process/${b.dataset.p}`, {mode: b.dataset.m}); tmsg(`${META.process_labels[b.dataset.p]}: ${MODE_LABEL[b.dataset.m]}`, true); }
-    else if (b.dataset.rc) { await api(`/api/transition/recon/${b.dataset.rc}/resolve`, {note: 'STEGARC-Regel (Kapazität und Qualität) bestätigt'}); tmsg('Abweichung geklärt.', true); }
+    if (b.dataset.ph) { await api('/api/transition/phase/' + b.dataset.ph, {}); msg('Szenario geladen. Neue Aufträge laufen ab jetzt so.', true); }
+    else if (b.dataset.p) { if (b.getAttribute('aria-pressed') === 'true') return; await api(`/api/transition/process/${b.dataset.p}`, {mode: b.dataset.m}); msg(`${META.processes[b.dataset.p].label}: ${MODE_LABEL[b.dataset.m]}`, true); }
+    else if (b.dataset.rc) { await api(`/api/transition/recon/${b.dataset.rc}/resolve`, {note: 'STEGARC-Regel bestätigt'}); msg('Abweichung geklärt.', true); }
     else return;
-    loadTransition();
-  } catch (err) { tmsg(err.message); }
+    META = await api('/api/meta'); loadTransition();
+  } catch (err) { msg(err.message); }
 };
-async function phaseBar() {
-  try { const t = await api('/api/transition'); const ph = t.phases[t.phase];
-    $('#phasebar').innerHTML = `<b>${esc(ph ? 'Szenario ' + ph.label : 'Individuelles Szenario')}</b><span>${Math.round(t.share_stegarc * 100)} % der Montageprozesse führt STEGARC</span>${t.recon.some(r => r.diff && !r.resolved) ? '<span style="color:var(--mag);font-weight:700">Abweichung im Parallelbetrieb offen</span>' : ''}<span class="muted">Ablöse-Cockpit öffnen →</span>`;
-  } catch {}
-}
 
-/* ---------- Protokoll und Kosten ---------- */
+/* ---------- Monitoring ---------- */
+async function loadMonitor() {
+  const m = await api('/api/monitor');
+  $('#m_infra').innerHTML = m.infra.map(s => `<div class="inf ${s.status}"><div class="row" style="justify-content:space-between"><b>${esc(s.name)}</b>${s.simulated ? '<span class="sim">simuliert</span>' : '<span class="sim" style="color:#6a45f0">live</span>'}</div>
+    <div class="small muted">${esc(s.role)}</div><div class="lat">${s.latency_ms != null ? s.latency_ms + ' ms' : '–'}</div><div class="small">${esc(s.note)}</div></div>`).join('');
+  const k = m.process.kpi;
+  $('#m_kpi').innerHTML = [['offene Aufträge', k.open_orders], ['abgeschlossen', k.done_orders], ['Ø Durchlauf (Tage)', k.avg_cycle_days ?? '–'],
+    ['Erstbesuch-Quote', k.first_visit_rate != null ? Math.round(k.first_visit_rate * 100) + ' %' : '–'], ['Funkquote', k.radio_rate != null ? (k.radio_rate * 100).toFixed(1) + ' %' : '–'],
+    ['offene Posten', eur(k.open_items)]].map(([l, v]) => `<div><b>${esc(v)}</b><span>${esc(l)}</span></div>`).join('');
+  const max = Math.max(1, ...m.process.by_step.map(s => s.count));
+  $('#m_steps').innerHTML = m.process.by_step.map(s => `<div class="hb" style="grid-template-columns:190px minmax(0,1fr) auto"><span class="small">${s.step}. ${esc(s.name)}</span><div class="bar"><i style="width:${s.count / max * 100}%;background:#6a45f0"></i></div><span class="small">${s.count}${s.max_age_h ? ` · max ${s.max_age_h} h` : ''}</span></div>`).join('');
+  $('#m_alerts').innerHTML = m.process.alerts.length ? m.process.alerts.map(a => `<div class="alert"><span class="sev ${a.severity}">${esc(a.severity)}</span><div><b>${esc(a.title)}</b><div class="small">${esc(a.text)}</div></div>${a.order ? `<button data-open="${esc(a.order)}">öffnen</button>` : ''}</div>`).join('') : '<div class="empty">Keine Alarme</div>';
+  const sf = m.snowflake;
+  $('#m_sfconn').textContent = sf.connection;
+  $('#m_sftables').innerHTML = '<tr><th>Tabelle</th><th>Zeilen</th></tr>' + sf.tables.map(t => `<tr><td>${esc(t.name)}</td><td>${t.rows}</td></tr>`).join('');
+  $('#m_sfviews').innerHTML = sf.views.map(v => `<details><summary class="small">${esc(v.name)}</summary><pre class="sql">${esc(v.sql)}</pre></details>`).join('');
+  $('#m_sfsyncs').innerHTML = sf.syncs.length ? sf.syncs.map(s => `<div class="small">${fmt(s.ts)} · ${s.rows} Zeilen · ${s.ms} ms</div>`).join('') : '<div class="empty">Noch kein Export</div>';
+  $('#m_sfin').innerHTML = sf.inbound.map(i => `<b>${esc(i.name)}</b><br>${esc(i.text)}`).join('<br>');
+}
+$('#v-monitor').onclick = async e => {
+  const b = e.target.closest('button'); if (!b) return;
+  if (b.dataset.open) return open(b.dataset.open);
+  if (b.id === 'm_sfsync') { b.disabled = true; await api('/api/snowflake/sync', {}); b.disabled = false; loadMonitor(); }
+};
+
+/* ---------- Protokoll ---------- */
 let LEDGER = null;
 async function loadLedger() { LEDGER = await api('/api/ledger'); renderLedger(); }
 function renderLedger() {
   if (!LEDGER) return;
-  const price = Math.max(0, +$('#l_price').value || 0), eur = v => v.toLocaleString('de-DE', {style:'currency', currency:'EUR', minimumFractionDigits:2});
-  const n = sys => (LEDGER.by_system.find(r => r.system === sys) || {n:0}).n;
-  const total = LEDGER.by_system.reduce((a, r) => a + r.n, 0), sap = n('SAP');
-  $('#l_kpis').innerHTML = [[total, 'Aktionen im Protokoll'], [sap, 'davon SAP-Zugriffe'], [n('STEGARC') + n('STEGARC App'), 'davon in STEGARC'], [eur(sap * price), 'Beispielkosten SAP-Zugriffe']].map(([v, l]) => `<div><b>${esc(v)}</b><span>${esc(l)}</span></div>`).join('');
+  const price = Math.max(0, +$('#l_price').value || 0);
+  const n = s => (LEDGER.by_system.find(r => r.system === s) || {n: 0}).n;
+  const total = LEDGER.by_system.reduce((a, r) => a + r.n, 0), alt = n('SAP') + n('Dynamics 365');
+  $('#l_kpis').innerHTML = [[total, 'Aktionen'], [alt, 'Zugriffe auf Altsysteme'], [n('STEGARC') + n('STEGARC App'), 'in STEGARC'], [eur(alt * price), 'Beispielkosten Altsystem-Zugriffe']].map(([v, l]) => `<div><b>${esc(v)}</b><span>${esc(l)}</span></div>`).join('');
   const max = Math.max(1, ...LEDGER.per_order.map(o => (o.sap || 0) + (o.stegarc || 0)));
-  $('#l_orders').innerHTML = LEDGER.per_order.length ? LEDGER.per_order.map(o => `<div class="hb"><span>${esc(o.id)}${o.done_at ? '' : ' <span class="muted small">offen</span>'}</span>
-    <div class="bar"><i style="width:${(o.sap||0)/max*100}%;background:#3a5f8f"></i><i style="width:${(o.stegarc||0)/max*100}%;background:#6a45f0"></i></div><span class="small">SAP ${o.sap||0} · STEGARC ${o.stegarc||0}</span></div>`).join('')
-    + '<div class="legend"><span><i class="m-sap"></i>SAP-Zugriffe</span><span><i class="m-stegarc"></i>STEGARC</span></div><p class="small muted">Spielen Sie Aufträge in verschiedenen Szenarien durch: Mit jedem abgelösten Prozess wird der blaue Anteil kleiner.</p>'
-    : '<div class="empty">Noch keine Aufträge. Im Portal ein Angebot annehmen.</div>';
-  $('#l_sys').innerHTML = `<table><tr><th>System</th><th>Zugriffsweg</th><th>Aktionen</th></tr>${LEDGER.by_system.map(r => `<tr><td><span class="sys" data-s="${esc(r.system)}">${esc(r.system)}</span></td><td>${esc(LEDGER.paths[r.system] || r.system)}</td><td>${r.n}</td></tr>`).join('')}</table>`;
-  $('#l_rows').innerHTML = '<tr><th>Zeit</th><th>Auftrag</th><th>Person</th><th>System</th><th>Weg</th><th>Aktion</th></tr>' + LEDGER.rows.slice(0, 120).map(r => `<tr><td class="small">${esc(fmt(r.ts))}</td><td>${esc(r.order_id || '')}</td><td>${esc(r.actor)}</td><td><span class="sys" data-s="${esc(r.system)}">${esc(r.system)}</span></td><td class="small">${esc(r.path)}</td><td>${esc(r.text)}</td></tr>`).join('');
+  $('#l_orders').innerHTML = LEDGER.per_order.length ? LEDGER.per_order.map(o => `<div class="hb"><span>${esc(o.id)}</span><div class="bar"><i style="width:${(o.sap || 0) / max * 100}%;background:#3a5f8f"></i><i style="width:${(o.stegarc || 0) / max * 100}%;background:#6a45f0"></i></div><span class="small">Alt ${o.sap || 0} · STEGARC ${o.stegarc || 0}</span></div>`).join('')
+    + '<div class="legend"><span><i class="m-sap"></i>Altsysteme</span><span><i class="m-stegarc"></i>STEGARC</span></div>' : '<div class="empty">Noch keine Aufträge</div>';
+  $('#l_sys').innerHTML = `<table><tr><th>System</th><th>Weg</th><th>Aktionen</th></tr>${LEDGER.by_system.map(r => `<tr><td><span class="sys" data-s="${esc(r.system)}">${esc(r.system)}</span></td><td>${esc(LEDGER.paths[r.system] || r.system)}</td><td>${r.n}</td></tr>`).join('')}</table>`;
+  $('#l_rows').innerHTML = '<tr><th>Zeit</th><th>Auftrag</th><th>Person</th><th>System</th><th>Weg</th><th>Aktion</th></tr>' + LEDGER.rows.slice(0, 150).map(r => `<tr><td class="small">${fmt(r.ts)}</td><td>${esc(r.order_id || '')}</td><td>${esc(r.actor)}</td><td><span class="sys" data-s="${esc(r.system)}">${esc(r.system)}</span></td><td class="small">${esc(r.path)}</td><td>${esc(r.text)}</td></tr>`).join('');
 }
 $('#l_price').oninput = renderLedger;
 
-/* ---------- Business Case mit Worst und Best Case ---------- */
-function calcBC() {
+/* ---------- Business Case TCO ---------- */
+async function calcBC() {
   const g = id => Math.max(0, +$('#' + id).value || 0), y = +$('#b_years').value;
-  const base = {users: g('b_users'), lic: g('b_lic'), ic: g('b_impl_c'), is: g('b_impl_s'), rc: g('b_run_c'), rs: g('b_run_s')};
-  const tco = (f) => { const lic = base.lic * f.lic; const classic = base.ic + base.users * lic * 12 * y + base.rc * y;
-    const st = base.is * f.impl + base.rs * f.run * y; return {classic, st, diff: classic - st}; };
-  const cases = [['Worst Case', tco({lic: .85, impl: 1.4, run: 1.25}), ''], ['Basis', tco({lic: 1, impl: 1, run: 1}), 'base'], ['Best Case', tco({lic: 1.1, impl: .9, run: 1})]];
-  const eur = v => (v / 1e6).toLocaleString('de-DE', {minimumFractionDigits: 1, maximumFractionDigits: 1}) + ' Mio. €';
+  const b = {users: g('b_users'), lic: g('b_lic'), ic: g('b_impl_c'), is: g('b_impl_s'), rc: g('b_run_c'), rs: g('b_run_s')};
+  const tco = f => { const classic = b.ic + b.users * b.lic * f.lic * 12 * y + b.rc * y; const st = b.is * f.impl + b.rs * f.run * y; return {classic, st, diff: classic - st}; };
+  const cases = [['Worst Case', tco({lic: .85, impl: 1.4, run: 1.25})], ['Basis', tco({lic: 1, impl: 1, run: 1}), 'base'], ['Best Case', tco({lic: 1.1, impl: .9, run: 1})]];
+  const mio = v => (v / 1e6).toLocaleString('de-DE', {minimumFractionDigits: 1, maximumFractionDigits: 1}) + ' Mio. €';
   const max = Math.max(...cases.map(([, c]) => Math.max(c.classic, c.st)));
-  $('#b_out').innerHTML = `<div class="cases">${cases.map(([n, c, cls]) => `<div class="case ${cls || ''}"><b>${n} · ${y} Jahre</b>
-    <div class="v ${c.diff >= 0 ? 'pos' : 'neg'}">${eur(Math.abs(c.diff))}</div><span class="small">${c.diff >= 0 ? 'weniger' : 'mehr'} mit STEGARC (${Math.round(Math.abs(c.diff) / c.classic * 100)} %)</span>
-    <div class="hb" style="grid-template-columns:80px minmax(0,1fr)"><span class="small">Klassisch</span><div class="bar"><i style="width:${c.classic/max*100}%;background:#3a5f8f"></i></div></div>
-    <div class="hb" style="grid-template-columns:80px minmax(0,1fr)"><span class="small">STEGARC</span><div class="bar"><i style="width:${c.st/max*100}%;background:#6a45f0"></i></div></div>
-    <div class="small muted">${eur(c.classic)} gegen ${eur(c.st)}</div></div>`).join('')}</div>`;
+  $('#b_out').innerHTML = `<div class="cards2">${cases.map(([n, c]) => `<div class="panel"><b class="small muted">${n} · ${y} Jahre</b>
+    <div style="font:700 26px 'Source Sans 3';color:${c.diff >= 0 ? 'var(--ok)' : 'var(--mag)'}">${mio(Math.abs(c.diff))}</div><span class="small">${c.diff >= 0 ? 'weniger' : 'mehr'} mit STEGARC (${Math.round(Math.abs(c.diff) / c.classic * 100)} %)</span>
+    <div class="hb" style="grid-template-columns:80px minmax(0,1fr)"><span class="small">Klassisch</span><div class="bar"><i style="width:${c.classic / max * 100}%;background:#3a5f8f"></i></div></div>
+    <div class="hb" style="grid-template-columns:80px minmax(0,1fr)"><span class="small">STEGARC</span><div class="bar"><i style="width:${c.st / max * 100}%;background:#6a45f0"></i></div></div>
+    <div class="small muted">${mio(c.classic)} gegen ${mio(c.st)}</div></div>`).join('')}</div>`;
 }
 $('#bc').oninput = calcBC;
 
+/* ---------- Z-Code ---------- */
+$('#z_sample').onclick = async () => { $('#z_src').value = (await api('/api/zcode/sample')).source; };
+$('#z_run').onclick = async () => {
+  try { const z = await api('/api/zcode/analyze', {source: $('#z_src').value, name: $('#z_name').value || null, use_llm: true});
+    const li = a => a.length ? a.map(esc).join(', ') : '–';
+    $('#z_out').innerHTML = `<h2>${esc(z.object)}</h2><p class="small muted">${z.loc} Zeilen</p><p class="small muted" style="margin:10px 0 0">Empfehlung</p><div style="font:700 24px 'Source Sans 3';color:var(--mag)">${esc(z.decision_label)}</div>
+     <h4 style="margin:12px 0 4px">Fachregel (${esc(z.rule_source)})</h4><p>${esc(z.rule)}</p><h4 style="margin:12px 0 4px">Befunde</h4><ul>${z.findings.map(f => `<li>${esc(f)}</li>`).join('')}</ul>
+     <dl class="facts"><dt>Liest</dt><dd>${li(z.reads)}</dd><dt>Schreibt</dt><dd>${li(z.writes)}</dd><dt>Aufrufe</dt><dd>${li(z.calls)}</dd><dt>Abhängig von</dt><dd>${li(z.dependencies)}</dd></dl>`;
+  } catch (e) { $('#z_out').innerHTML = `<div class="empty">${esc(e.message)}</div>`; }
+};
+
+/* ---------- Stammdaten ---------- */
+async function loadStamm() {
+  const s = await api('/api/stamm');
+  $('#s_cat').innerHTML = '<tr><th>Code</th><th>Produkt</th><th>Kauf</th><th>Miete/Jahr</th><th>Montage</th><th>Service/Jahr</th><th>Eichfrist</th></tr>' + s.catalog.map(c => `<tr><td>${esc(c.code)}</td><td>${esc(c.name)}</td><td>${eur(c.price_buy)}</td><td>${c.rent_year ? eur(c.rent_year) : '–'}</td><td>${c.install ? eur(c.install) : '–'}</td><td>${c.service_year ? eur(c.service_year) : '–'}</td><td>${c.calib_years ? c.calib_years + ' J.' : '–'}</td></tr>`).join('');
+  $('#s_inst').innerHTML = '<tr><th>Objekt</th><th>Gerät</th><th>Anzahl</th><th>Nächste Eichfrist</th></tr>' + s.installed.map(i => `<tr><td>${esc(i.property_id)}</td><td>${esc(i.kind)}</td><td>${i.n}</td><td>${i.next_calib ? fdate(i.next_calib) : '–'}</td></tr>`).join('');
+  $('#s_fu').innerHTML = '<tr><th>Fällig</th><th>Folgeprozess</th><th>Hinweis</th><th>System</th></tr>' + s.followups.map(f => `<tr><td>${fdate(f.due)}</td><td>${esc(f.kind)}</td><td class="small">${esc(f.note)}</td><td>${sys([f.system])}</td></tr>`).join('');
+  $('#s_partners').innerHTML = '<tr><th>Servicepartner</th><th>PLZ</th><th>Kap.</th><th>offen</th><th>Qual.</th><th>Gewerbe</th><th>DIN 14676</th></tr>' + s.partners.map(p => `<tr><td>${esc(p.name)}</td><td>${esc(p.regions)}</td><td>${p.capacity_week}</td><td>${p.open_jobs}</td><td>${Math.round(p.quality * 100)} %</td><td>${p.commercial ? 'ja' : 'nein'}</td><td>${p.rwm_cert ? 'ja' : 'nein'}</td></tr>`).join('');
+  $('#s_props').innerHTML = '<tr><th>Objekt</th><th>Kunde</th><th>Einheiten</th><th>Heizung</th><th>Funk</th></tr>' + s.properties.map(p => `<tr><td>${esc(p.street)}, ${esc(p.city)}</td><td>${esc((s.customers.find(c => c.id === p.customer_id) || {}).name)}</td><td>${p.units}</td><td>${esc(p.heating)}</td><td>${p.radio_coverage || p.has_gateway ? 'ja' : 'nein'}</td></tr>`).join('');
+  $('#s_stock').innerHTML = '<tr><th>Lager</th><th>Material</th><th>Bestand</th></tr>' + s.stock.map(x => `<tr><td>${esc(x.name)}</td><td>${esc(x.material)}</td><td>${x.qty}</td></tr>`).join('');
+}
+$('#s_reset').onclick = async () => { await api('/api/admin/reset', {}); await refreshMeta(); $('#s_msg').className = 'msg ok'; $('#s_msg').textContent = 'Demo zurückgesetzt'; loadStamm(); };
+
 (async () => {
-  try { META = await api('/api/meta'); $('#q_service').innerHTML = META.services.map(x => `<option>${esc(x)}</option>`).join(''); $('#status').textContent = `${META.sap} · Assistent: ${META.llm || 'regelbasiert'}`; show(); }
-  catch (e) { $('#status').textContent = 'Server nicht erreichbar: ' + e.message; }
-  setInterval(() => { if (!document.hidden && !['zcode','portal','abloesung',''].includes(location.hash.slice(1)) && location.hash !== '#start') show(); }, 15000);
+  try { await STEGARC.ready; await refreshMeta(); $('#status').textContent = `${META.sap}${STEGARC.browserMode ? ' · Engine im Browser' : ''}`; show(); calcBC(); }
+  catch (e) { $('#status').textContent = 'Engine nicht erreichbar: ' + e.message; }
 })();
 }

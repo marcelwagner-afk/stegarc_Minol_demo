@@ -1,0 +1,31 @@
+<!doctype html>
+<html lang="de"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Ihr Angebot · Brunata Minol</title>
+<link href="https://fonts.googleapis.com/css2?family=Source+Sans+3:wght@400;600;700&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="style.css">
+<style>body{max-width:760px;margin:0 auto;padding:20px 16px 40px}header{display:flex;justify-content:space-between;align-items:center;border-bottom:4px solid var(--mag);padding-bottom:12px;margin-bottom:18px}header img{height:40px}td.r,th.r{text-align:right}</style></head>
+<body><header><img src="logo.svg" alt="Brunata Minol"><span class="small muted">Persönliches Angebot · Prototyp mit Testdaten</span></header>
+<div id="engine-status" class="panel" hidden></div><main id="m"><p class="muted">Angebot wird geladen …</p></main>
+<script src="engine.js"></script>
+<script>
+{
+const esc = v => String(v ?? '').replace(/[&<>"']/g, c => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+const eur = v => (+v || 0).toLocaleString('de-DE', {style: 'currency', currency: 'EUR'});
+const t = new URLSearchParams(location.search).get('t') || '';
+const m = document.getElementById('m');
+(async () => {
+  const r = await STEGARC.call('GET', '/api/quote-link/' + encodeURIComponent(t));
+  if (r.status !== 200) { m.innerHTML = `<p>${esc(r.data.error)}</p>`; return; }
+  const q = r.data, once = q.lines.filter(l => l.type === 'einmalig'), year = q.lines.filter(l => l.type === 'jaehrlich');
+  const tab = (ls, title) => ls.length ? `<h3 style="margin:16px 0 6px">${title}</h3><table><tr><th>Position</th><th class="r">Menge</th><th class="r">Preis</th><th class="r">Summe</th></tr>${ls.map(l => `<tr><td>${esc(l.text)}</td><td class="r">${l.qty}</td><td class="r">${eur(l.price)}</td><td class="r">${eur(l.qty * l.price)}</td></tr>`).join('')}</table>` : '';
+  m.innerHTML = `<h1>${esc(q.case)}</h1><p>${esc(q.customer)} · ${esc(q.property.street)}, ${esc(q.property.plz)} ${esc(q.property.city)} · ${q.property.units} Nutzeinheiten</p>
+    <p class="small muted">Angebot ${esc(q.id)} · Beispielpreise netto zzgl. 19 % USt.</p>${tab(once, 'Einmalig')}${tab(year, 'Jährlich')}
+    <div class="panel" style="margin-top:16px"><b>Einmalig ${eur(q.once)} netto${q.year ? ` · jährlich ${eur(q.year)} netto` : ''}</b></div>
+    ${q.status === 'offen' ? '<div class="row" style="margin-top:16px"><button class="pri" id="ok">Angebot verbindlich annehmen</button></div>' : `<p class="msg ok">Angebot ${esc(q.status)}.</p>`}<p class="msg" id="msg"></p>`;
+  const b = document.getElementById('ok');
+  if (b) b.onclick = async () => { b.disabled = true; const a = await STEGARC.call('POST', '/api/quote-link', {token: t});
+    document.getElementById('msg').className = 'msg ' + (a.status === 200 ? 'ok' : 'err');
+    document.getElementById('msg').textContent = a.status === 200 ? `Vielen Dank. Auftrag ${a.data.id} ist angelegt, wir melden uns mit einem Montagetermin.` : a.data.error; };
+})();
+}
+</script></body></html>

@@ -1,73 +1,55 @@
 # STEGARC für Brunata Minol (Prototyp)
 
-STEGARC ist eine KI-native Enterprise-Plattform: zuerst eine Oberfläche über allen bestehenden Systemen (Experience Layer), dann wechselt Prozess für Prozess in die STEGARC-Engine, bis STEGARC das eigene ERP ist. Diese Demo zeigt das am Montageprozess von Brunata Minol: Startseite „Was ist STEGARC?“, Inbox über alle Systeme, Ablöse-Cockpit, Protokoll mit Zugriffswegen und Beispielkosten sowie ein Business Case mit Worst und Best Case.
+STEGARC ist eine KI-native Enterprise-Plattform: zuerst eine Oberfläche über allen bestehenden Systemen (Experience Layer), dann wechselt Prozess für Prozess in die STEGARC-Engine, bis STEGARC das eigene ERP ist. Diese Demo zeigt das an vier Business Cases von Brunata Minol, jeweils vollständig von der Anfrage bis zum Geldeingang.
 
-Funktionaler Prototyp für das Folgegespräch mit Brunata Minol am 21.12.2026.
-Alle Stammdaten (Servicepartner, Lager, Objekte, Aufträge) sind **synthetisch**. Gestaltung, Logo und Produktnamen (minometer M8 radio, minocal C5, minoprotect 4 radio, Minol Connect) nach minol.de, nur für die Präsentation bei Brunata Minol.
+Alle Kunden, Objekte, Servicepartner, Bestände und Preise sind **Testdaten und Beispielwerte**. Produktnamen, Leistungen und Pflichten stammen von minol.de (Recherche in `docs/minol-produkte-und-prozesse.md`). Logo und Gestaltung nur für die Präsentation bei Brunata Minol.
 
-## Was funktioniert
+## Öffnen
 
-| Bereich | Funktion |
+- **Ohne Installation (GitHub Pages):** https://marcelwagner-afk.github.io/stegarc_Minol_demo/ startet die STEGARC-Engine direkt im Browser (Python über Pyodide). Daten bleiben in diesem Browser; Arbeitsplatz und Servicepartner-App teilen sie nur auf demselben Gerät.
+- **Mit Server (Mac):** `./start.sh`, dann http://localhost:8000. Arbeitsplatz und App auf dem iPhone (im selben WLAN) arbeiten auf denselben Daten.
+
+## Prozess: 12 Schritte, Lead-to-Cash
+
+1 Anfrage · 2 Angebot · 3 Auftrag und Vertrag · 4 Prüfungen · 5 Montageauftrag · 6 Disposition und Termin · 7 Montage vor Ort · 8 Rückmeldung · 9 Abnahme und Funkprüfung · 10 Rechnung · 11 Zahlungseingang · 12 Folgeprozesse
+
+| Business Case | Abrechnung | Besonderheiten und Varianten |
+|---|---|---|
+| **Funkumrüstung vor dem 31.12.2026** (Bestandskunde, 14 Wohnungen) | Kauf, Montage einmalig, Wartungsvertrag jährlich | Funkpflicht HKVO, fehlende LoRaWAN-Abdeckung → Gateway, Mieter nicht angetroffen → Folgetermin (berechenbar), Mehrmenge, Fernfühler, defektes Gerät, Nacharbeit Funk, Mahnstufen, Teilzahlung |
+| **Erstausstattung Neubau im Mietservice** (Neukunde, 22 Wohnungen) | Miete je Gerät und Jahr inkl. Wartung, SEPA-Lastschrift | Bonitätsprüfung, Fußbodenheizung → Wärmezähler statt Heizkostenverteiler, Rauchwarnmelder nur mit DIN-14676-Fachkraft, Lastschrift zur Fälligkeit, Rücklastschrift |
+| **B.One Rauchwarnmelderservice mit Ferninspektion** (Gewerbe und Wohnen) | Servicepauschale je Melder und Jahr, Überweisung | Bonität unter Schwelle → Freigabe mit Auflage, Gewerbe nur zertifizierte Partner, Mahnstufe 1 und 2, jährliche Ferninspektion |
+| **Eichtausch Wasserzähler im Wartungsservice** (aus dem Gerätestamm) | im Wartungsvertrag enthalten | Auslöser Eichfrist, Altgerät mit Seriennummer ausbauen, neue Eichfrist im Gerätestamm, nur Folgetermin berechenbar |
+
+Je Nutzeinheit erfasst der Servicepartner in der App: Geräte (Scan, Kamera oder Tastatur), Mehrmenge mit Grund, Fernfühler, defektes Gerät, Foto, Ergebnis (erledigt, nicht angetroffen, verweigert, nicht montierbar mit Duldungsaufforderung), Unterschrift. Offen gebliebene Einheiten erzeugen einen Folgetermin.
+
+## STEGARC-Bausteine in der Demo
+
+- **Inbox** über alle Systeme mit Rollen, Vorgangsakte, Assistent
+- **Ablöse-Cockpit:** System of Record je Prozess (Altsystem, Parallelbetrieb, STEGARC), Abstimmung, Umschalten nur bei Differenz 0, Rückweg, fünf Szenarien. Faktura kann wechseln, SAP FI bleibt für Finanzen.
+- **Betrieb und Monitoring:** Zustand der Systeme (STEGARC-Engine, App-Sync, SAP S/4HANA, S/4HANA Service, Dynamics 365, Zendesk, Minol Connect, Snowflake), Aufträge je Schritt, Alarme (Funkpflicht, Prüfungen, Funkprüfung, Folgetermin, überfällige Zahlungen, Eichfristen, Abweichungen), Kennzahlen (Durchlauf, Erstbesuch-Quote, Funkquote, offene Posten)
+- **Snowflake:** Export der Tabellen EVENTS, ORDERS, DEVICES, INVOICES, CHECKS ins Schema STEGARC.MINOL, Sichten für Auswertungen, Rückweg für Verbrauchsauffälligkeiten (simuliert)
+- **Rechnung und Zahlung:** XRechnung, Gutschrift an Servicepartner, Buchungen in SAP FI, Demo-Uhr für Fälligkeit, Lastschrift, Mahnlauf
+- **Protokoll** mit System, Zugriffsweg und Beispielkosten; **Business Case TCO** mit Worst, Basis und Best Case; **Z-Code-Analyse**
+
+## Technik
+
+| Pfad | Inhalt |
 |---|---|
-| **Portal** | Anfrage mit Pflichtprüfung der Objektangaben anlegen, Angebot annehmen |
-| **Montageprozess (9 Schritte)** | Annahme legt Kundenauftrag und Serviceauftrag in SAP an, Materialprüfung über alle Lager mit Umlagerungsvorschlag, regelbasierte Partnerwahl (Region, Kapazität, Qualität, Gewerbezertifikat), Annahme und Terminvorschlag durch den Partner, Terminbestätigung per Kundenlink, Montage, Vollständigkeitsprüfung, Rückmeldung an S/4HANA Service |
-| **Arbeitsplatz** | Rollen Disposition, Kundenservice, Leitung; Arbeitsliste mit Herkunftssystemen, Vorgangsakte mit Verlauf, Kennzahlen, Montage-Board, Copilot |
-| **Techniker-App** (`/mobil`) | Installierbar auf dem iPhone (Teilen → Zum Home-Bildschirm), offline nutzbar mit Warteschlange und idempotenter Synchronisierung, Gerätescan per Tastatur, Bluetooth-Scanner oder Kamera (Chrome/Android), Fotos je Einheit, Unterschrift, Abschluss nur bei Vollständigkeit |
-| **Z-Code-Analyse** | ABAP einfügen → Tabellenzugriffe, Bedingungen, Abhängigkeiten, Befunde (Clean-Core-Verstöße, veraltete Tabellen, Altfälle) und Empfehlung: Standard, Clean-Core-Erweiterung, eigene Plattform oder Stilllegen |
-| **Microsoft 365** | Teams-App-Paket mit zwei persönlichen Tabs (Cockpit, Techniker), läuft auch in Outlook und M365 |
+| `app/workflow.py` | STEGARC-Engine: 12 Schritte, Regeln, Varianten |
+| `app/cases.py` | Die vier Business Cases |
+| `app/transition.py` | Ablöse-Cockpit |
+| `app/monitor.py` | Betrieb, Monitoring, Snowflake |
+| `app/api.py` | Funktionstabelle aller Schnittstellen (Server und Browser) |
+| `app/sap.py` | SAP-Adapter: Simulation oder echtes S/4HANA über Standard-APIs (`SAP_BASE_URL`) |
+| `app/main.py` | FastAPI-Server |
+| `static/` | Arbeitsplatz, Servicepartner-App, Angebots- und Terminlink, `engine.js` (Server oder Pyodide) |
+| `teams/` | Teams-App-Paket (Teams, Outlook, Microsoft 365) |
+| `tests/test_flow.py` | End-to-End-Tests aller vier Cases mit Varianten (`pytest -q`) |
 
-## STEGARC: Ablöse-Cockpit
+Konfiguration: `SAP_BASE_URL`/`SAP_USER`/`SAP_PASSWORD` (echtes SAP), `OLLAMA_URL`/`OLLAMA_MODEL` oder `ANTHROPIC_API_KEY` (Assistent und Z-Code mit Sprachmodell), `APP_TOKEN` (Zugangsschutz), `MINOL_DB`.
 
-Die Plattform zeigt, wie Minol Prozess für Prozess aus SAP auf STEGARC wechselt, ohne dass sich die Oberfläche ändert:
+## Grenzen des Prototyps
 
-- **System of Record je Prozess:** Kundenauftrag, Montageauftrag, Material, Servicepartnerwahl, Termin und Rückmeldung laufen wahlweise in SAP, im Parallelbetrieb oder in STEGARC. Faktura und Finanzbuchhaltung bleiben in SAP.
-- **Parallelbetrieb mit Abstimmung:** STEGARC rechnet mit, jede Abweichung wird protokolliert. Beispiel: Das nachgebildete Z-Programm `Z_MONT_PARTNER_SEL` wählt einen ausgelasteten Servicepartner, STEGARC einen mit freier Kapazität.
-- **Umschaltregeln:** auf STEGARC nur aus dem Parallelbetrieb und ohne offene Abweichung; Rückweg auf SAP jederzeit; Abhängigkeiten zwischen den Belegen werden geprüft.
-- **Szenarien:** Heute, Experience Layer, Entkoppeln, Clean Core und Zielbild setzen alle Prozesse auf einmal.
-- **Belege:** Je nach Modus entstehen SAP-Belege, STEGARC-Belege (KA-…, MA-…) oder beide. Die Vorgangsakte zeigt für jeden Schritt, welches System ihn ausgeführt hat.
-
-Begriffe und Regeln entsprechen dem Ablöse-Cockpit der STEGARC Suite.
-
-## Starten (Mac)
-
-```bash
-./start.sh
-```
-Arbeitsplatz: http://localhost:8000 · Techniker-App: http://<IP-des-Macs>:8000/mobil
-
-Daten zurücksetzen: `curl -X POST localhost:8000/api/admin/reset` · Tests: `pytest -q`
-
-## Konfiguration (Umgebungsvariablen)
-
-| Variable | Wirkung |
-|---|---|
-| `SAP_BASE_URL`, `SAP_USER`, `SAP_PASSWORD` | statt SAP-Mock ein echtes S/4HANA über die Standard-OData-APIs (Kundenauftrag, Serviceauftrag, Umlagerung, Servicerückmeldung). Feldzuordnung in `app/sap.py` mit Minols Customizing abgleichen |
-| `SAP_SO_TYPE`, `SAP_SALES_ORG`, `SAP_SVO_TYPE` | Auftragsarten und Verkaufsorganisation |
-| `OLLAMA_URL`, `OLLAMA_MODEL` | lokales Sprachmodell für Copilot und Z-Code-Fachregeln (Code bleibt im Haus) |
-| `ANTHROPIC_API_KEY` | alternativ Claude über die API |
-| `APP_TOKEN` | Zugangsschutz, wenn die App im Netz erreichbar ist (`?token=…` an die URL hängen) |
-| `MINOL_DB` | Pfad der SQLite-Datenbank |
-
-Ohne Sprachmodell arbeiten Copilot und Z-Code-Analyse regelbasiert.
-
-## In Teams und Outlook einbinden
-
-1. App per HTTPS erreichbar machen (z. B. Azure App Service; für einen Test ein Tunnel wie `cloudflared tunnel --url localhost:8000`)
-2. `python teams/build_teams_app.py https://<adresse>`
-3. In Teams: Apps → Apps verwalten → App hochladen → `teams/minol-cockpit.zip`
-
-## Architektur
-
-```
-Portal ─┐                    ┌─ S/4HANA (Kundenauftrag, Umlagerung)      app/sap.py
-Arbeitsplatz (Teams/Web) ─┼─ FastAPI ─ Workflow-Regeln ─┼─ S/4HANA Service (Auftrag, Rückmeldung)  Mock ↔ OData
-Techniker-App (PWA) ──────┘   app/workflow.py  SQLite   └─ Sprachmodell (optional)               app/llm.py
-```
-Die Fachregeln (Materialwahl, Partnerscore, Vollständigkeit) stehen lesbar in `app/workflow.py`. Das ist der Gegenentwurf zu Logik in Z-Programmen.
-
-## Bewusste Grenzen des Prototyps
-
-- Anmeldung über Rollenwahl, nicht über Entra ID (vorbereitet über `x-user`, für den PoC per MSAL ergänzen)
-- SAP-Echtanbindung ist als Gerüst implementiert, aber nicht gegen ein System getestet
-- Dynamics 365, Zendesk und Snowflake erscheinen als Herkunft im Arbeitsplatz, sind aber noch nicht angebunden
-- SQLite für wenige gleichzeitige Nutzer; für den PoC PostgreSQL
+- Anmeldung über Rollenwahl, nicht über Entra ID
+- SAP, Dynamics 365, Zendesk, Minol Connect und Snowflake simuliert; SAP-Anbindung als Gerüst vorbereitet, nicht gegen ein System getestet
+- Preise, Latenzen und Kosten je Zugriff sind Beispielwerte

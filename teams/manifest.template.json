@@ -10,8 +10,8 @@
   "icons": {"color": "color.png", "outline": "outline.png"},
   "accentColor": "#DD181E",
   "staticTabs": [
-    {"entityId": "cockpit", "name": "Cockpit", "contentUrl": "{{APP_URL}}/?inTeams=1", "websiteUrl": "{{APP_URL}}/", "scopes": ["personal"]},
-    {"entityId": "techniker", "name": "Servicepartner", "contentUrl": "{{APP_URL}}/mobil", "websiteUrl": "{{APP_URL}}/mobil", "scopes": ["personal"]}
+    {"entityId": "cockpit", "name": "Cockpit", "contentUrl": "{{APP_URL}}/static/index.html", "websiteUrl": "{{APP_URL}}/static/index.html", "scopes": ["personal"]},
+    {"entityId": "techniker", "name": "Servicepartner", "contentUrl": "{{APP_URL}}/static/mobile.html", "websiteUrl": "{{APP_URL}}/static/mobile.html", "scopes": ["personal"]}
   ],
   "permissions": ["identity"],
   "validDomains": ["{{APP_HOST}}"]

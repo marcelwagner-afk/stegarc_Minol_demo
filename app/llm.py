@@ -5,8 +5,6 @@ Ohne Modell liefern Copilot und Z-Code-Analyse regelbasierte Ergebnisse.
 """
 import os
 
-import httpx
-
 
 def available() -> str | None:
     if os.environ.get("OLLAMA_URL"):
@@ -19,6 +17,7 @@ def available() -> str | None:
 def complete(system: str, prompt: str, max_tokens: int = 600) -> str | None:
     kind = available()
     try:
+        import httpx
         if kind == "ollama":
             r = httpx.post(os.environ["OLLAMA_URL"].rstrip("/") + "/api/chat", timeout=120, json={
                 "model": os.environ.get("OLLAMA_MODEL", "qwen2.5:14b"), "stream": False,

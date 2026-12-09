@@ -1,0 +1,20 @@
+<!doctype html>
+<html lang="de"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Montagetermin · Brunata Minol</title>
+<link href="https://fonts.googleapis.com/css2?family=Source+Sans+3:wght@400;600;700&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="style.css">
+<style>body{max-width:640px;margin:0 auto;padding:20px 16px}header{border-bottom:4px solid var(--mag);padding-bottom:12px;margin-bottom:18px}header img{height:40px}</style></head>
+<body><header><img src="logo.svg" alt="Brunata Minol"></header><div id="engine-status" class="panel" hidden></div>
+<h1>Montagetermin bestätigen</h1><p class="muted small">Prototyp mit Testdaten.</p><p id="txt"></p><button class="pri" id="ok">Termin bestätigen</button><p class="msg" id="msg"></p>
+<script src="engine.js"></script>
+<script>
+{
+const p = new URLSearchParams(location.search), o = p.get('o'), t = p.get('t');
+document.getElementById('txt').textContent = `Auftrag ${o}: Bitte bestätigen Sie den vorgeschlagenen Termin. Die Mieter werden per Aushang informiert.`;
+document.getElementById('ok').onclick = async () => {
+  const r = await STEGARC.call('POST', '/api/confirm', {order: o, token: t});
+  const m = document.getElementById('msg'); m.className = 'msg ' + (r.status === 200 ? 'ok' : 'err');
+  m.textContent = r.status === 200 ? `Danke. Der Termin am ${new Date(r.data.appointment).toLocaleString('de-DE', {dateStyle: 'full', timeStyle: 'short'})} ist bestätigt.` : r.data.error;
+};
+}
+</script></body></html>

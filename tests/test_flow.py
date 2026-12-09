@@ -1,116 +1,212 @@
-import os, tempfile
-os.environ["MINOL_DB"] = os.path.join(tempfile.mkdtemp(), "t.db")
+"""End-to-End-Tests: vier Business Cases vom Lead bis zum Geldeingang, mit Varianten."""
+import os
+import tempfile
 from datetime import datetime, timedelta
-from fastapi.testclient import TestClient
-from app.main import app
 
-c = TestClient(app)
-H = {"x-user": "Test"}
+os.environ["MINOL_DB"] = os.path.join(tempfile.mkdtemp(), "t.db")
+from app import api  # noqa: E402
 
 
-def post(path, body=None, ok=True):
-    r = c.post(path, json=body or {}, headers=H)
-    assert (r.status_code == 200) == ok, r.text
-    return r.json()
+def call(method, path, body=None, ok=True, query=None):
+    s, r = api.dispatch(method, path, query, body, "Test")
+    assert (s == 200) == ok, (path, s, r)
+    return r
 
 
-def new_order(plz="70173"):
-    q = post("/api/portal/quotes", {"customer": "Test eG", "street": "Teststr. 1", "plz": plz, "city": "Stuttgart",
-             "kind": "MFH", "units": 3, "service": "Umrüstung auf Funk",
-             "items": [{"material": "HKV", "qty": 3}, {"material": "RWM", "qty": 6}]})
-    return post(f"/api/quotes/{q['id']}/accept")
+def P(path, body=None, ok=True):
+    return call("POST", path, body, ok)
 
 
-def finish(o, client="phone"):
-    """Material, Partner (falls Entscheidung offen), Termin, App-Sync bis Abschluss."""
-    oid = o["id"]
-    if o["step"] == 4:
-        o = post(f"/api/orders/{oid}/transfer")
-    if o["step"] == 5:
-        best = next(p for p in o["partner_proposals"] if p["eligible"])
-        o = post(f"/api/orders/{oid}/partner", {"partner_id": best["partner"]["id"]})
-    assert o["step"] == 6, o["status"]
-    tech = next(t for t in c.get("/api/meta").json()["technicians"] if t["partner_id"] == o["partner_id"])
-    when = (datetime.now() + timedelta(days=2)).strftime("%Y-%m-%dT%H:%M")
-    o = post(f"/api/orders/{oid}/accept", {"technician_id": tech["id"], "appointment": when})
-    if o["confirm_token"]:
-        assert "bestätigt" in c.get(f"/api/confirm/{oid}/{o['confirm_token']}").text
-    else:
-        post(f"/api/orders/{oid}/confirm")
-    acts = [{"id": "s", "order": oid, "action": "start"}]
-    acts += [{"id": f"d{i}", "order": oid, "action": "device", "body": {"kind": "HKV" if i < 3 else "RWM",
-              "serial": f"{oid}-{i:04d}", "unit": f"Whg {i % 3 + 1}"}} for i in range(9)]
-    acts += [{"id": "early", "order": oid, "action": "complete", "body": {"signature": "Max Test"}}]
-    res = post("/api/sync", {"client_id": client, "actions": acts})["results"]
-    assert all(r["ok"] for r in res[:-1]) and not res[-1]["ok"]  # Fotos fehlen
-    acts = [{"id": f"p{i}", "order": oid, "action": "photo", "body": {"unit": f"Whg {i+1}", "name": "x.jpg", "data": "data:,"}} for i in range(3)]
-    acts += [{"id": "fin", "order": oid, "action": "complete", "body": {"signature": "Max Test"}}]
-    assert all(r["ok"] for r in post("/api/sync", {"client_id": client, "actions": acts})["results"])
-    assert all(r["ok"] for r in post("/api/sync", {"client_id": client, "actions": acts})["results"])  # idempotent
-    o = c.get(f"/api/orders/{oid}").json()
-    assert o["done_at"] and o["status"] == "Abgeschlossen"
+def G(path, query=None):
+    return call("GET", path, query=query)
+
+
+def reset(phase):
+    P("/api/admin/reset")
+    P(f"/api/transition/phase/{phase}")
+
+
+def order_from_lead(lid):
+    q = P(f"/api/leads/{lid}/quote")["id"]
+    return P(f"/api/quotes/{q}/accept")
+
+
+def resolve_checks(o):
+    while o["step"] == 4:
+        c = next(c for c in o["checks"] if c["result"] not in ("ok", "freigegeben"))
+        decision = next(iter(api.wf.DECISIONS[c["code"]]))
+        if c["code"] == "bonitaet":
+            decision = "approve"
+        o = P(f"/api/orders/{o['id']}/decide", {"code": c["code"], "decision": decision})
     return o
 
 
-def test_heute_alles_in_sap():
-    c.post("/api/admin/reset")
-    post("/api/transition/phase/heute")
-    post("/api/portal/quotes", {"customer": "X", "items": [{"material": "HKV", "qty": 1}]}, ok=False)
-    o = new_order()
-    assert o["sap_sales_order"] and o["sap_service_order"] and not o["st_sales_order"]
-    assert o["status"] == "Umlagerung bestätigen"  # Lager Süd hat nur 4 Rauchwarnmelder
-    o = post(f"/api/orders/{o['id']}/transfer")
+def schedule(o, confirm_link=True):
+    if o["step"] == 6 and not o["partner_id"]:
+        best = next(p for p in o["partner_proposals"] if p["eligible"])
+        o = P(f"/api/orders/{o['id']}/partner", {"partner_id": best["partner"]["id"]})
+    tech = next(t for t in G("/api/meta")["technicians"] if t["partner_id"] == o["partner_id"])
+    when = (datetime.fromisoformat(G("/api/meta")["today"]) + timedelta(days=3)).strftime("%Y-%m-%dT09:00")
+    o = P(f"/api/orders/{o['id']}/accept", {"technician_id": tech["id"], "appointment": when})
+    if o["confirm_token"] and confirm_link:
+        P("/api/confirm", {"order": o["id"], "token": o["confirm_token"]})
+    else:
+        P(f"/api/orders/{o['id']}/confirm")
+    return G(f"/api/orders/{o['id']}")
+
+
+def visit_until_done(o):
+    o = P(f"/api/orders/{o['id']}/simulate")
+    while o["step"] == 7 and o["status"] == "Folgetermin nötig":
+        o = schedule(o)
+        o = P(f"/api/orders/{o['id']}/simulate")
+    if o["step"] == 9 and o["status"].startswith("Nacharbeit"):  # einzelnes Gerät sendet nicht
+        o = P(f"/api/orders/{o['id']}/rework", {"action": "relearn"})
+    return o
+
+
+def test_case1_funkumruestung_heute_mit_nacharbeit_und_mahnung():
+    reset("heute")
+    o = order_from_lead("L-5001")
+    assert o["sap_sales_order"] and not o["st_sales_order"]
+    assert any(c["code"] == "technik" and "Altprozess" in c["note"] for c in o["checks"])  # Altprozess prüft keine Technik
     assert o["step"] == 6 and o["partner_id"] == "P-01"  # Z-Programm setzt automatisch
-    o = finish(o, "h1")
-    assert set(o["systems"][k] for k in "2345") == {"sap"} and o["systems"]["9"] == "sap"
-    cnf = c.get("/sap/opu/odata/sap/API_SERVICE_CONFIRMATION_SRV/A_ServiceConfirmation").json()["d"]["results"]
-    assert cnf[-1]["ServiceOrder"] == o["sap_service_order"] and len(cnf[-1]["Payload"]["devices"]) == 9
+    assert o["priority"] == "dringend"  # Funkpflicht 31.12.2026
+    o = schedule(o, confirm_link=False)
+    o = P(f"/api/orders/{o['id']}/simulate")
+    assert o["status"] == "Folgetermin nötig" and any(u["status"] == "folgetermin" for u in o["units"])
+    o = schedule(o, confirm_link=False)
+    o = P(f"/api/orders/{o['id']}/simulate")
+    # ohne Gateway kein Funkempfang: Nacharbeit
+    assert o["step"] == 9 and o["status"].startswith("Nacharbeit") and "Gateway" in o["blocked_reason"]
+    P(f"/api/orders/{o['id']}/rework", {"action": "relearn"}, ok=False)
+    o = P(f"/api/orders/{o['id']}/rework", {"action": "gateway"})
+    if o["step"] == 9:
+        o = P(f"/api/orders/{o['id']}/rework", {"action": "relearn"})
+    assert o["step"] == 11, o["status"]
+    inv = o["invoices"][0]
+    codes = {l["code"] for l in inv["lines"]}
+    assert {"HKV", "HKV-M", "FF", "FT", "GW"} <= codes  # Kauf, Montage, Fernfühler, Folgetermin, Gateway-Nachtrag
+    assert inv["einvoice"].startswith("XRechnung")
+    assert o["credit_notes"] and o["credit_notes"][0]["net"] > 0
+    assert any(c["kind"] == "Wartungsvertrag" and c["status"] == "aktiv" for c in o["contracts"])
+    P("/api/clock", {"days": 30})  # 16 Tage überfällig: Mahnstufe 1
+    o = G(f"/api/orders/{o['id']}")
+    assert o["invoices"][0]["dunning"] == 1
+    P(f"/api/invoices/{inv['id']}/pay", {"amount": 500})
+    assert G(f"/api/orders/{o['id']}")["invoices"][0]["status"] == "teilbezahlt"
+    rest = G(f"/api/orders/{o['id']}")["invoices"][0]
+    P(f"/api/invoices/{inv['id']}/pay", {"amount": rest["gross"] - rest["paid"]})
+    o = G(f"/api/orders/{o['id']}")
+    assert o["done_at"] and o["step"] == 12
+    kinds = {f["kind"] for f in o["followups"]}
+    assert {"Eichtausch", "Erste Heizkostenabrechnung", "Jahresrechnung Wartungsvertrag"} <= kinds
+    assert all(o["systems"][str(k)] == "sap" for k in (3, 4, 5, 6, 8, 10))
 
 
-def test_zielbild_stegarc_fuehrend():
-    c.post("/api/admin/reset")
-    post("/api/transition/phase/ziel")
-    o = new_order()
-    assert not o["sap_sales_order"] and o["st_sales_order"].startswith("KA-") and o["st_service_order"].startswith("MA-")
-    o = post(f"/api/orders/{o['id']}/transfer")
-    assert o["step"] == 5  # STEGARC schlägt vor, Disposition entscheidet
-    post(f"/api/orders/{o['id']}/partner", {"partner_id": "P-05"}, ok=False)  # falsche Region
-    o = finish(o, "z1")
-    assert o["systems"]["9"] == "stegarc"
-    assert any("Fakturavorlage" in e["text"] and e["system"] == "SAP" for e in o["events"])
-    s = c.get("/api/transition").json()
-    assert s["share_stegarc"] == 1.0 and "Z_MONT_PARTNER_SEL" in s["z_retired"]
+def test_case2_neubau_mietservice_zielbild_lastschrift_und_ruecklastschrift():
+    reset("ziel")
+    o = order_from_lead("L-5002")
+    assert not o["sap_sales_order"] and o["st_sales_order"].startswith("KA-")
+    assert o["step"] == 6 and not o["partner_id"]  # STEGARC schlägt vor, Mensch entscheidet
+    o = schedule(o)
+    assert o["partner"]["rwm_cert"] == 1  # Rauchwarnmelder: nur DIN-14676-Fachkraft
+    o = visit_until_done(o)
+    assert o["step"] == 11
+    inv = o["invoices"][0]
+    assert inv["kind"] == "Mietservice" and inv["method"] == "Lastschrift"
+    assert any("1. Vertragsjahr" in l["text"] for l in inv["lines"])
+    P("/api/clock", {"days": 15})  # Einzug zur Fälligkeit
+    o = G(f"/api/orders/{o['id']}")
+    assert o["done_at"] and o["invoices"][0]["status"] == "bezahlt"
+    P(f"/api/invoices/{inv['id']}/return")
+    o = G(f"/api/orders/{o['id']}")
+    assert o["step"] == 11 and o["invoices"][0]["status"] == "Rücklastschrift"
+    P(f"/api/invoices/{inv['id']}/pay", {"amount": o["invoices"][0]["gross"]})
+    o = G(f"/api/orders/{o['id']}")
+    assert o["step"] == 12 and o["invoices"][0]["status"] == "bezahlt"
+    assert {"Ferninspektion Rauchwarnmelder", "Jahresrechnung Mietvertrag"} <= {f["kind"] for f in o["followups"]}
+    assert all(o["systems"][str(k)] == "stegarc" for k in (3, 4, 5, 6, 8, 10, 12))
+    assert any(e["system"] == "SAP" and "FI" in e["text"] for e in o["events"])  # FI bleibt in SAP
 
 
-def test_parallelbetrieb_und_umschaltregeln():
-    c.post("/api/admin/reset")
-    post("/api/transition/phase/heute")
-    post("/api/transition/process/partnerwahl", {"mode": "stegarc"}, ok=False)  # nicht ohne Parallelbetrieb
-    post("/api/transition/process/partnerwahl", {"mode": "parallel"})
-    post("/api/transition/process/partnerwahl", {"mode": "stegarc"}, ok=False)  # noch kein Fall
-    o = new_order()
-    post(f"/api/orders/{o['id']}/transfer")
-    s = c.get("/api/transition").json()
-    rec = [r for r in s["recon"] if r["process"] == "partnerwahl"][0]
-    if rec["diff"]:
-        post("/api/transition/process/partnerwahl", {"mode": "stegarc"}, ok=False)  # offene Abweichung
-        assert c.get("/api/worklist?role=lead").json()[0]["type"] == "recon"
-        post(f"/api/transition/recon/{rec['id']}/resolve", {"note": "Kapazitätsregel bestätigt"})
-    s = post("/api/transition/process/partnerwahl", {"mode": "stegarc"})
-    assert [p for p in s["processes"] if p["process"] == "partnerwahl"][0]["mode"] == "stegarc"
-    # Abhängigkeit: Kundenauftrag nicht auf STEGARC, solange der Serviceauftrag in SAP läuft
-    post("/api/transition/process/kundenauftrag", {"mode": "parallel"})
-    post(f"/api/orders/{new_order()['id']}/transfer")
-    post("/api/transition/process/kundenauftrag", {"mode": "stegarc"}, ok=False)
-    # Rückweg geht immer
-    post("/api/transition/process/partnerwahl", {"mode": "sap"})
-    post("/api/transition/process/abrechnung", {"mode": "parallel"}, ok=False)
+def test_case2_fussbodenheizung_und_bonitaet():
+    reset("entkoppeln")
+    lid = P("/api/portal/leads", {"customer": "Neubau Test GmbH", "street": "Neue Mitte 1", "plz": "60311", "city": "Frankfurt",
+                                  "units": 4, "heating": "Fußbodenheizung", "case_type": "umruestung",
+                                  "items": [{"material": "HKV", "per_unit": 2}]})["id"]
+    o = order_from_lead(lid)
+    open_ = {c["code"] for c in o["checks"] if c["result"] not in ("ok", "freigegeben")}
+    assert "technik" in open_
+    o = resolve_checks(o)
+    assert o["totals"].get("WMZ") == 4 and "HKV" not in o["totals"]
 
 
-def test_worklist_copilot_zcode():
-    assert c.get("/api/worklist?role=service").json()
-    assert c.post("/api/copilot/ticket/TK-77412").json()["facts"]["Ticket"] == "TK-77412"
-    src = c.get("/api/zcode/sample").json()["source"]
-    z = c.post("/api/zcode/analyze", json={"source": src, "use_llm": False}).json()
-    assert z["object"] == "Z_MONT_PARTNER_SEL" and "VBAK" in z["writes"] and "ZMONT_PARTNER" in z["reads"]
-    assert z["decision"] in ("cc", "st") and z["findings"]
+def test_case3_rwm_service_parallel_abweichung_und_umschalten():
+    reset("layer")
+    o = order_from_lead("L-5003")
+    assert any(c["code"] == "bonitaet" and c["result"] == "entscheidung" for c in o["checks"])  # Score 540
+    o = resolve_checks(o)
+    # Z-Programm wählt P-01 ohne DIN-14676-Fachkraft, STEGARC empfiehlt einen qualifizierten Partner
+    assert o["partner_id"] == "P-01"
+    rec = [r for r in G("/api/transition")["recon"] if r["process"] == "disposition"][0]
+    assert rec["diff"] == 1
+    P("/api/transition/process/disposition", {"mode": "stegarc"}, ok=False)
+    P(f"/api/transition/recon/{rec['id']}/resolve", {"note": "Qualifikationsregel bestätigt"})
+    P("/api/transition/process/disposition", {"mode": "stegarc"})
+    P("/api/transition/process/rueckmeldung", {"mode": "stegarc"}, ok=False)  # nur aus Parallelbetrieb
+    o = schedule(o)
+    o = visit_until_done(o)
+    inv = o["invoices"][0]
+    assert inv["kind"] == "Servicevertrag"
+    P("/api/clock", {"days": 40})
+    assert G(f"/api/orders/{o['id']}")["invoices"][0]["dunning"] == 2  # Mahnstufe 2 mit Gebühr
+    m = G("/api/monitor")
+    assert any(a["title"] == "Zahlung überfällig" for a in m["process"]["alerts"])
+
+
+def test_case4_eichtausch_aus_geraetestamm_kostenfrei():
+    reset("entkoppeln")
+    ids = P("/api/calibration/scan")["orders"]
+    assert len(ids) == 1
+    o = G(f"/api/orders/{ids[0]}")
+    assert o["case_type"] == "eichtausch" and o["priority"] == "dringend"
+    o = resolve_checks(o)
+    o = schedule(o)
+    o = visit_until_done(o)
+    # Geräte und Tausch im Wartungsvertrag enthalten, berechnet wird nur der Folgetermin wegen Nichtantreffen
+    assert [l["code"] for l in o["invoices"][0]["lines"]] == ["FT"]
+    P("/api/clock", {"days": 15})  # Lastschrift zur Fälligkeit
+    o = G(f"/api/orders/{o['id']}")
+    assert o["done_at"]
+    assert all(d["old_serial"] for d in o["devices"] if d["status"] == "montiert")
+    st = G("/api/stamm")
+    assert not any(r["next_calib"] <= "2026-12-31" for r in st["installed"] if r["property_id"] == "O-1004")
+    assert P("/api/calibration/scan")["orders"] == []
+
+
+def test_montage_regeln_und_app_sync():
+    reset("ziel")
+    o = schedule(order_from_lead("L-5001") if False else resolve_checks(order_from_lead("L-5001")))
+    oid = o["id"]
+    acts = [{"id": "a", "order": oid, "action": "unit", "body": {"unit": "W01", "result": "erledigt"}},
+            {"id": "b", "order": oid, "action": "device", "body": {"unit": "W01", "kind": "HKV", "serial": "HKV-T-1"}},
+            {"id": "c", "order": oid, "action": "unit", "body": {"unit": "W02", "result": "nicht_montierbar"}},
+            {"id": "d", "order": oid, "action": "unit", "body": {"unit": "W02", "result": "verweigert", "note": "Mieter lehnt ab"}},
+            {"id": "e", "order": oid, "action": "unit", "body": {"unit": "W02", "result": "nicht_montierbar"}}]
+    r = P("/api/sync", {"client_id": "x", "actions": acts})["results"]
+    assert [x["ok"] for x in r] == [False, True, False, True, True]
+    assert P("/api/sync", {"client_id": "x", "actions": acts})["results"] == r  # idempotent
+    P(f"/api/orders/{oid}/device", {"unit": "W01", "kind": "HKV", "serial": "HKV-T-1"}, ok=False)  # doppelt
+    P(f"/api/orders/{oid}/device", {"unit": "W01", "kind": "HKV", "serial": "HKV-T-9", "extra": True}, ok=False)  # ohne Grund
+
+
+def test_monitoring_snowflake_ledger_zcode():
+    m = G("/api/monitor")
+    assert {s["name"] for s in m["infra"]} >= {"SAP S/4HANA", "Snowflake", "Minol Connect", "STEGARC-Engine"}
+    sf = P("/api/snowflake/sync")
+    assert sf["syncs"] and sf["tables"][0]["rows"] > 0
+    assert G("/api/ledger")["by_system"]
+    z = P("/api/zcode/analyze", {"source": G("/api/zcode/sample")["source"], "use_llm": False})
+    assert z["object"] == "Z_MONT_PARTNER_SEL" and "VBAK" in z["writes"]
+    assert G("/api/worklist", {"role": "lead"}) is not None

@@ -11,8 +11,6 @@ import json
 import os
 import random
 
-import httpx
-
 from . import db
 
 
@@ -44,6 +42,11 @@ class MockSAP:
                     (service_order, json.dumps(payload), db.now()))
         con.execute("UPDATE sap_service_orders SET status='CNF', confirmed_at=? WHERE id=?", (db.now(), service_order))
 
+    def post_fi(self, con, kind, ref, amount) -> str:
+        doc = f"{'14' if 'Kreditor' in kind else '18'}{random.randint(10_000_000, 99_999_999)}"
+        con.execute("INSERT INTO sap_fi VALUES(?,?,?,?,?)", (doc, kind, ref, amount, db.now()))
+        return doc
+
     def post_billing(self, con, order_id, sales_order, devices) -> str:
         bill = f"90{random.randint(100_000, 999_999)}"
         con.execute("INSERT INTO sap_billing VALUES(?,?,?,?,?)", (bill, order_id, sales_order, devices, db.now()))
@@ -56,6 +59,7 @@ class ODataSAP:
 
     def __init__(self):
         self.base = os.environ["SAP_BASE_URL"].rstrip("/")
+        import httpx
         self.client = httpx.Client(auth=(os.environ.get("SAP_USER", ""), os.environ.get("SAP_PASSWORD", "")),
                                    timeout=30, verify=os.environ.get("SAP_VERIFY_TLS", "1") == "1")
 
@@ -106,6 +110,16 @@ def _odata_billing(self, con, order_id, sales_order, devices):
 
 
 ODataSAP.post_billing = _odata_billing
+
+
+def _odata_fi(self, con, kind, ref, amount):
+    """FI-Buchungen laufen im echten System über die Journal-Entry-API (SOAP/OData je nach Release)."""
+    d = self._post("/sap/opu/odata/sap/API_JOURNALENTRY_SRV/JournalEntry",
+                   {"DocumentReferenceID": ref, "DocumentHeaderText": kind, "Amount": str(amount)})
+    return d.get("AccountingDocument", "")
+
+
+ODataSAP.post_fi = _odata_fi
 
 
 def adapter():

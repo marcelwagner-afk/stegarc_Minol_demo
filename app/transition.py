@@ -15,36 +15,48 @@ from . import db
 
 MODES = {"sap": "SAP führend", "parallel": "Parallelbetrieb", "stegarc": "STEGARC führend"}
 
-# Reihenfolge = Prozesskette. z: Z-Objekte, die mit der Ablösung entfallen (synthetische Namen)
+# Reihenfolge = Prozesskette. legacy: führendes Altsystem heute. z: Z-Objekte, die mit der Ablösung entfallen (synthetische Namen)
 PROCESSES = {
-    "kundenauftrag": {"label": "Kundenauftrag anlegen", "step": 2, "z": ["Z_AUFTRAG_ANLAGE", "Z_SD_PREISFINDUNG_MONT"]},
-    "serviceauftrag": {"label": "Montageauftrag (Serviceauftrag)", "step": 3, "z": ["Z_SVO_AUS_KA", "Z_SVO_STATUS"]},
-    "material": {"label": "Material und Umlagerung", "step": 4, "z": ["Z_MAT_UMLAGERUNG", "Z_HKV_ZUORDNUNG"]},
-    "partnerwahl": {"label": "Servicepartner wählen", "step": 5, "z": ["Z_MONT_PARTNER_SEL", "Z_MONT_NOTIFY_PARTNER"]},
-    "termin": {"label": "Annahme und Termin", "step": 6, "z": ["Z_TERMIN_MAIL"]},
-    "rueckmeldung": {"label": "Rückmeldung und Gerätedaten", "step": 9, "z": ["Z_RM_GERAETE_UPLOAD", "Z_RWM_WARTUNG_TERM"]},
-    "abrechnung": {"label": "Faktura und Finanzbuchhaltung", "step": 9, "z": [], "fixed": "sap"},
+    "vertrieb": {"label": "Anfrage und Angebot", "steps": [1, 2], "step": 2, "legacy": "Dynamics 365",
+                 "z": ["Angebotsportal-Kalkulation", "Z_SD_PREISFINDUNG_MONT"]},
+    "kundenauftrag": {"label": "Kundenauftrag und Vertrag", "steps": [3], "step": 3, "legacy": "SAP",
+                      "z": ["Z_AUFTRAG_ANLAGE", "Z_SD_VERTRAG_MIETE"]},
+    "pruefung": {"label": "Prüfungen (Bonität, Objekt, Technik, Material)", "steps": [4], "step": 4, "legacy": "SAP",
+                 "z": ["Z_SD_KREDITPRUEF", "Z_PRUEF_OBJEKTDATEN", "Z_MAT_UMLAGERUNG"]},
+    "serviceauftrag": {"label": "Montageauftrag (Serviceauftrag)", "steps": [5], "step": 5, "legacy": "SAP",
+                       "z": ["Z_SVO_AUS_KA", "Z_SVO_STATUS"]},
+    "disposition": {"label": "Disposition und Termin", "steps": [6], "step": 6, "legacy": "SAP",
+                    "z": ["Z_MONT_PARTNER_SEL", "Z_MONT_NOTIFY_PARTNER", "Z_TERMIN_MAIL"]},
+    "rueckmeldung": {"label": "Rückmeldung, Abnahme, Gutschrift", "steps": [8, 9], "step": 8, "legacy": "SAP",
+                     "z": ["Z_RM_GERAETE_UPLOAD", "Z_FUNK_ABNAHME", "Z_PARTNER_GUTSCHRIFT"]},
+    "faktura": {"label": "Rechnung und E-Rechnung", "steps": [10], "step": 10, "legacy": "SAP",
+                "z": ["Z_SD_FAKTURA_MIETE", "Z_EINVOICE_XRECH"]},
+    "nachsorge": {"label": "Folgeprozesse (Eichfristen, Ferninspektion, Abrechnung)", "steps": [12], "step": 12, "legacy": "SAP",
+                  "z": ["Z_RWM_WARTUNG_TERM", "Z_EICHFRIST_LAUF"]},
+    "finanzen": {"label": "Finanzbuchhaltung, Zahlungseingang, Mahnwesen", "steps": [11], "step": 11, "legacy": "SAP",
+                 "z": [], "fixed": "sap"},
 }
-# Ein Prozess darf nur dann in SAP laufen, wenn sein Vorgänger dort einen Beleg erzeugt.
-DEPENDS = {"serviceauftrag": "kundenauftrag", "rueckmeldung": "serviceauftrag"}
+# Ein Prozess darf nur dann im Altsystem laufen, wenn sein Vorgänger dort einen Beleg erzeugt.
+DEPENDS = {"serviceauftrag": "kundenauftrag", "rueckmeldung": "serviceauftrag", "faktura": "kundenauftrag"}
 
 PHASES = {
-    "heute": {"label": "Heute", "when": "2026", "text": "Alles in SAP, Logik in Z-Programmen, sieben Oberflächen.",
+    "heute": {"label": "Heute", "when": "2026", "text": "Dynamics 365 und SAP führen, Logik in Z-Programmen, bis zu sieben Oberflächen.",
               "modes": {}},
     "layer": {"label": "Experience Layer", "when": "Q1 2027",
-              "text": "Ein Arbeitsplatz auf STEGARC. SAP bleibt führend, die Partnerwahl läuft zur Probe parallel.",
-              "modes": {"partnerwahl": "parallel"}},
+              "text": "Ein Arbeitsplatz auf STEGARC. Altsysteme führen, Prüfungen und Disposition laufen zur Probe parallel.",
+              "modes": {"pruefung": "parallel", "disposition": "parallel"}},
     "entkoppeln": {"label": "Entkoppeln", "when": "2027",
-                   "text": "Partnerwahl und Termin führt STEGARC. Die Rückmeldung läuft parallel.",
-                   "modes": {"partnerwahl": "stegarc", "termin": "stegarc", "rueckmeldung": "parallel"}},
+                   "text": "Prüfungen, Disposition und Folgeprozesse führt STEGARC. Vertrieb und Rückmeldung laufen parallel.",
+                   "modes": {"pruefung": "stegarc", "disposition": "stegarc", "nachsorge": "stegarc",
+                             "vertrieb": "parallel", "rueckmeldung": "parallel"}},
     "cleancore": {"label": "Clean Core", "when": "2028",
-                  "text": "Montage komplett in STEGARC. SAP nahe am Standard, Material läuft parallel.",
-                  "modes": {"partnerwahl": "stegarc", "termin": "stegarc", "rueckmeldung": "stegarc",
-                            "serviceauftrag": "stegarc", "material": "parallel"}},
+                  "text": "Vertrieb, Montage und Rückmeldung in STEGARC. SAP nahe am Standard, Rechnung läuft parallel.",
+                  "modes": {"pruefung": "stegarc", "disposition": "stegarc", "nachsorge": "stegarc", "vertrieb": "stegarc",
+                            "serviceauftrag": "stegarc", "rueckmeldung": "stegarc", "faktura": "parallel"}},
     "ziel": {"label": "Zielbild", "when": "ab 2029",
-             "text": "Auftrag bis Rückmeldung in STEGARC. SAP führt Finanzen und Faktura.",
-             "modes": {p: "stegarc" for p in ("kundenauftrag", "serviceauftrag", "material", "partnerwahl",
-                                             "termin", "rueckmeldung")}},
+             "text": "Anfrage bis Rechnung in STEGARC. SAP FI führt Finanzen, Zahlungseingang und Mahnwesen.",
+             "modes": {p: "stegarc" for p in ("vertrieb", "kundenauftrag", "pruefung", "serviceauftrag", "disposition",
+                                             "rueckmeldung", "faktura", "nachsorge")}},
 }
 DEFAULT_PHASE = "layer"
 
@@ -91,7 +103,7 @@ def _write(con, process, new, actor, note=""):
 def set_mode(con, process, new, actor):
     from .workflow import RuleError
     if process not in PROCESSES or PROCESSES[process].get("fixed"):
-        raise RuleError("Dieser Prozess bleibt in SAP")
+        raise RuleError("Dieser Prozess bleibt in SAP FI")
     if new not in MODES:
         raise RuleError("Modus unbekannt")
     cur = mode(con, process)
@@ -170,12 +182,12 @@ def summary(con):
         runs = {"sap": 0, "parallel": 0, "stegarc": 0}
         for o in orders:
             s = json.loads(o["systems"] or "{}").get(str(meta["step"]))
-            if s in runs and p != "abrechnung":
+            if s in runs and not meta.get("fixed"):
                 runs[s] += 1
         out.append({"process": p, **meta, "mode": m[p], "runs": runs, "recon": recon_stats(con, p)})
     movable = [x for x in out if not x.get("fixed")]
     done = [o for o in orders if o["done_at"]]
-    sap_calls = con.execute("SELECT COUNT(*) FROM events WHERE system='SAP'").fetchone()[0]
+    sap_calls = con.execute("SELECT COUNT(*) FROM events WHERE system IN ('SAP','Dynamics 365')").fetchone()[0]
     return {
         "phase": current_phase(con), "phases": PHASES, "modes": MODES, "processes": out,
         "share_stegarc": round(sum(x["mode"] == "stegarc" for x in movable) / len(movable), 2),

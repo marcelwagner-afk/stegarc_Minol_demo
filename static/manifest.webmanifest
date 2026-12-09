@@ -1,1 +1,1 @@
-{"name":"Minol Servicepartner","short_name":"Techniker","start_url":"/mobil","display":"standalone","background_color":"#dd181e","theme_color":"#dd181e","icons":[{"src":"/static/icon.svg","sizes":"any","type":"image/svg+xml","purpose":"any maskable"}]}
+{"name":"Minol Servicepartner","short_name":"Servicepartner","start_url":"mobile.html","display":"standalone","background_color":"#dd181e","theme_color":"#dd181e","icons":[{"src":"icon.svg","sizes":"any","type":"image/svg+xml","purpose":"any maskable"}]}

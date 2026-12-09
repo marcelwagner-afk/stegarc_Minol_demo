@@ -3,254 +3,274 @@
 <title>STEGARC · Brunata Minol</title>
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link href="https://fonts.googleapis.com/css2?family=Source+Sans+3:wght@400;600;700&display=swap" rel="stylesheet">
-<link rel="icon" href="/static/icon.svg">
-<link rel="stylesheet" href="/static/style.css">
+<link rel="icon" href="icon.svg">
+<link rel="stylesheet" href="style.css">
 <style>
-header{background:#fff;color:var(--ink);padding-top:calc(env(safe-area-inset-top,0px) + 14px);border-bottom:1px solid var(--line);box-shadow:0 2px 10px rgba(0,0,0,.04)}
+.stgbar{display:flex;flex-wrap:wrap;gap:4px 16px;align-items:center;background:#1b1340;color:#d9d2ff;font-size:13px;padding-top:calc(env(safe-area-inset-top,0px) + 7px);padding-bottom:7px}
+.stglogo{font-weight:700;letter-spacing:.12em;color:#fff;font-size:14px}.stgbar .ten{background:#6a45f0;color:#fff;border-radius:3px;padding:1px 8px;font-weight:600}.stgbar .sp{flex:1}
+header{background:#fff;padding-top:12px;border-bottom:1px solid var(--line);box-shadow:0 2px 10px rgba(0,0,0,.04)}
 .hrow{display:flex;flex-wrap:wrap;gap:10px 24px;align-items:center;justify-content:space-between}
-header h1{font-size:20px;font-weight:600}
-header .st{font-size:13px;color:var(--soft)}
 header select{width:auto}
-nav{display:flex;gap:2px;overflow-x:auto;margin-top:10px;scrollbar-width:none}
-nav a{flex:none;color:var(--ink);text-decoration:none;padding:10px 14px 12px;font-weight:600;border-bottom:3px solid transparent}
-nav a:hover{color:var(--mag)}
-nav a[aria-current=page]{color:var(--mag);border-bottom-color:var(--mag)}
-.redbar{height:6px;background:var(--mag)}
+nav{display:flex;gap:2px;overflow-x:auto;margin-top:8px;scrollbar-width:none}
+nav a{flex:none;color:var(--ink);text-decoration:none;padding:10px 12px 12px;font-weight:600;border-bottom:3px solid transparent;font-size:15px}
+nav a:hover{color:var(--mag)}nav a[aria-current=page]{color:var(--mag);border-bottom-color:var(--mag)}
+#engine-status{background:#f1edff;border-left:5px solid #6a45f0;padding:12px 16px;margin:16px 0;font-weight:600}
 main{padding-block:20px 40px}
-.split{display:grid;grid-template-columns:minmax(0,380px) minmax(0,1fr);gap:20px;align-items:start}
-.kpis{display:grid;grid-template-columns:repeat(auto-fit,minmax(8.5em,1fr));gap:12px;margin-bottom:20px}
-.kpis div{background:var(--panel);padding:12px 16px;border-radius:0 0 16px 0;border-top:3px solid var(--mag)}.kpis b{display:block;font:700 30px/1.1 "Source Sans 3",sans-serif;color:var(--mag)}.kpis span{font-size:13px;color:var(--soft)}
+.split{display:grid;grid-template-columns:minmax(0,370px) minmax(0,1fr);gap:20px;align-items:start}
+.split2{display:grid;grid-template-columns:minmax(0,1.4fr) minmax(0,1fr);gap:22px}
+.kpis{display:grid;grid-template-columns:repeat(auto-fit,minmax(9em,1fr));gap:12px;margin-bottom:18px}
+.kpis div{background:var(--panel);padding:12px 16px;border-radius:0 0 16px 0;border-top:3px solid var(--mag)}.kpis b{display:block;font:700 28px/1.1 "Source Sans 3",sans-serif;color:var(--mag)}.kpis span{font-size:13px;color:var(--soft)}
 .list{display:grid;gap:6px}
-.item{display:block;width:100%;text-align:left;font-weight:500;padding:10px 12px;border-radius:8px;min-height:0}
-.item{color:var(--ink);border-color:var(--line);background:#fff}.item b{display:block}.item[aria-pressed=true]{border-color:var(--mag);background:var(--magsoft)}
-.item .flag{float:right;font-size:12px;font-weight:700;color:var(--mag)}
-.steps{display:grid;grid-template-columns:repeat(9,minmax(0,1fr));gap:3px;margin:12px 0 4px}
-.steps i{height:8px;border-radius:4px;background:var(--line)}.steps i.d{background:var(--dark)}.steps i.c{background:var(--mag)}
+.item{display:block;width:100%;text-align:left;font-weight:500;padding:10px 12px;border-radius:0 0 10px 0;min-height:0;color:var(--ink);border-color:var(--line);background:#fff}
+.item b{display:block}.item[aria-pressed=true]{border-color:var(--mag);background:var(--magsoft)}
+.item .flag{float:right;font-size:12px;font-weight:700;color:var(--mag)}.item .flag.dr{background:var(--mag);color:#fff;border-radius:3px;padding:0 6px}
+.steps{display:grid;grid-template-columns:repeat(12,minmax(0,1fr));gap:3px;margin:12px 0 4px}
+.steps i{height:10px;border-radius:5px;background:var(--line)}.steps i.c{background:var(--mag)}
+.m-sap{background:#3a5f8f}.m-stegarc{background:#6a45f0}.m-parallel{background:repeating-linear-gradient(135deg,#3a5f8f 0 8px,#6a45f0 8px 16px)}
+.m-app{background:#8f74f5}.m-portal{background:#8a8a8a}.m-nachsorge{background:#6a45f0}
+.steps i.m-sap{background:#3a5f8f}.steps i.m-stegarc,.steps i.m-nachsorge{background:#6a45f0}.steps i.m-parallel{background:repeating-linear-gradient(135deg,#3a5f8f 0 6px,#6a45f0 6px 12px)}.steps i.m-app{background:#8f74f5}
+.legend{display:flex;flex-wrap:wrap;gap:6px 14px;font-size:13px;color:var(--soft);margin-top:6px}.legend span{display:inline-flex;align-items:center;gap:6px}.legend i{width:13px;height:13px;border-radius:2px;display:inline-block}
 .facts{display:grid;grid-template-columns:auto minmax(0,1fr);gap:4px 14px;font-size:14px;margin:12px 0}.facts dt{color:var(--soft)}.facts dd{margin:0}
-.box{border:1px solid var(--mag);background:var(--magsoft);border-radius:10px;padding:14px;margin:14px 0}
-.box h4{margin-bottom:8px}
+.box{border:1px solid var(--mag);background:var(--magsoft);border-radius:0 0 14px 0;padding:14px;margin:14px 0}.box h4{margin-bottom:8px}
+.box.calm{border-color:var(--line);background:#fff}
 .ev{font-size:13px;border-left:2px solid var(--line);padding:2px 0 6px 10px;margin-left:4px}
-.ev.decision{border-color:var(--mag)}.ev.error{border-color:var(--mag);color:var(--mag)}
-.copilot{border-left:3px solid #6b4bd6;background:var(--panel);padding:10px 12px;border-radius:0 8px 8px 0;font-size:14px;margin-top:12px}
-.board{display:grid;grid-template-columns:repeat(9,minmax(150px,1fr));gap:8px;min-width:1400px}
-.col{background:var(--panel);border-radius:0 0 12px 0;padding:8px;min-height:200px;border-top:3px solid var(--mag)}
+.ev.decision,.ev.warn{border-color:var(--mag)}.ev.error{border-color:var(--mag);color:var(--mag)}
+.copilot{border-left:3px solid #6a45f0;background:#f6f3ff;padding:10px 12px;border-radius:0 8px 8px 0;font-size:14px;margin-top:12px}
+.chip{display:inline-block;font-size:12px;font-weight:700;border-radius:3px;padding:1px 7px;white-space:nowrap}
+.r-ok,.r-freigegeben,.r-erledigt,.r-bezahlt{background:#e6f4ea;color:#1e6b34}.r-entscheidung,.r-folgetermin,.r-verweigert,.r-teilbezahlt{background:#fff3d6;color:#7a5200}
+.r-fehlt,.r-abgelehnt,.r-nicht_montierbar,.r-Rücklastschrift{background:var(--magsoft);color:var(--mag)}.r-offen{background:#eee;color:#555}
+[class*="r-Mahnstufe"]{background:var(--magsoft);color:var(--mag)}
+.unitgrid{display:grid;grid-template-columns:repeat(auto-fill,minmax(150px,1fr));gap:6px;margin-top:8px}
+.ug{border:1px solid var(--line);border-radius:0 0 10px 0;padding:8px 10px;font-size:13px;background:#fff}.ug b{display:block}
+.board{display:grid;grid-template-columns:repeat(12,minmax(135px,1fr));gap:6px;min-width:1660px}
+.col{background:var(--panel);border-radius:0 0 12px 0;padding:8px;min-height:220px;border-top:3px solid var(--mag)}
 .col h4{font-size:13px;margin:2px 4px 8px}
 .form{display:grid;grid-template-columns:repeat(auto-fit,minmax(12em,1fr));gap:10px}
-textarea.code{font:13px/1.45 ui-monospace,Menlo,monospace;min-height:320px}
-.stg{color:#6a45f0;font-weight:700}
-.hero{display:grid;grid-template-columns:minmax(0,1.4fr) minmax(0,1fr);gap:28px;align-items:center;padding-top:10px}
-.hero h1{font-size:clamp(30px,3.8vw,48px);line-height:1.08}.hero p{font-size:18px;color:var(--soft);max-width:60ch}
-a.btn{display:inline-flex;align-items:center;text-decoration:none;font-weight:600;border:1px solid var(--mag);color:var(--mag);padding:10px 16px;border-radius:0 0 12px 0;min-height:44px}
+textarea.code{font:13px/1.45 ui-monospace,Menlo,monospace;min-height:300px}
+a.btn{display:inline-flex;align-items:center;text-decoration:none;font-weight:600;border:1px solid var(--mag);color:var(--mag);padding:9px 14px;border-radius:0 0 12px 0;min-height:40px;background:#fff}
 a.btn.pri{background:var(--mag);color:#fff}a.btn:hover{background:var(--magsoft)}a.btn.pri:hover{background:var(--dark)}
+h2.sec{font-size:26px;margin:32px 0 12px}
+.lead2{margin-bottom:16px}.lead2 h2{font-size:28px}.lead2 p{max-width:85ch;margin:6px 0 0}
+.hero{display:grid;grid-template-columns:minmax(0,1.4fr) minmax(0,1fr);gap:28px;align-items:center;padding-top:6px}
+.hero h1{font-size:clamp(30px,3.8vw,46px);line-height:1.08}.hero p{font-size:18px;color:var(--soft);max-width:62ch}
+.kicker{display:inline-block;color:#6a45f0;font-weight:700;margin-bottom:6px}
 .phasecard{background:var(--panel);border-left:6px solid #6a45f0;padding:18px 20px;border-radius:0 0 16px 0}
-.phasecard b{display:block;font-size:24px}.phasecard .big{font:700 54px/1 "Source Sans 3",sans-serif;color:#6a45f0}
-.flow{display:grid;grid-template-columns:repeat(9,minmax(118px,1fr));gap:6px;min-width:1100px}
-.fc{border-radius:0 0 12px 0;overflow:hidden;background:var(--panel);position:relative}
-.fc .band{height:56px;display:flex;align-items:center;justify-content:center;color:#fff;font:700 15px "Source Sans 3",sans-serif;text-align:center;padding:0 6px}
-.fc .nm{padding:8px 10px 10px;font-size:14px;font-weight:600;line-height:1.25}.fc .nm span{display:block;font-weight:400;font-size:12px;color:var(--soft);margin-top:2px}
-.fc.cur{outline:3px solid var(--mag);outline-offset:-3px}
-.m-sap{background:#3a5f8f}.m-stegarc{background:#6a45f0}.m-parallel{background:repeating-linear-gradient(135deg,#3a5f8f 0 10px,#6a45f0 10px 20px)}
-.m-portal{background:#8a8a8a}.m-app{background:#8f74f5}.m-none{background:#d6d6d6}
-.legend{display:flex;flex-wrap:wrap;gap:6px 16px;font-size:13px;color:var(--soft);margin-top:10px}.legend span{display:inline-flex;align-items:center;gap:6px}.legend i{width:14px;height:14px;border-radius:2px;display:inline-block}
-.cards{display:grid;grid-template-columns:repeat(auto-fit,minmax(220px,1fr));gap:14px;margin-top:26px}
-.card{display:block;text-decoration:none;color:var(--ink);background:#fff;border:1px solid var(--line);border-top:4px solid var(--mag);padding:16px;border-radius:0 0 16px 0}
-.card:hover{background:var(--magsoft)}.card b{display:block;font-size:18px;margin-bottom:4px}.card span{color:var(--soft);font-size:15px}
-.guide{margin:0;padding-left:22px;display:grid;gap:8px}
+.phasecard b{display:block;font-size:22px}.phasecard .big{font:700 52px/1 "Source Sans 3",sans-serif;color:#6a45f0}
+.three{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:14px}
+.st3{background:#fff;border:1px solid var(--line);border-top:5px solid #d6d6d6;padding:16px 18px;border-radius:0 0 16px 0}
+.st3.on{border-top-color:#6a45f0;background:#f6f3ff}.st3 .n{font:700 32px/1 "Source Sans 3",sans-serif;color:#6a45f0}.st3 h3{font-size:21px;margin:4px 0 6px}
+.st3 p{margin:0 0 8px}.st3 .for{color:var(--soft);font-size:15px}.st3 a{color:var(--mag);font-weight:600;text-decoration:none}
+.st3 .now{display:inline-block;background:#6a45f0;color:#fff;font-size:12px;font-weight:700;border-radius:3px;padding:1px 7px;margin-left:8px;vertical-align:middle}
+.flow{display:grid;grid-template-columns:repeat(12,minmax(100px,1fr));gap:5px;min-width:1240px}
+.fc{border-radius:0 0 12px 0;overflow:hidden;background:var(--panel)}
+.fc .band{height:50px;display:flex;align-items:center;justify-content:center;color:#fff;font:700 14px "Source Sans 3",sans-serif;text-align:center;padding:0 5px;line-height:1.15}
+.fc .nm{padding:7px 9px 9px;font-size:13px;font-weight:600;line-height:1.25}.fc .nm span{display:block;font-weight:400;font-size:12px;color:var(--soft);margin-top:2px}
+.cases{display:grid;grid-template-columns:repeat(auto-fit,minmax(270px,1fr));gap:14px}
+.case{background:#fff;border:1px solid var(--line);border-top:5px solid var(--mag);padding:16px;border-radius:0 0 16px 0;display:flex;flex-direction:column;gap:8px}
+.case h3{font-size:20px}.case ul{margin:0;padding-left:18px;font-size:14px;color:var(--soft)}.case .bill{font-size:14px;background:var(--panel);padding:6px 9px;border-radius:0 0 8px 0}
+.case .row{margin-top:auto}
+.arch{display:grid;gap:4px}
+.lane{display:grid;grid-template-columns:200px minmax(0,1fr);gap:12px;align-items:center;background:var(--panel);padding:11px 14px;border-radius:0 0 14px 0}
+.lane.stgl{background:#f1edff;border-left:5px solid #6a45f0}.lane .lab{font-weight:700}
+.chips{display:flex;flex-wrap:wrap;gap:6px}.chips span{background:#fff;border:1px solid var(--line);border-radius:3px;padding:3px 9px;font-size:14px}
+.arrow{text-align:center;color:var(--soft);font-size:18px;line-height:1}
+.systems{display:grid;grid-template-columns:repeat(auto-fit,minmax(150px,1fr));gap:8px}
+.sysbox{border-radius:0 0 12px 0;padding:10px 12px;color:#fff;min-height:96px}.sysbox b{display:block;font-size:16px}.sysbox span{font-size:13px;opacity:.92}
+.sysbox.live{background:#6a45f0}.sysbox.sim{background:#3a5f8f}.sysbox.src{background:#8a8a8a}
+.sysbox .lead{margin-top:6px;font-size:13px;background:rgba(255,255,255,.16);border-radius:3px;padding:3px 6px}
 .phases{display:grid;grid-template-columns:repeat(5,minmax(0,1fr));gap:8px}
 .ph{text-align:left;color:var(--ink);border:1px solid var(--line);border-top:5px solid #d6d6d6;padding:12px 14px;background:#fff;font-weight:400;min-height:0}
 .ph b{display:block;font-size:17px}.ph .w{font-size:13px;font-weight:700;color:var(--mag)}.ph p{margin:4px 0 0;font-size:13px;color:var(--soft)}
 .ph[aria-pressed=true]{border-top-color:#6a45f0;background:#f3effe}
 .seg{display:inline-flex;border:1px solid var(--line);border-radius:0 0 10px 0;overflow:hidden}
-.seg button{border:0;border-radius:0;min-height:36px;padding:6px 10px;color:var(--ink);font-size:14px;background:#fff}
+.seg button{border:0;border-radius:0;min-height:34px;padding:5px 9px;color:var(--ink);font-size:14px;background:#fff}
 .seg button+button{border-left:1px solid var(--line)}
 .seg button[aria-pressed=true].sap{background:#3a5f8f;color:#fff}.seg button[aria-pressed=true].parallel{background:repeating-linear-gradient(135deg,#3a5f8f 0 8px,#6a45f0 8px 16px);color:#fff}.seg button[aria-pressed=true].stegarc{background:#6a45f0;color:#fff}
-.split2{display:grid;grid-template-columns:minmax(0,1.5fr) minmax(0,1fr);gap:22px;margin-top:20px}
 .rc{border-left:4px solid var(--line);padding:6px 10px;margin-bottom:8px;font-size:14px;background:var(--panel)}.rc.open{border-left-color:var(--mag)}.rc.ok{border-left-color:var(--ok)}
 .phasebar{display:flex;flex-wrap:wrap;gap:6px 14px;align-items:center;text-decoration:none;color:var(--ink);background:#f3effe;border-left:5px solid #6a45f0;padding:10px 14px;margin-bottom:16px;border-radius:0 0 12px 0;font-size:15px}
 .phasebar:empty{display:none}
-.steps i.m-sap{background:#3a5f8f}.steps i.m-stegarc{background:#6a45f0}.steps i.m-parallel{background:repeating-linear-gradient(135deg,#3a5f8f 0 6px,#6a45f0 6px 12px)}.steps i.m-portal{background:#8a8a8a}.steps i.m-app{background:#8f74f5}
-@media(max-width:900px){.hero,.split2{grid-template-columns:minmax(0,1fr)}.phases{grid-template-columns:repeat(2,minmax(0,1fr))}}
-.stgbar{display:flex;flex-wrap:wrap;gap:4px 16px;align-items:center;background:#1b1340;color:#d9d2ff;font-size:13px;padding-top:calc(env(safe-area-inset-top,0px) + 7px);padding-bottom:7px}
-.stglogo{font-weight:700;letter-spacing:.12em;color:#fff;font-size:14px}.stgbar .ten{background:#6a45f0;color:#fff;border-radius:3px;padding:1px 8px;font-weight:600}.stgbar .sp{flex:1}
-.kicker{display:inline-block;color:#6a45f0;font-weight:700;margin-bottom:6px}
-h2.sec{font-size:26px;margin:34px 0 12px}
-.three{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:14px}
-.st3{background:#fff;border:1px solid var(--line);border-top:5px solid #d6d6d6;padding:16px 18px;border-radius:0 0 16px 0}
-.st3.on{border-top-color:#6a45f0;background:#f6f3ff}.st3 .n{font:700 34px/1 "Source Sans 3",sans-serif;color:#6a45f0}.st3 h3{font-size:22px;margin:4px 0 6px}
-.st3 p{margin:0 0 8px}.st3 .for{color:var(--soft);font-size:15px}.st3 a{color:var(--mag);font-weight:600;text-decoration:none}
-.st3 .now{display:inline-block;background:#6a45f0;color:#fff;font-size:12px;font-weight:700;border-radius:3px;padding:1px 7px;margin-left:8px;vertical-align:middle}
-.arch{display:grid;gap:4px}
-.lane{display:grid;grid-template-columns:200px minmax(0,1fr);gap:12px;align-items:center;background:var(--panel);padding:12px 14px;border-radius:0 0 14px 0}
-.lane.stgl{background:#f1edff;border-left:5px solid #6a45f0}.lane .lab{font-weight:700}
-.chips{display:flex;flex-wrap:wrap;gap:6px}.chips span{background:#fff;border:1px solid var(--line);border-radius:3px;padding:3px 9px;font-size:14px}
-.arrow{text-align:center;color:var(--soft);font-size:18px;line-height:1}
-.systems{display:grid;grid-template-columns:repeat(auto-fit,minmax(160px,1fr));gap:8px}
-.sysbox{border-radius:0 0 12px 0;padding:10px 12px;color:#fff;min-height:96px}.sysbox b{display:block;font-size:16px}.sysbox span{font-size:13px;opacity:.92}
-.sysbox.live{background:#6a45f0}.sysbox.sim{background:#3a5f8f}.sysbox.src{background:#8a8a8a}
-.sysbox .lead{margin-top:6px;font-size:13px;background:rgba(255,255,255,.16);border-radius:3px;padding:3px 6px}
-.lead2{margin-bottom:16px}.lead2 h2{font-size:28px}.lead2 p{max-width:80ch;margin:6px 0 0}
-.hb{display:grid;grid-template-columns:110px minmax(0,1fr) auto;gap:8px;align-items:center;font-size:14px;margin:5px 0}
+.hb{display:grid;grid-template-columns:120px minmax(0,1fr) auto;gap:8px;align-items:center;font-size:14px;margin:5px 0}
 .hb .bar{height:14px;background:var(--line);border-radius:7px;overflow:hidden;display:flex}.hb .bar i{display:block;height:100%}
-.cases{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:10px}
-.case{background:var(--panel);padding:14px;border-radius:0 0 14px 0;border-top:4px solid var(--line)}.case.base{border-top-color:#6a45f0}.case b{display:block;font-size:13px;color:var(--soft)}
-.case .v{font:700 26px/1.1 "Source Sans 3",sans-serif;margin:6px 0}.case .pos{color:var(--ok)}.case .neg{color:var(--mag)}
-@media(max-width:900px){.three,.cases{grid-template-columns:minmax(0,1fr)}.lane{grid-template-columns:minmax(0,1fr)}}
-.dec{font:700 24px "Source Sans 3",sans-serif;color:var(--mag)}
-@media(max-width:820px){.split{grid-template-columns:minmax(0,1fr)}}
+.infra{display:grid;grid-template-columns:repeat(auto-fit,minmax(210px,1fr));gap:10px}
+.inf{background:#fff;border:1px solid var(--line);border-left:6px solid #2e7d32;padding:12px 14px;border-radius:0 0 14px 0}
+.inf.warnung{border-left-color:#d89b00}.inf.fehler{border-left-color:var(--mag)}.inf b{display:block;font-size:16px}.inf .lat{font:700 22px "Source Sans 3",sans-serif}
+.inf .sim{font-size:11px;font-weight:700;color:#3a5f8f}
+.alert{display:grid;grid-template-columns:auto minmax(0,1fr) auto;gap:10px;align-items:center;padding:8px 10px;border-bottom:1px solid var(--line);font-size:14px}
+.sev{font-size:12px;font-weight:700;border-radius:3px;padding:1px 7px;color:#fff}.sev.hoch{background:var(--mag)}.sev.mittel{background:#d89b00}.sev.niedrig{background:#8a8a8a}
+pre.sql{background:#1b1340;color:#e9e4ff;padding:10px 12px;border-radius:0 0 10px 0;font-size:12px;overflow-x:auto;white-space:pre-wrap}
+.cards2{display:grid;grid-template-columns:repeat(auto-fit,minmax(220px,1fr));gap:12px}
+.card{display:block;text-decoration:none;color:var(--ink);background:#fff;border:1px solid var(--line);border-top:4px solid var(--mag);padding:15px;border-radius:0 0 16px 0}
+.card:hover{background:var(--magsoft)}.card b{display:block;font-size:17px;margin-bottom:4px}.card span{color:var(--soft);font-size:15px}
+.guide{margin:0;padding-left:22px;display:grid;gap:8px}
+details summary{cursor:pointer;font-weight:700}
+@media(max-width:900px){.split,.split2,.hero,.three{grid-template-columns:minmax(0,1fr)}.phases{grid-template-columns:repeat(2,minmax(0,1fr))}.lane{grid-template-columns:minmax(0,1fr)}}
 </style></head>
 <body>
-<div class="stgbar pad"><span class="stglogo">STEGARC</span><span>Ihr eigenes ERP · Experience Layer</span><span class="ten">Mandant: Brunata Minol</span><span class="sp"></span><span id="status"></span></div>
+<div class="stgbar pad"><span class="stglogo">STEGARC</span><span>Ihr eigenes ERP · Experience Layer</span><span class="ten">Mandant: Brunata Minol</span><span class="sp"></span><span id="clock"></span><span id="status"></span></div>
 <header class="pad">
  <div class="hrow">
-  <div class="brand"><img src="/static/logo.svg" alt="Brunata Minol"><span>Montage, Service und Ablösung</span></div>
-  <div class="row">
-   <label>Rolle<select id="role"><option value="dispo">Disposition Montage</option><option value="service">Kundenservice</option><option value="lead">Leitung IT und Prozesse</option></select></label>
-  </div>
+  <div class="brand"><img src="logo.svg" alt="Brunata Minol"><span>Vertrieb, Montage, Service, Abrechnung</span></div>
+  <label>Rolle<select id="role"><option value="dispo">Disposition und Innendienst</option><option value="service">Kundenservice und Vertrieb</option><option value="lead">Leitung IT und Prozesse</option></select></label>
  </div>
- <nav id="nav"><a href="#start">Was ist STEGARC?</a><a href="#arbeitsplatz">Inbox</a><a href="#board">Montage</a><a href="#portal">Portal</a><a href="#abloesung">Ablöse-Cockpit</a><a href="#protokoll">Protokoll und Kosten</a><a href="#business">Business Case</a><a href="#zcode">Z-Code-Analyse</a><a href="#stamm">Stammdaten</a><a href="/mobil" target="_blank" rel="noopener">Servicepartner-App</a></nav>
+ <nav id="nav"><a href="#start">Was ist STEGARC?</a><a href="#cases">Business Cases</a><a href="#arbeitsplatz">Inbox</a><a href="#board">Prozessboard</a><a href="#finanzen">Rechnung und Zahlung</a><a href="#abloesung">Ablöse-Cockpit</a><a href="#monitor">Betrieb und Monitoring</a><a href="#protokoll">Protokoll</a><a href="#business">Business Case TCO</a><a href="#zcode">Z-Code</a><a href="#stamm">Stammdaten</a><a href="mobile.html" target="_blank" rel="noopener">Servicepartner-App</a></nav>
 </header>
 <main class="pad">
- <section id="v-start" hidden>
-  <div class="hero">
-   <div>
-    <span class="kicker">STEGARC für Brunata Minol</span>
-    <h1>Eine Oberfläche für alle Minol-Systeme. Dann Ihr eigenes ERP.</h1>
-    <p>STEGARC ist eine KI-native Enterprise-Plattform. Sie legt sich zuerst als eine Oberfläche über SAP, Dynamics 365, Zendesk, Snowflake und die Minol-Portale. Danach wechselt ein Prozess nach dem anderen in die STEGARC-Engine, bis STEGARC Ihr ERP ist. Ohne Lizenzgebühr pro Nutzer, mit Rückweg bei jedem Schritt.</p>
-    <div class="row" style="margin-top:16px"><a class="btn pri" href="#arbeitsplatz">Inbox öffnen</a><a class="btn" href="#abloesung">Ablöse-Cockpit</a><a class="btn" href="#business">Business Case</a></div>
-   </div>
-   <div class="phasecard" id="s_phase"></div>
-  </div>
+<div id="engine-status" hidden></div>
 
-  <h2 class="sec">In drei Schritten zum eigenen ERP</h2>
-  <div class="three" id="s_three">
-   <div class="st3" data-k="1"><span class="n">1</span><h3>Überlagern</h3><p>Eine Inbox, eine Suche und ein Assistent über allen Minol-Systemen, auch in Teams und Outlook. SAP und die anderen Systeme bleiben führend.</p><p class="for"><b>Für Minol:</b> Disposition und Kundenservice arbeiten in einer Oberfläche statt in bis zu sieben Systemen. Nutzen ab Tag 1, kein Migrationsrisiko.</p><a href="#arbeitsplatz">In der Demo: Inbox →</a></div>
-   <div class="st3" data-k="2"><span class="n">2</span><h3>Ausbauen</h3><p>Einzelne Prozesse laufen in der STEGARC-Engine, zuerst parallel zu SAP mit Abstimmung. Umgeschaltet wird erst bei Differenz 0.</p><p class="for"><b>Für Minol:</b> Die Logik aus Z-Programmen wird zur lesbaren Regel in STEGARC, zuerst bei der Servicepartnerwahl und der Rückmeldung.</p><a href="#abloesung">In der Demo: Ablöse-Cockpit →</a></div>
-   <div class="st3" data-k="3"><span class="n">3</span><h3>Ablösen</h3><p>Ist ein Prozess umgestellt, bleibt SAP dafür nur noch lesend und kann abgeschaltet werden. Am Ende ist STEGARC Ihr ERP.</p><p class="for"><b>Für Minol:</b> Montage und Service laufen in STEGARC. SAP führt nur noch, was Sie dort behalten wollen, etwa Finanzen und Faktura.</p><a href="#business">In der Demo: Business Case →</a></div>
-  </div>
+<section id="v-start" hidden>
+ <div class="hero">
+  <div><span class="kicker">STEGARC für Brunata Minol</span>
+   <h1>Eine Oberfläche für alle Minol-Systeme. Dann Ihr eigenes ERP.</h1>
+   <p>STEGARC legt sich zuerst als eine Oberfläche über Dynamics 365, SAP S/4HANA, S/4HANA Service, Zendesk, Snowflake, Minol Connect und Minol direct. Danach wechselt ein Prozess nach dem anderen in die STEGARC-Engine, vom Angebot bis zur Rechnung. Ohne Lizenzgebühr pro Nutzer, mit Rückweg bei jedem Schritt.</p>
+   <div class="row" style="margin-top:14px"><a class="btn pri" href="#cases">Business Cases durchspielen</a><a class="btn" href="#abloesung">Ablöse-Cockpit</a><a class="btn" href="#monitor">Betrieb und Monitoring</a></div></div>
+  <div class="phasecard" id="s_phase"></div>
+ </div>
+ <h2 class="sec">In drei Schritten zum eigenen ERP</h2>
+ <div class="three" id="s_three">
+  <div class="st3" data-k="1"><span class="n">1</span><h3>Überlagern</h3><p>Eine Inbox, eine Suche und ein Assistent über allen Minol-Systemen, auch in Teams und Outlook. Die Altsysteme bleiben führend.</p><p class="for"><b>Für Minol:</b> Innendienst, Disposition und Kundenservice arbeiten in einer Oberfläche statt in bis zu sieben Systemen.</p><a href="#arbeitsplatz">In der Demo: Inbox →</a></div>
+  <div class="st3" data-k="2"><span class="n">2</span><h3>Ausbauen</h3><p>Prozesse laufen in der STEGARC-Engine, zuerst parallel mit Abstimmung. Umgeschaltet wird erst bei Differenz 0.</p><p class="for"><b>Für Minol:</b> Prüfungen und Disposition zuerst, weil dort die meiste Logik in Z-Programmen steckt.</p><a href="#abloesung">In der Demo: Ablöse-Cockpit →</a></div>
+  <div class="st3" data-k="3"><span class="n">3</span><h3>Ablösen</h3><p>Ist ein Prozess umgestellt, bleibt das Altsystem dafür nur lesend und kann abgeschaltet werden.</p><p class="for"><b>Für Minol:</b> Anfrage bis Rechnung in STEGARC. SAP FI führt Finanzen, Zahlungseingang und Mahnwesen.</p><a href="#business">In der Demo: Business Case TCO →</a></div>
+ </div>
+ <h2 class="sec">So arbeitet STEGARC bei Minol</h2>
+ <div class="arch">
+  <div class="lane"><span class="lab">Menschen</span><div class="chips"><span>Vertrieb</span><span>Innendienst</span><span>Disposition</span><span>Kundenservice</span><span>Buchhaltung</span><span>Servicepartner vor Ort</span><span>Verwaltung und Mieter (Links)</span></div></div>
+  <div class="arrow">↓</div>
+  <div class="lane stgl"><span class="lab">STEGARC Experience Layer</span><div class="chips"><span>Inbox über alle Systeme</span><span>Assistent mit Aktionskarten</span><span>in Teams und Outlook</span><span>Servicepartner-App, offline</span><span>Angebots- und Terminlinks</span></div></div>
+  <div class="arrow">↓</div>
+  <div class="lane stgl"><span class="lab">Router, Protokoll, Monitoring</span><div class="chips"><span>zulässiger Weg je Aufruf</span><span>Person, Rolle, Weg, Kosten</span><span>Überwachung von Systemen und Prozessen</span><span>Export nach Snowflake</span></div></div>
+  <div class="arrow">↓</div>
+  <div class="systems" id="s_systems"></div>
+ </div>
+ <div class="legend"><span><i class="m-stegarc"></i>live in dieser Demo</span><span><i class="m-sap"></i>simuliert</span><span><i class="m-portal"></i>als Quelle gezeigt</span></div>
+ <h2 class="sec">So läuft ein neuer Auftrag gerade, von der Anfrage bis zum Geldeingang</h2>
+ <div class="scroll"><div class="flow" id="s_flow"></div></div>
+ <div class="legend" id="s_legend"></div>
+ <div class="split2" style="margin-top:26px">
+  <div class="panel"><h3 style="margin-bottom:8px">Demo-Ablauf für den Termin</h3>
+   <ol class="guide"><li><b>Business Cases:</b> Szenario „Heute“ laden, Funkumrüstung Musterweg 12: Angebot, Annahme. Das Z-Programm setzt den Servicepartner, die Funkprüfung scheitert vor Ort am fehlenden Gateway.</li>
+   <li><b>Überlagern:</b> Szenario „Experience Layer“, Rauchwarnmelderservice: STEGARC prüft parallel und meldet, dass das Z-Programm einen Partner ohne DIN-14676-Fachkraft wählt.</li>
+   <li><b>Ausbauen:</b> Abweichung klären, Disposition auf STEGARC umschalten. Neubau im Mietservice: Bonität, Fußbodenheizung, Lastschrift.</li>
+   <li><b>Servicepartner-App:</b> Einheiten montieren, Mieter nicht angetroffen, Folgetermin, Mehrmenge, Fernfühler, Unterschrift.</li>
+   <li><b>Rechnung und Zahlung:</b> E-Rechnung, Demo-Uhr vorspulen, Lastschrift, Rücklastschrift, Mahnstufen. Eichtausch aus dem Gerätestamm.</li>
+   <li><b>Betrieb und Monitoring:</b> Systeme, Prozess-Alarme, Export nach Snowflake.</li></ol></div>
+  <div class="panel"><h3 style="margin-bottom:8px">Was echt ist und was simuliert</h3>
+   <table><tr><th>Teil</th><th>Stand</th></tr>
+   <tr><td>STEGARC-Engine: 12 Prozessschritte, Regeln, Belege, Verträge, Rechnungen, Protokoll</td><td><b>live</b></td></tr>
+   <tr><td>Servicepartner-App mit Offline-Betrieb</td><td><b>live</b></td></tr>
+   <tr><td>SAP S/4HANA, S/4HANA Service, SAP FI</td><td>simuliert, Anbindung über Standard-APIs vorbereitet</td></tr>
+   <tr><td>Dynamics 365, Zendesk, Minol Connect, Snowflake</td><td>simuliert</td></tr>
+   <tr><td>Kunden, Objekte, Servicepartner, Bestände</td><td>Testdaten</td></tr>
+   <tr><td>Preise, Kosten je Zugriff, Latenzen</td><td>Beispielwerte, keine Minol-Preise</td></tr></table></div>
+ </div>
+</section>
 
-  <h2 class="sec">So arbeitet STEGARC bei Minol</h2>
-  <div class="arch">
-   <div class="lane"><span class="lab">Menschen</span><div class="chips"><span>Disposition</span><span>Kundenservice</span><span>Leitung IT und Prozesse</span><span>Servicepartner vor Ort</span><span>Hausverwaltung (Link)</span></div></div>
-   <div class="arrow">↓</div>
-   <div class="lane stgl"><span class="lab">STEGARC Experience Layer</span><div class="chips"><span>Inbox über alle Systeme</span><span>Suche</span><span>Assistent mit Aktionskarten</span><span>in Teams und Outlook</span><span>Servicepartner-App, offline</span></div></div>
-   <div class="arrow">↓</div>
-   <div class="lane stgl"><span class="lab">Router und Protokoll</span><div class="chips"><span>wählt den zulässigen Weg je Aufruf</span><span>protokolliert Person, Rolle, Weg und Kosten</span><span>KI schlägt vor, Menschen bestätigen</span></div></div>
-   <div class="arrow">↓</div>
-   <div class="systems" id="s_systems"></div>
-  </div>
-  <div class="legend" style="margin-top:8px"><span><i class="m-stegarc"></i>live in dieser Demo</span><span><i class="m-sap"></i>simuliert, keine echte Verbindung</span><span><i class="m-portal"></i>Quelle im Arbeitsplatz, nicht angebunden</span></div>
+<section id="v-cases" hidden>
+ <div class="lead2"><h2>Vier Business Cases, vollständig von der Anfrage bis zum Geldeingang</h2><p class="muted">Abgeleitet aus den Leistungen auf minol.de. Jeder Case läuft durch dieselben 12 Schritte, mit eigenem Abrechnungsmodell, eigenen Prüfungen und eigenen Varianten. Anfrage anlegen, Angebot erzeugen, annehmen: der Rest läuft in der Inbox und in der Servicepartner-App.</p></div>
+ <div class="cases" id="c_cases"></div>
+ <p class="msg" id="c_msg"></p>
+ <h2 class="sec">Anfragen und Angebote</h2>
+ <div class="scroll"><table id="c_leads"></table></div>
+ <details style="margin-top:22px"><summary>Neue Anfrage über Minol direct (Neukunde)</summary>
+  <form class="panel form" id="pform" style="margin-top:10px">
+   <label>Business Case<select id="p_case"><option value="umruestung">Funkumrüstung</option><option value="neubau">Neubau Mietservice</option><option value="rwm">Rauchwarnmelderservice</option></select></label>
+   <label>Kunde<input id="p_customer" value="Wohnbau Beispiel eG"></label>
+   <label>Straße<input id="p_street" value="Gartenstraße 18"></label><label>PLZ<input id="p_plz" value="71065"></label><label>Ort<input id="p_city" value="Sindelfingen"></label>
+   <label>Nutzeinheiten<input id="p_units" type="number" value="6"></label>
+   <label>Heizung<select id="p_heating"><option>Heizkörper</option><option>Fußbodenheizung</option></select></label>
+   <label>Zahlweise<select id="p_payment"><option>Überweisung</option><option>Lastschrift</option></select></label>
+   <label>Heizkostenverteiler je Einheit<input id="p_HKV" type="number" value="3"></label><label>Wasserzähler kalt je Einheit<input id="p_WZK" type="number" value="1"></label>
+   <label>Wasserzähler warm je Einheit<input id="p_WZW" type="number" value="1"></label><label>Rauchwarnmelder je Einheit<input id="p_RWM" type="number" value="0"></label>
+   <label>Wärmezähler je Einheit<input id="p_WMZ" type="number" value="0"></label>
+   <div class="row" style="grid-column:1/-1"><button class="pri">Anfrage anlegen</button><span class="msg" id="p_msg"></span></div>
+  </form></details>
+</section>
 
-  <h2 class="sec">So läuft ein neuer Montageauftrag gerade</h2>
-  <div class="scroll"><div class="flow" id="s_flow"></div></div>
-  <div class="legend" id="s_legend"></div>
+<section id="v-arbeitsplatz">
+ <a class="phasebar" id="phasebar" href="#abloesung"></a>
+ <div class="kpis" id="kpis"></div>
+ <div class="split"><div><h3 style="margin-bottom:8px">Inbox über alle Systeme</h3><div class="list" id="worklist"></div></div><div id="detail" class="panel"><div class="empty">Vorgang links auswählen</div></div></div>
+</section>
 
-  <h2 class="sec">Warum das für Minol die Zukunft ist</h2>
-  <div class="cards">
-   <a class="card" href="#arbeitsplatz"><b>Ein Arbeitsplatz statt sieben</b><span>Die Oberfläche gehört Minol, nicht dem ERP-Anbieter. Systemwechsel dahinter merken die Anwender nicht.</span></a>
-   <a class="card" href="#zcode"><b>Z-Code wird Fachregel</b><span>20 Jahre Logik werden lesbar und testbar. Jede Regel bekommt eine Entscheidung: SAP-Standard, Clean Core, STEGARC oder stilllegen.</span></a>
-   <a class="card" href="#abloesung"><b>RISE wird eine Option, kein Zwang</b><span>Je mehr Prozesse STEGARC führt, desto kleiner wird das Upgrade 2027 und desto stärker die Verhandlungsposition.</span></a>
-   <a class="card" href="#protokoll"><b>Jeder SAP-Zugriff sichtbar</b><span>Weg und Kosten je Aufruf im Protokoll, revisionssicher und mitbestimmungsfähig.</span></a>
-  </div>
+<section id="v-board" hidden><div class="lead2"><h2>Prozessboard: alle Aufträge in 12 Schritten</h2><p class="muted">Farbe oben je Spalte: welches System den Schritt gerade führt. Klick öffnet den Auftrag in der Inbox.</p></div><div class="scroll"><div class="board" id="board"></div></div></section>
 
-  <div class="split2" style="margin-top:26px">
-   <div class="panel"><h3 style="margin-bottom:8px">Demo-Ablauf für den Termin</h3>
-    <ol class="guide"><li><b>Heute:</b> Im Ablöse-Cockpit Szenario „Heute“ laden. Im Portal ein Angebot annehmen, in der Inbox die Umlagerung bestätigen. Alles läuft in SAP, das Z-Programm setzt einen ausgelasteten Servicepartner.</li>
-    <li><b>Überlagern:</b> Szenario „Experience Layer“. Im Portal eine neue Anfrage anlegen und annehmen. STEGARC rechnet die Partnerwahl parallel und meldet die Abweichung zum Z-Programm.</li>
-    <li><b>Ausbauen:</b> Abweichung klären und die Partnerwahl auf STEGARC umschalten. Ab jetzt schlägt STEGARC vor, die Disposition entscheidet.</li>
-    <li><b>Servicepartner-App:</b> Auftrag annehmen, Geräte scannen, Fotos, Unterschrift. Rückmeldung und Faktura laufen automatisch.</li>
-    <li><b>Ablösen:</b> Szenario „Zielbild“. Kundenauftrag bis Rückmeldung in STEGARC, SAP bekommt nur die Faktura. Im Protokoll sinken die SAP-Zugriffe je Auftrag. Die Oberfläche bleibt dieselbe.</li></ol></div>
-   <div class="panel"><h3 style="margin-bottom:8px">Was echt ist und was simuliert</h3>
-    <table><tr><th>Teil</th><th>Stand</th></tr>
-    <tr><td>STEGARC-Engine: Montageprozess, Regeln, Belege, Protokoll</td><td><b>live</b></td></tr>
-    <tr><td>Servicepartner-App mit Offline-Betrieb</td><td><b>live</b></td></tr>
-    <tr><td>SAP S/4HANA und S/4HANA Service</td><td>simuliert, Anbindung über Standard-APIs vorbereitet</td></tr>
-    <tr><td>Dynamics 365, Zendesk, Snowflake, Portale</td><td>als Quelle gezeigt, nicht angebunden</td></tr>
-    <tr><td>Aufträge, Objekte, Servicepartner, Bestände, Kosten je Aufruf</td><td>Testdaten und Beispielwerte</td></tr>
-    <tr><td>Assistent</td><td>regelbasiert, optional Sprachmodell; bucht nichts selbst</td></tr></table></div>
-  </div>
- </section>
- <section id="v-abloesung" hidden>
-  <div class="phases" id="t_phases"></div>
-  <p class="msg" id="t_msg"></p>
-  <h3 style="margin:8px 0 10px">So läuft ein neuer Montageauftrag</h3>
-  <div class="scroll"><div class="flow" id="t_flow"></div></div>
-  <div class="legend" id="t_legend"></div>
-  <div class="kpis" id="t_kpis" style="margin-top:18px"></div>
-  <div class="split2">
-   <div><h3 style="margin-bottom:8px">System of Record je Prozess</h3><div class="scroll"><table id="t_proc"></table></div>
-    <p class="small muted">Umschalten auf STEGARC geht nur aus dem Parallelbetrieb und nur ohne offene Abweichung. Der Rückweg auf SAP ist jederzeit möglich. Szenarien setzen alle Prozesse direkt.</p></div>
-   <div><h3 style="margin-bottom:8px">Abstimmung im Parallelbetrieb</h3><div id="t_recon"></div>
-    <details style="margin-top:14px"><summary class="small"><b>Änderungsprotokoll</b></summary><div id="t_log" class="small"></div></details></div>
-  </div>
- </section>
- <section id="v-arbeitsplatz">
-  <a class="phasebar" id="phasebar" href="#abloesung"></a>
-  <div class="kpis" id="kpis"></div>
-  <div class="split"><div><h3 style="margin-bottom:8px">Inbox über alle Systeme</h3><div class="list" id="worklist"></div></div><div id="detail" class="panel"><div class="empty">Vorgang links auswählen</div></div></div>
- </section>
- <section id="v-board" hidden><div class="scroll"><div class="board" id="board"></div></div></section>
- <section id="v-portal" hidden>
-  <div class="split">
-   <form class="panel" id="qform"><h3 style="margin-bottom:12px">Neue Anfrage (Portal)</h3>
-    <div class="form">
-     <label>Kunde<input id="q_customer" required value="Wohnbau Beispiel eG"></label>
-     <label>Straße<input id="q_street" value="Gartenstraße 8"></label>
-     <label>PLZ<input id="q_plz" inputmode="numeric" maxlength="5" value="71065"></label>
-     <label>Ort<input id="q_city" value="Sindelfingen"></label>
-     <label>Objektart<select id="q_kind"><option>MFH</option><option>Gewerbe</option></select></label>
-     <label>Einheiten<input id="q_units" type="number" min="1" value="8"></label>
-     <label style="grid-column:1/-1">Leistung<select id="q_service"></select></label>
-     <label>Funk-Heizkostenverteiler minometer M8 radio<input id="q_HKV" type="number" min="0" value="16"></label>
-     <label>Funk-Rauchwarnmelder minoprotect 4 radio<input id="q_RWM" type="number" min="0" value="12"></label>
-     <label>Funk-Wasserzähler<input id="q_WZ" type="number" min="0" value="16"></label>
-     <label>Funk-Wärmezähler minocal C5<input id="q_WMZ" type="number" min="0" value="0"></label>
-     <label>Minol Connect Gateway<input id="q_GW" type="number" min="0" value="1"></label>
-     <label style="grid-column:1/-1">Zugang<input id="q_access" value="Hausmeister Mo–Fr 8–12 Uhr"></label>
-    </div>
-    <div class="row" style="margin-top:12px"><button class="pri">Anfrage anlegen</button><span class="msg" id="qmsg"></span></div>
-   </form>
-   <div><h3 style="margin-bottom:8px">Angebote</h3><div class="scroll"><table><thead><tr><th>Angebot</th><th>Kunde und Objekt</th><th>Leistung und Geräte</th><th>Status</th><th></th></tr></thead><tbody id="quotes"></tbody></table></div><p class="msg" id="amsg"></p></div>
-  </div>
- </section>
- <section id="v-protokoll" hidden>
-  <div class="lead2"><h2>Jede Aktion mit System, Weg und Kosten</h2><p class="muted">STEGARC protokolliert jeden Schritt: wer, in welchem System, über welchen Weg. So wird sichtbar, wie viele SAP-Zugriffe ein Montageauftrag braucht und wie sie mit jedem abgelösten Prozess weniger werden.</p></div>
-  <div class="kpis" id="l_kpis"></div>
-  <div class="row" style="margin-bottom:14px"><label style="flex-direction:row;display:flex;gap:8px;align-items:center">Beispielkosten je SAP-Zugriff in €<input id="l_price" type="number" step="0.01" min="0" value="0.02" style="width:110px"></label><a class="btn" href="/api/ledger.csv">Protokoll als CSV</a><span class="small muted">Beispielwert für Ihre Rechnung, keine Herstellerpreise.</span></div>
-  <div class="split2">
-   <div><h3 style="margin-bottom:8px">Zugriffe je Montageauftrag</h3><div id="l_orders"></div></div>
-   <div><h3 style="margin-bottom:8px">Zugriffswege</h3><div id="l_sys"></div></div>
-  </div>
-  <h3 style="margin:22px 0 8px">Protokoll</h3><div class="scroll"><table id="l_rows"></table></div>
- </section>
- <section id="v-business" hidden>
-  <div class="lead2"><h2>Was kostet Minols ERP-Freiheit?</h2><p class="muted">Gegenüberstellung über den Betrachtungszeitraum: klassischer Weg (Upgrade, später RISE) gegen STEGARC. Alle Werte sind Annahmen zum Anpassen, keine Herstellerpreise und kein Angebot.</p></div>
-  <div>
-   <form class="panel form" id="bc" onsubmit="return false">
-    <label>ERP-Nutzer<input id="b_users" type="number" value="400"></label>
-    <label>Jahre<select id="b_years"><option>3</option><option selected>5</option><option>10</option></select></label>
-    <label>Lizenz klassisch je Nutzer und Monat (€)<input id="b_lic" type="number" value="150"></label>
-    <label>Projekt klassisch: Upgrade/RISE (€)<input id="b_impl_c" type="number" value="2500000"></label>
-    <label>Projekt STEGARC über alle Schritte (€)<input id="b_impl_s" type="number" value="2000000"></label>
-    <label>Wartung und Betrieb klassisch je Jahr (€)<input id="b_run_c" type="number" value="600000"></label>
-    <label>Wartung, Betrieb, Infrastruktur STEGARC je Jahr (€)<input id="b_run_s" type="number" value="450000"></label>
-    <p class="small muted" style="grid-column:1/-1;margin:0"><b>Worst Case:</b> STEGARC-Projekt +40 %, STEGARC-Betrieb +25 %, klassische Lizenz −15 % (Rabatt). <b>Best Case:</b> STEGARC-Projekt −10 %, klassische Lizenz +10 % (Preissteigerung).</p>
-   </form>
-   <div id="b_out" style="margin-top:16px"></div>
-  </div>
-  <p class="small muted" style="margin-top:14px">Methodik: Gesamtkosten = Projekt + Nutzer × Lizenz je Monat × 12 × Jahre + Betrieb je Jahr × Jahre. Für STEGARC wird keine Lizenzgebühr pro Nutzer angesetzt. Nicht enthalten: interne Teams, Prozessänderungen, Schulung, Datenbereinigung, Steuern, Finanzierung. Eine belastbare Rechnung braucht Minols Vertrags- und Betriebsdaten.</p>
- </section>
- <section id="v-zcode" hidden>
-  <div class="split">
-   <div class="panel"><h3 style="margin-bottom:8px">ABAP-Quelltext</h3>
-    <label>Objektname (optional)<input id="z_name" placeholder="wird aus REPORT/FUNCTION gelesen"></label>
-    <label style="margin-top:8px">Quelltext<textarea class="code" id="z_src" spellcheck="false"></textarea></label>
-    <div class="row" style="margin-top:10px"><button class="pri" id="z_run">Analysieren</button><button id="z_sample" type="button">Beispiel laden</button><label class="row" style="font-weight:500"><input type="checkbox" id="z_llm" checked style="width:auto">Sprachmodell nutzen, falls verbunden</label></div>
-   </div>
-   <div id="z_out" class="panel"><div class="empty">Quelltext einfügen und analysieren. Der Code verlässt das System nur, wenn ein externes Sprachmodell konfiguriert ist.</div></div>
-  </div>
- </section>
- <section id="v-stamm" hidden><div class="split"><div><h3 style="margin-bottom:8px">Lagerbestand</h3><div class="scroll"><table id="stock"></table></div></div><div><h3 style="margin-bottom:8px">Servicepartner</h3><div class="scroll"><table id="partners"></table></div><p class="small muted">Alle Stammdaten sind synthetisch.</p></div></div></section>
+<section id="v-finanzen" hidden>
+ <div class="lead2"><h2>Rechnung, Zahlungseingang und Mahnwesen</h2><p class="muted">Rechnungen entstehen aus der Abnahme, je nach System in SAP SD oder STEGARC, als XRechnung. Offene Posten, Zahlungseingang und Mahnwesen führt SAP FI. Mit der Demo-Uhr laufen Fälligkeit, Lastschrifteinzug und Mahnstufen ab.</p></div>
+ <div class="row" style="margin-bottom:14px"><b id="f_today"></b><button data-clock="7">+7 Tage</button><button data-clock="14">+14 Tage</button><button data-clock="30">+30 Tage</button><button id="f_run">Zahl- und Mahnlauf</button><button data-clock="reset">Demo-Uhr zurück</button><span class="msg" id="f_msg"></span></div>
+ <div class="kpis" id="f_kpis"></div>
+ <div class="scroll"><table id="f_inv"></table></div>
+ <h3 style="margin:22px 0 8px">Buchungen in SAP FI (simuliert)</h3><div class="scroll"><table id="f_fi"></table></div>
+</section>
+
+<section id="v-abloesung" hidden>
+ <div class="phases" id="t_phases"></div>
+ <p class="msg" id="t_msg"></p>
+ <h3 style="margin:6px 0 10px">So läuft ein neuer Auftrag</h3>
+ <div class="scroll"><div class="flow" id="t_flow"></div></div><div class="legend" id="t_legend"></div>
+ <div class="kpis" id="t_kpis" style="margin-top:16px"></div>
+ <div class="split2">
+  <div><h3 style="margin-bottom:8px">System of Record je Prozess</h3><div class="scroll"><table id="t_proc"></table></div>
+   <p class="small muted">Umschalten auf STEGARC nur aus dem Parallelbetrieb und ohne offene Abweichung. Rückweg jederzeit. Szenarien setzen alle Prozesse direkt.</p></div>
+  <div><h3 style="margin-bottom:8px">Abstimmung im Parallelbetrieb</h3><div id="t_recon"></div>
+   <details style="margin-top:14px"><summary class="small">Änderungsprotokoll</summary><div id="t_log" class="small"></div></details></div>
+ </div>
+</section>
+
+<section id="v-monitor" hidden>
+ <div class="lead2"><h2>Betrieb und Monitoring</h2><p class="muted">STEGARC überwacht die angebundenen Systeme und die Prozesse über alle Systeme hinweg und schreibt die Daten nach Snowflake. Werte der Engine sind echt, Zustand und Latenz der Fremdsysteme sind simuliert.</p></div>
+ <h3 style="margin-bottom:8px">IT-Infrastruktur</h3><div class="infra" id="m_infra"></div>
+ <h3 style="margin:22px 0 8px">Prozesse</h3><div class="kpis" id="m_kpi"></div>
+ <div class="split2"><div><h4 style="margin-bottom:6px">Aufträge je Schritt</h4><div id="m_steps"></div></div><div><h4 style="margin-bottom:6px">Alarme und Fristen</h4><div id="m_alerts"></div></div></div>
+ <h3 style="margin:22px 0 8px">Snowflake</h3>
+ <div class="split2"><div class="panel"><div class="row" style="justify-content:space-between"><b id="m_sfconn"></b><button class="pri" id="m_sfsync">Jetzt nach Snowflake exportieren</button></div>
+   <table id="m_sftables" style="margin-top:10px"></table><h4 style="margin:14px 0 6px">Sichten für Auswertungen</h4><div id="m_sfviews"></div></div>
+  <div><h4 style="margin-bottom:6px">Letzte Exporte</h4><div id="m_sfsyncs"></div><h4 style="margin:14px 0 6px">Aus Snowflake zurück</h4><div id="m_sfin" class="small"></div></div></div>
+</section>
+
+<section id="v-protokoll" hidden>
+ <div class="lead2"><h2>Jede Aktion mit System, Weg und Kosten</h2><p class="muted">Wer, in welchem System, über welchen Weg. Pro Auftrag sieht man, wie viele Zugriffe auf Altsysteme nötig waren und wie sie mit jedem abgelösten Prozess weniger werden.</p></div>
+ <div class="kpis" id="l_kpis"></div>
+ <div class="row" style="margin-bottom:14px"><label style="display:flex;gap:8px;align-items:center">Beispielkosten je Altsystem-Zugriff in €<input id="l_price" type="number" step="0.01" min="0" value="0.02" style="width:110px"></label><span class="small muted">Beispielwert, keine Herstellerpreise.</span></div>
+ <div class="split2"><div><h3 style="margin-bottom:8px">Zugriffe je Auftrag</h3><div id="l_orders"></div></div><div><h3 style="margin-bottom:8px">Zugriffswege</h3><div id="l_sys"></div></div></div>
+ <h3 style="margin:22px 0 8px">Protokoll</h3><div class="scroll"><table id="l_rows"></table></div>
+</section>
+
+<section id="v-business" hidden>
+ <div class="lead2"><h2>Was kostet Minols ERP-Freiheit?</h2><p class="muted">Klassischer Weg (Upgrade, später RISE) gegen STEGARC. Alle Werte sind Annahmen zum Anpassen, keine Herstellerpreise und kein Angebot.</p></div>
+ <form class="panel form" id="bc" onsubmit="return false">
+  <label>ERP-Nutzer<input id="b_users" type="number" value="400"></label>
+  <label>Jahre<select id="b_years"><option>3</option><option selected>5</option><option>10</option></select></label>
+  <label>Lizenz klassisch je Nutzer und Monat (€)<input id="b_lic" type="number" value="150"></label>
+  <label>Projekt klassisch: Upgrade/RISE (€)<input id="b_impl_c" type="number" value="2500000"></label>
+  <label>Projekt STEGARC über alle Schritte (€)<input id="b_impl_s" type="number" value="2000000"></label>
+  <label>Wartung und Betrieb klassisch je Jahr (€)<input id="b_run_c" type="number" value="600000"></label>
+  <label>Wartung, Betrieb, Infrastruktur STEGARC je Jahr (€)<input id="b_run_s" type="number" value="450000"></label>
+  <p class="small muted" style="grid-column:1/-1;margin:0"><b>Worst Case:</b> STEGARC-Projekt +40 %, STEGARC-Betrieb +25 %, klassische Lizenz −15 %. <b>Best Case:</b> STEGARC-Projekt −10 %, klassische Lizenz +10 %.</p>
+ </form>
+ <div id="b_out" style="margin-top:16px"></div>
+ <p class="small muted">Methodik: Gesamtkosten = Projekt + Nutzer × Lizenz je Monat × 12 × Jahre + Betrieb je Jahr × Jahre. Für STEGARC keine Lizenzgebühr pro Nutzer. Nicht enthalten: interne Teams, Prozessänderungen, Schulung, Datenbereinigung, Steuern, Finanzierung.</p>
+</section>
+
+<section id="v-zcode" hidden>
+ <div class="split">
+  <div class="panel"><h3 style="margin-bottom:8px">ABAP-Quelltext</h3>
+   <label>Objektname (optional)<input id="z_name" placeholder="wird aus REPORT/FUNCTION gelesen"></label>
+   <label style="margin-top:8px">Quelltext<textarea class="code" id="z_src" spellcheck="false"></textarea></label>
+   <div class="row" style="margin-top:10px"><button class="pri" id="z_run">Analysieren</button><button id="z_sample" type="button">Beispiel laden</button></div></div>
+  <div id="z_out" class="panel"><div class="empty">Quelltext einfügen und analysieren.</div></div>
+ </div>
+</section>
+
+<section id="v-stamm" hidden>
+ <div class="split2"><div><h3 style="margin-bottom:8px">Produktkatalog (Beispielpreise netto)</h3><div class="scroll"><table id="s_cat"></table></div>
+  <h3 style="margin:20px 0 8px">Gerätestamm</h3><div class="scroll"><table id="s_inst"></table></div>
+  <h3 style="margin:20px 0 8px">Folgeprozesse</h3><div class="scroll"><table id="s_fu"></table></div></div>
+ <div><h3 style="margin-bottom:8px">Servicepartner</h3><div class="scroll"><table id="s_partners"></table></div>
+  <h3 style="margin:20px 0 8px">Kunden und Objekte</h3><div class="scroll"><table id="s_props"></table></div>
+  <h3 style="margin:20px 0 8px">Lagerbestand</h3><div class="scroll"><table id="s_stock"></table></div>
+  <div class="row" style="margin-top:16px"><button id="s_reset">Demo zurücksetzen</button><span class="msg" id="s_msg"></span></div></div></div>
+</section>
 </main>
-<footer class="pad small muted" style="border-top:1px solid var(--line);padding-block:14px">Prototyp für Brunata Minol, erstellt von STEGARC. Alle Aufträge, Objekte, Servicepartner und Bestände sind Testdaten. Logo und Produktnamen: Brunata Minol.</footer>
-<script src="/static/app.js"></script>
+<footer class="pad small muted" style="border-top:1px solid var(--line);padding-block:14px">Prototyp für Brunata Minol, erstellt von STEGARC. Kunden, Objekte, Servicepartner, Bestände und Preise sind Testdaten und Beispielwerte. Logo und Produktnamen: Brunata Minol, Quelle minol.de.</footer>
+<script src="engine.js"></script>
+<script src="app.js"></script>
 </body></html>
