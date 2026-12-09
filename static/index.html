@@ -104,6 +104,7 @@ pre.sql{background:#1b1340;color:#e9e4ff;padding:10px 12px;border-radius:0 0 10p
 .guide{margin:0;padding-left:22px;display:grid;gap:8px}
 details summary{cursor:pointer;font-weight:700}
 @media(max-width:900px){.split,.split2,.hero,.three{grid-template-columns:minmax(0,1fr)}.phases{grid-template-columns:repeat(2,minmax(0,1fr))}.lane{grid-template-columns:minmax(0,1fr)}}
+.form label.check{display:flex;align-items:center;gap:8px;grid-column:1/-1;font-weight:600}.form label.check input{width:auto;margin:0}
 </style></head>
 <body>
 <div class="stgbar pad"><span class="stglogo">STEGARC</span><span>Ihr eigenes ERP · Experience Layer</span><span class="ten">Mandant: Brunata Minol</span><span class="sp"></span><span id="clock"></span><span id="status"></span></div>
@@ -241,7 +242,7 @@ details summary{cursor:pointer;font-weight:700}
  <div class="lead2"><h2>Unabhängigkeit und Clean Core: was es Minol über zehn Jahre kostet</h2><p class="muted">Drei Pfade: SAP on-premise weiter betreiben, Wechsel auf RISE, oder Schritt für Schritt auf STEGARC. Das Modell folgt dem Faktencheck „SAP-Preise +300 %“: RISE-Sätze, Gutschrift, Eskalatoren und FUE-Abweichung nach Redress Compliance, Wartungsindex nach SAP (max. 5 % p. a.). Alle Werte sind Annahmen zum Anpassen, keine Angebote.</p></div>
  <div class="row" style="margin-bottom:12px"><div class="seg" id="b_case"><button data-c="best" aria-pressed="true" class="stegarc">Best Case</button><button data-c="worst" aria-pressed="false" class="stegarc">Worst Case</button></div><span class="small muted">Best und Worst aus Sicht von Minol</span></div>
  <div class="split2">
-  <div class="panel"><svg id="b_chart" viewBox="0 0 640 320" style="width:100%;height:auto"></svg><div class="legend"><span><i style="background:#3a5f8f"></i>RISE</span><span><i style="background:#9aa7bd"></i>SAP on-premise (nur Wartung)</span><span><i style="background:#6a45f0"></i>STEGARC inkl. SAP-Rest</span></div><div class="kpis" id="b_kpis" style="margin-top:12px"></div></div>
+  <div class="panel"><svg id="b_chart" viewBox="0 0 640 320" style="width:100%;height:auto"></svg><div class="legend"><span><i style="background:#3a5f8f"></i>RISE</span><span><i style="background:#9aa7bd"></i>SAP on-premise (nur Wartung)</span><span><i style="background:#6a45f0"></i>STEGARC inkl. Betrieb und SAP-Rest</span></div><div class="kpis" id="b_kpis" style="margin-top:12px"></div></div>
   <form class="panel form" id="bc" onsubmit="return false">
    <label>SAP-Wartung heute je Jahr (€)<input id="b_maint" type="number" value="250000"></label>
    <label>Nutzer in RISE (FUE)<input id="b_fue" type="number" value="500"></label>
@@ -252,13 +253,14 @@ details summary{cursor:pointer;font-weight:700}
    <label>Wartungsindex on-premise p. a. (%)<input id="b_idx" type="number" step="0.5" data-best="3" data-worst="5"></label>
    <label>STEGARC Entwicklung und Implementierung (€)<input id="b_impl" type="number" data-best="1500000" data-worst="2500000"></label>
    <label>Verteilt über Jahre ab 2027<input id="b_implyears" type="number" min="1" max="6" data-best="3" data-worst="4"></label>
-   <label>STEGARC Service und Maintenance (% der Investition p. a.)<input id="b_sm" type="number" data-best="15" data-worst="20"></label>
+   <label class="check"><input id="b_smon" type="checkbox"> Service und Wartung nach der Implementierung vereinbart (optional)</label>
+   <label>Service und Wartung (% der Investition p. a.)<input id="b_sm" type="number" data-best="15" data-worst="20" disabled></label>
    <label>Infrastruktur und Betrieb on-prem p. a. (€)<input id="b_infra" type="number" data-best="80000" data-worst="150000"></label>
    <label>SAP-Rest nach der Ablösung (% der Wartung)<input id="b_rest" type="number" data-best="0" data-worst="40"></label>
   </form>
  </div>
  <div class="scroll" style="margin-top:14px"><table id="b_table"></table></div>
- <p class="small muted">Nicht gleichwertig: RISE enthält Hosting, Datenbank und Basis-Betrieb, die on-premise zusätzlich zur Wartung anfallen. Nicht eingerechnet, alles zugunsten von RISE: das Umstellungsprojekt im RISE-Pfad, interne Teams und der Betrieb des SAP-Rests. SAP-Rest während der Ablösung: Best 100 → 80 → 50 → 25 %, Worst 100 → 100 → 80 → 60 %. Die EU-Zusagen seit Juli 2026 (Landscape Split, Teilkündigung) sind die vertragliche Grundlage, SAP-Wartung schrittweise zu reduzieren; für RISE-Verträge gelten sie nicht.</p>
+ <p class="small muted">STEGARC berechnet Entwicklung und Implementierung einmal, danach keine Lizenz pro Nutzer. Service und Wartung sind optional und nur eingerechnet, wenn der Schalter an ist. Nicht gleichwertig: RISE enthält Hosting, Datenbank und Basis-Betrieb, die on-premise zusätzlich zur Wartung anfallen. Nicht eingerechnet, alles zugunsten von RISE: das Umstellungsprojekt im RISE-Pfad, interne Teams und der Betrieb des SAP-Rests. SAP-Rest während der Ablösung: Best 100 → 80 → 50 → 25 %, Worst 100 → 100 → 80 → 60 %. Die EU-Zusagen seit Juli 2026 (Landscape Split, Teilkündigung) sind die vertragliche Grundlage, SAP-Wartung schrittweise zu reduzieren; für RISE-Verträge gelten sie nicht.</p>
  </section>
  <section id="v-zcode" hidden>
  <div class="split">

@@ -331,6 +331,7 @@ let BC_CASE = 'best';
 function bcDefaults() { document.querySelectorAll('#bc input[data-best]').forEach(i => i.value = i.dataset[BC_CASE]); }
 async function calcBC() {
   if (!$('#b_rate').value) bcDefaults();
+  $('#b_sm').disabled = !$('#b_smon').checked;
   const g = id => +$('#' + id).value || 0;
   const years = Array.from({length: 10}, (_, i) => 2027 + i);
   const rest = BC_CASE === 'best' ? {2027: 1, 2028: .8, 2029: .5, 2030: .25} : {2027: 1, 2028: 1, 2029: .8, 2030: .6};
@@ -342,7 +343,7 @@ async function calcBC() {
     rise.push(r);
     const m = g('b_maint') * Math.pow(1 + g('b_idx') / 100, i);
     op.push(m);
-    const inv = i < ny ? per : 0, sm = g('b_sm') / 100 * delivered; delivered += inv;
+    const inv = i < ny ? per : 0, sm = $('#b_smon').checked ? g('b_sm') / 100 * delivered : 0; delivered += inv;
     st.push(inv + sm + g('b_infra') + (y in rest ? rest[y] : restAfter) * m);
   });
   const cum = a => a.reduce((o, v) => (o.push((o.length ? o[o.length - 1] : 0) + v), o), []);
@@ -361,7 +362,7 @@ async function calcBC() {
     + (be ? `<line x1="${x(years.indexOf(be))}" x2="${x(years.indexOf(be))}" y1="${T}" y2="${H - B}" stroke="#6a45f0" stroke-dasharray="4 4"/><text x="${x(years.indexOf(be)) - 4}" y="${T + 12}" text-anchor="end" font-size="11" fill="#6a45f0">ab ${be} günstiger als RISE</text>` : '');
   const k = v => Math.round(v / 1000).toLocaleString('de-DE');
   $('#b_table').innerHTML = `<tr><th>Tsd. € je Jahr</th>${years.map(y => `<th>${y}</th>`).join('')}</tr>`
-    + [['RISE', rise], ['SAP on-premise (Wartung)', op], ['STEGARC inkl. SAP-Rest', st]].map(([n, a]) => `<tr><td><b>${n}</b></td>${a.map(v => `<td>${k(v)}</td>`).join('')}</tr>`).join('');
+    + [['RISE', rise], ['SAP on-premise (Wartung)', op], ['STEGARC inkl. Betrieb und SAP-Rest', st]].map(([n, a]) => `<tr><td><b>${n}</b></td>${a.map(v => `<td>${k(v)}</td>`).join('')}</tr>`).join('');
 }
 $('#bc').oninput = calcBC;
 $('#b_case').onclick = e => { const b = e.target.closest('button'); if (!b) return; BC_CASE = b.dataset.c;
