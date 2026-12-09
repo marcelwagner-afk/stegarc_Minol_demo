@@ -250,6 +250,37 @@ def systems_for(con, step):
     return {"sap": ["SAP", "STEGARC"], "parallel": ["SAP", "STEGARC"], "stegarc": ["STEGARC"]}[m]
 
 
+# ---------- Protokoll: jede Aktion mit Person, System und Zugriffsweg ----------
+PATHS = {"SAP": "SAP über freigegebene Schnittstelle (OData)", "STEGARC": "STEGARC-Engine",
+         "STEGARC App": "STEGARC App → Engine", "Portal": "Minol-Portal über Konnektor"}
+
+
+@app.get("/api/ledger")
+def ledger(limit: int = 300):
+    with db.tx() as con:
+        rows = db.rows(con, "SELECT id, ts, order_id, step, actor, kind, text, system FROM events ORDER BY id DESC LIMIT ?", limit)
+        for r in rows:
+            r["path"] = PATHS.get(r["system"], r["system"])
+        by_sys = db.rows(con, "SELECT system, COUNT(*) AS n FROM events GROUP BY system ORDER BY n DESC")
+        per_order = db.rows(con, """SELECT o.id, o.done_at, SUM(e.system='SAP') AS sap, SUM(e.system LIKE 'STEGARC%') AS stegarc
+                                    FROM orders o LEFT JOIN events e ON e.order_id=o.id GROUP BY o.id ORDER BY o.created_at""")
+        return {"rows": rows, "by_system": by_sys, "per_order": per_order, "paths": PATHS}
+
+
+@app.get("/api/ledger.csv")
+def ledger_csv():
+    import csv, io
+    from fastapi.responses import Response
+    data = ledger(100000)["rows"]
+    buf = io.StringIO()
+    w = csv.writer(buf, delimiter=";")
+    w.writerow(["Zeit", "Auftrag", "Schritt", "Person", "System", "Zugriffsweg", "Aktion"])
+    for r in reversed(data):
+        w.writerow([r["ts"], r["order_id"], r["step"], r["actor"], r["system"], r["path"], r["text"]])
+    return Response(buf.getvalue(), media_type="text/csv; charset=utf-8",
+                    headers={"Content-Disposition": "attachment; filename=stegarc-protokoll.csv"})
+
+
 # ---------- Ablöse-Cockpit ----------
 @app.get("/api/transition")
 def transition_view():

@@ -18,12 +18,12 @@ const sys = l => (l || []).map(s => `<span class="sys" data-s="${esc(s)}">${esc(
 const fmt = t => t ? new Date(t).toLocaleString('de-DE', {dateStyle:'short', timeStyle:'short'}) : '–';
 
 /* Routing */
-const views = ['start','arbeitsplatz','board','portal','abloesung','zcode','stamm'];
+const views = ['start','arbeitsplatz','board','portal','abloesung','protokoll','business','zcode','stamm'];
 function show() {
   const v = views.includes(location.hash.slice(1)) ? location.hash.slice(1) : 'start';
   views.forEach(x => $('#v-' + x).hidden = x !== v);
   document.querySelectorAll('#nav a').forEach(a => a.getAttribute('href') === '#' + v ? a.setAttribute('aria-current','page') : a.removeAttribute('aria-current'));
-  ({start:loadStart, arbeitsplatz:loadWork, board:loadBoard, portal:loadQuotes, abloesung:loadTransition, zcode:()=>{}, stamm:loadStamm})[v]();
+  ({start:loadStart, arbeitsplatz:loadWork, board:loadBoard, portal:loadQuotes, abloesung:loadTransition, protokoll:loadLedger, business:calcBC, zcode:()=>{}, stamm:loadStamm})[v]();
 }
 addEventListener('hashchange', show);
 $('#role').value = role;
@@ -52,7 +52,7 @@ async function openItem(type, id) {
   const t = await api('/api/tickets/' + id);
   $('#detail').innerHTML = `<h2>${esc(t.subject)}</h2><dl class="facts"><dt>Ticket</dt><dd>${esc(t.id)}</dd><dt>Kunde</dt><dd>${esc(t.customer)}</dd><dt>Anliegen</dt><dd>${esc(t.body)}</dd>
     <dt>Aufträge</dt><dd>${t.related_orders.map(o => esc(o.id + ' · ' + o.status)).join('<br>') || 'keine'}</dd></dl>${sys(['Zendesk','S/4HANA','Snowflake'])}
-    <div class="row" style="margin-top:12px"><button class="pri" id="cp">Copilot: zusammenfassen</button></div><div id="cpout"></div>`;
+    <div class="row" style="margin-top:12px"><button class="pri" id="cp">STEGARC-Assistent: zusammenfassen</button></div><div id="cpout"></div>`;
   $('#cp').onclick = () => copilot('ticket', id);
 }
 
@@ -93,7 +93,7 @@ function renderOrder(o) {
    <dt>Belege</dt><dd>${o.sap_sales_order ? `<span class="sys" data-s="SAP">SAP</span> Kundenauftrag ${esc(o.sap_sales_order)}<br>` : ''}${o.st_sales_order ? `<span class="sys" data-s="STEGARC">STEGARC</span> Kundenauftrag ${esc(o.st_sales_order)}<br>` : ''}${o.sap_service_order ? `<span class="sys" data-s="SAP">SAP</span> Serviceauftrag ${esc(o.sap_service_order)}<br>` : ''}${o.st_service_order ? `<span class="sys" data-s="STEGARC">STEGARC</span> Montageauftrag ${esc(o.st_service_order)}` : ''}</dd>
    <dt>Servicepartner</dt><dd>${esc(o.partner?.name || '–')}${o.technician ? ' · ' + esc(o.technician.name) : ''}</dd><dt>Termin</dt><dd>${esc(fmt(o.appointment))}${o.appointment_confirmed ? ' (bestätigt)' : ''}</dd></dl>
    ${act}<p class="msg" id="omsg"></p>
-   <div class="row"><button id="cp">Copilot: nächster Schritt</button></div><div id="cpout"></div>
+   <div class="row"><button id="cp">STEGARC-Assistent: nächster Schritt</button></div><div id="cpout"></div>
    <h4 style="margin:18px 0 8px">Verlauf</h4>${o.events.slice().reverse().map(e => `<div class="ev ${esc(e.kind)}"><b>${esc(fmt(e.ts))}</b> · ${esc(e.actor)} · <span class="sys" data-s="${esc(e.system)}">${esc(e.system)}</span><br>${esc(e.text)}</div>`).join('')}`;
   $('#detail').querySelectorAll('[data-a]').forEach(b => b.onclick = async () => {
     b.disabled = true;
@@ -108,7 +108,7 @@ async function copilot(kind, id) {
   $('#cpout').innerHTML = '<div class="copilot">Wird zusammengefasst …</div>';
   try {
     const c = await api(`/api/copilot/${kind}/${encodeURIComponent(id)}`, {});
-    $('#cpout').innerHTML = `<div class="copilot"><b>Copilot (${esc(c.source)}):</b> ${esc(c.text || c.hint)}${c.text ? `<br><b>Nächster Schritt:</b> ${esc(c.hint)}` : ''}</div>`;
+    $('#cpout').innerHTML = `<div class="copilot"><b>STEGARC-Assistent (${esc(c.source)}):</b> ${esc(c.text || c.hint)}${c.text ? `<br><b>Nächster Schritt:</b> ${esc(c.hint)}` : ''}</div>`;
   } catch (e) { $('#cpout').innerHTML = `<div class="copilot">${esc(e.message)}</div>`; }
 }
 
@@ -186,7 +186,21 @@ async function loadStart() {
   $('#s_phase').innerHTML = `<span class="small muted">Aktuelles Szenario</span><b>${esc(ph ? ph.label + ' · ' + ph.when : 'Individuell')}</b>
     <p class="small" style="margin:6px 0 10px">${esc(ph ? ph.text : 'Prozesse einzeln umgestellt.')}</p>
     <span class="big">${Math.round(t.share_stegarc * 100)} %</span><span class="small muted"> der Montageprozesse führt STEGARC · ${t.z_retired.length} von ${t.z_total.length} Z-Objekten entfallen</span>`;
-  $('#s_flow').innerHTML = flowHTML(modesOf(t)); $('#s_legend').innerHTML = legendHTML();
+  const modes = modesOf(t);
+  $('#s_flow').innerHTML = flowHTML(modes); $('#s_legend').innerHTML = legendHTML();
+  const stepNow = {heute: 0, layer: 1, entkoppeln: 2, cleancore: 2, ziel: 3}[t.phase] ?? 2;
+  document.querySelectorAll('#s_three .st3').forEach(el => { const on = +el.dataset.k === stepNow; el.classList.toggle('on', on);
+    el.querySelector('.now')?.remove(); if (on) el.querySelector('h3').insertAdjacentHTML('beforeend', '<span class="now">Minol ist hier</span>'); });
+  const leads = sysKey => META.steps.filter(([, , pr]) => pr !== 'portal' && pr !== 'app' && ((sysKey === 'st' && modes[pr] !== 'sap') || (sysKey === 'sap' && modes[pr] !== 'stegarc'))).map(([n]) => n);
+  const lst = a => a.length ? 'führt Schritt ' + a.join(', ') : 'führt keinen Montageschritt';
+  const SYS = [
+    ['live', 'STEGARC-Engine', 'eigenes ERP, live', lst(leads('st')) + (leads('st').length ? '' : ', rechnet im Parallelbetrieb mit')],
+    ['live', 'STEGARC App', 'Servicepartner vor Ort', 'führt Schritt 7 und 8'],
+    ['sim', 'SAP S/4HANA', 'simuliert', lst(leads('sap').filter(n => [2,4,5].includes(n))) + ' · Faktura und Finanzen'],
+    ['sim', 'S/4HANA Service', 'simuliert', lst(leads('sap').filter(n => [3,6,9].includes(n)))],
+    ['src', 'Dynamics 365', 'CRM', 'Anfragen und Kunden'], ['src', 'Zendesk', 'Kundenservice', 'Tickets'],
+    ['src', 'Snowflake', 'Daten', 'Verbrauchsdaten'], ['src', 'Minol-Portale', 'Kunden und Angebote', 'Schritt 1']];
+  $('#s_systems').innerHTML = SYS.map(([c, n, sub, l]) => `<div class="sysbox ${c}"><b>${esc(n)}</b><span>${esc(sub)}</span><div class="lead">${esc(l)}</div></div>`).join('');
 }
 
 async function loadTransition() {
@@ -224,8 +238,44 @@ async function phaseBar() {
   } catch {}
 }
 
+/* ---------- Protokoll und Kosten ---------- */
+let LEDGER = null;
+async function loadLedger() { LEDGER = await api('/api/ledger'); renderLedger(); }
+function renderLedger() {
+  if (!LEDGER) return;
+  const price = Math.max(0, +$('#l_price').value || 0), eur = v => v.toLocaleString('de-DE', {style:'currency', currency:'EUR', minimumFractionDigits:2});
+  const n = sys => (LEDGER.by_system.find(r => r.system === sys) || {n:0}).n;
+  const total = LEDGER.by_system.reduce((a, r) => a + r.n, 0), sap = n('SAP');
+  $('#l_kpis').innerHTML = [[total, 'Aktionen im Protokoll'], [sap, 'davon SAP-Zugriffe'], [n('STEGARC') + n('STEGARC App'), 'davon in STEGARC'], [eur(sap * price), 'Beispielkosten SAP-Zugriffe']].map(([v, l]) => `<div><b>${esc(v)}</b><span>${esc(l)}</span></div>`).join('');
+  const max = Math.max(1, ...LEDGER.per_order.map(o => (o.sap || 0) + (o.stegarc || 0)));
+  $('#l_orders').innerHTML = LEDGER.per_order.length ? LEDGER.per_order.map(o => `<div class="hb"><span>${esc(o.id)}${o.done_at ? '' : ' <span class="muted small">offen</span>'}</span>
+    <div class="bar"><i style="width:${(o.sap||0)/max*100}%;background:#3a5f8f"></i><i style="width:${(o.stegarc||0)/max*100}%;background:#6a45f0"></i></div><span class="small">SAP ${o.sap||0} · STEGARC ${o.stegarc||0}</span></div>`).join('')
+    + '<div class="legend"><span><i class="m-sap"></i>SAP-Zugriffe</span><span><i class="m-stegarc"></i>STEGARC</span></div><p class="small muted">Spielen Sie Aufträge in verschiedenen Szenarien durch: Mit jedem abgelösten Prozess wird der blaue Anteil kleiner.</p>'
+    : '<div class="empty">Noch keine Aufträge. Im Portal ein Angebot annehmen.</div>';
+  $('#l_sys').innerHTML = `<table><tr><th>System</th><th>Zugriffsweg</th><th>Aktionen</th></tr>${LEDGER.by_system.map(r => `<tr><td><span class="sys" data-s="${esc(r.system)}">${esc(r.system)}</span></td><td>${esc(LEDGER.paths[r.system] || r.system)}</td><td>${r.n}</td></tr>`).join('')}</table>`;
+  $('#l_rows').innerHTML = '<tr><th>Zeit</th><th>Auftrag</th><th>Person</th><th>System</th><th>Weg</th><th>Aktion</th></tr>' + LEDGER.rows.slice(0, 120).map(r => `<tr><td class="small">${esc(fmt(r.ts))}</td><td>${esc(r.order_id || '')}</td><td>${esc(r.actor)}</td><td><span class="sys" data-s="${esc(r.system)}">${esc(r.system)}</span></td><td class="small">${esc(r.path)}</td><td>${esc(r.text)}</td></tr>`).join('');
+}
+$('#l_price').oninput = renderLedger;
+
+/* ---------- Business Case mit Worst und Best Case ---------- */
+function calcBC() {
+  const g = id => Math.max(0, +$('#' + id).value || 0), y = +$('#b_years').value;
+  const base = {users: g('b_users'), lic: g('b_lic'), ic: g('b_impl_c'), is: g('b_impl_s'), rc: g('b_run_c'), rs: g('b_run_s')};
+  const tco = (f) => { const lic = base.lic * f.lic; const classic = base.ic + base.users * lic * 12 * y + base.rc * y;
+    const st = base.is * f.impl + base.rs * f.run * y; return {classic, st, diff: classic - st}; };
+  const cases = [['Worst Case', tco({lic: .85, impl: 1.4, run: 1.25}), ''], ['Basis', tco({lic: 1, impl: 1, run: 1}), 'base'], ['Best Case', tco({lic: 1.1, impl: .9, run: 1})]];
+  const eur = v => (v / 1e6).toLocaleString('de-DE', {minimumFractionDigits: 1, maximumFractionDigits: 1}) + ' Mio. €';
+  const max = Math.max(...cases.map(([, c]) => Math.max(c.classic, c.st)));
+  $('#b_out').innerHTML = `<div class="cases">${cases.map(([n, c, cls]) => `<div class="case ${cls || ''}"><b>${n} · ${y} Jahre</b>
+    <div class="v ${c.diff >= 0 ? 'pos' : 'neg'}">${eur(Math.abs(c.diff))}</div><span class="small">${c.diff >= 0 ? 'weniger' : 'mehr'} mit STEGARC (${Math.round(Math.abs(c.diff) / c.classic * 100)} %)</span>
+    <div class="hb" style="grid-template-columns:80px minmax(0,1fr)"><span class="small">Klassisch</span><div class="bar"><i style="width:${c.classic/max*100}%;background:#3a5f8f"></i></div></div>
+    <div class="hb" style="grid-template-columns:80px minmax(0,1fr)"><span class="small">STEGARC</span><div class="bar"><i style="width:${c.st/max*100}%;background:#6a45f0"></i></div></div>
+    <div class="small muted">${eur(c.classic)} gegen ${eur(c.st)}</div></div>`).join('')}</div>`;
+}
+$('#bc').oninput = calcBC;
+
 (async () => {
-  try { META = await api('/api/meta'); $('#q_service').innerHTML = META.services.map(x => `<option>${esc(x)}</option>`).join(''); $('#status').textContent = `${META.sap} · KI: ${META.llm || 'regelbasiert'}`; show(); }
+  try { META = await api('/api/meta'); $('#q_service').innerHTML = META.services.map(x => `<option>${esc(x)}</option>`).join(''); $('#status').textContent = `${META.sap} · Assistent: ${META.llm || 'regelbasiert'}`; show(); }
   catch (e) { $('#status').textContent = 'Server nicht erreichbar: ' + e.message; }
   setInterval(() => { if (!document.hidden && !['zcode','portal','abloesung',''].includes(location.hash.slice(1)) && location.hash !== '#start') show(); }, 15000);
 })();

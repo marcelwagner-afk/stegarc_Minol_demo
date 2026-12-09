@@ -1,4 +1,6 @@
-# Brunata Minol Montageplattform (Prototyp)
+# STEGARC für Brunata Minol (Prototyp)
+
+STEGARC ist eine KI-native Enterprise-Plattform: zuerst eine Oberfläche über allen bestehenden Systemen (Experience Layer), dann wechselt Prozess für Prozess in die STEGARC-Engine, bis STEGARC das eigene ERP ist. Diese Demo zeigt das am Montageprozess von Brunata Minol: Startseite „Was ist STEGARC?“, Inbox über alle Systeme, Ablöse-Cockpit, Protokoll mit Zugriffswegen und Beispielkosten sowie ein Business Case mit Worst und Best Case.
 
 Funktionaler Prototyp für das Folgegespräch mit Brunata Minol am 21.12.2026.
 Alle Stammdaten (Servicepartner, Lager, Objekte, Aufträge) sind **synthetisch**. Gestaltung, Logo und Produktnamen (minometer M8 radio, minocal C5, minoprotect 4 radio, Minol Connect) nach minol.de, nur für die Präsentation bei Brunata Minol.
