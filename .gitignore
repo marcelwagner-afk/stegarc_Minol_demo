@@ -1,0 +1,5 @@
+data/*.db*
+.venv/
+__pycache__/
+teams/minol-cockpit.zip
+teams/.app_id
