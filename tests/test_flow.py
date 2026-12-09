@@ -210,3 +210,13 @@ def test_monitoring_snowflake_ledger_zcode():
     z = P("/api/zcode/analyze", {"source": G("/api/zcode/sample")["source"], "use_llm": False})
     assert z["object"] == "Z_MONT_PARTNER_SEL" and "VBAK" in z["writes"]
     assert G("/api/worklist", {"role": "lead"}) is not None
+
+
+def test_wissen():
+    from app import api
+    s, o = api.dispatch("GET", "/api/wissen", {})
+    assert s == 200 and o["entries"] >= 10
+    s, a = api.dispatch("GET", "/api/wissen", {"q": "Mieter nicht angetroffen"})
+    assert a["hits"][0]["source"] == "Z_SVO_STATUS"
+    s, a = api.dispatch("GET", "/api/wissen", {"q": "Quantenphysik"})
+    assert a["hits"] == []

@@ -19,9 +19,9 @@ const MODE_LABEL = {sap: 'Altsystem führt', parallel: 'Parallelbetrieb', stegar
 const UNIT_LABEL = {offen: 'offen', erledigt: 'erledigt', folgetermin: 'nicht angetroffen', verweigert: 'verweigert', nicht_montierbar: 'nicht montierbar'};
 
 /* ---------- Routing ---------- */
-const views = ['start', 'cases', 'arbeitsplatz', 'board', 'finanzen', 'abloesung', 'monitor', 'protokoll', 'business', 'zcode', 'stamm'];
+const views = ['start', 'cases', 'arbeitsplatz', 'board', 'finanzen', 'abloesung', 'monitor', 'ki', 'protokoll', 'business', 'zcode', 'stamm'];
 const loaders = {start: loadStart, cases: loadCases, arbeitsplatz: loadWork, board: loadBoard, finanzen: loadFin, abloesung: loadTransition,
-  monitor: loadMonitor, protokoll: loadLedger, business: calcBC, zcode: async () => {}, stamm: loadStamm};
+  monitor: loadMonitor, ki: loadKI, protokoll: loadLedger, business: calcBC, zcode: async () => {}, stamm: loadStamm};
 function current() { const h = location.hash.slice(1); return views.includes(h) ? h : 'start'; }
 function show() {
   const v = current();
@@ -402,6 +402,25 @@ function renderSite(k) { const [t, d] = SITES[k]; $('#m_sitetext').innerHTML = `
 $('#m_site').onclick = e => { const b = e.target.closest('button'); if (b) renderSite(b.dataset.s); };
 renderSite('rz');
 
+
+/* ---------- Minol-KI ---------- */
+const K_EX = ['Was tun, wenn der Mieter nicht da ist?', 'Welcher Partner darf Rauchwarnmelder montieren?', 'Neubau mit Fußbodenheizung', 'Wie hoch ist die Gutschrift für Servicepartner?', 'Bis wann gilt die Funkpflicht?'];
+async function loadKI() {
+  const o = await api('/api/wissen');
+  $('#k_sources').innerHTML = Object.entries(o.sources).map(([k, n]) => `<div class="ksrc"><span>${esc(k)}</span><b>${n}</b></div>`).join('');
+  $('#k_count').textContent = o.entries + ' Einträge';
+  $('#k_model').innerHTML = o.model ? `Angebunden: <b>${esc(o.model)}</b>` : 'In der Demo: ohne Sprachmodell, Antwort aus dem besten Treffer';
+  $('#k_examples').innerHTML = K_EX.map(q => `<button class="stegarc" data-q="${esc(q)}">${esc(q)}</button>`).join('');
+}
+async function askKI(q) {
+  if (!q.trim()) return;
+  $('#k_q').value = q; $('#k_out').innerHTML = '<div class="copilot">Minol-Modell sucht …</div>';
+  const a = await api('/api/wissen?q=' + encodeURIComponent(q));
+  $('#k_out').innerHTML = `<div class="copilot"><b>Minol-Modell${a.model ? ' (' + esc(a.model) + ')' : ''}:</b> ${esc(a.text)}</div>`
+    + a.hits.map(h => `<div class="khit"><b>${esc(h.title)}</b> · ${esc(h.kind)} · Quelle: ${esc(h.source)}</div>`).join('');
+}
+$('#k_go').onclick = () => askKI($('#k_q').value);
+$('#k_examples').onclick = e => { const b = e.target.closest('button'); if (b) askKI(b.dataset.q); };
 
 (async () => {
   try { await STEGARC.ready; await refreshMeta(); $('#status').textContent = `${META.sap}${STEGARC.browserMode ? ' · Engine im Browser' : ''}`; show(); calcBC(); }

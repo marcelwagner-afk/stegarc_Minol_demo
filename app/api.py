@@ -7,7 +7,7 @@ import json
 import re
 from datetime import timedelta
 
-from . import db, llm, monitor, transition as tr, workflow as wf, zcode
+from . import db, llm, monitor, transition as tr, wissen, workflow as wf, zcode
 from .cases import CASES, BILLING
 from .sap import adapter
 
@@ -463,6 +463,13 @@ def z_analyze(con, body, **_):
     if len(src) > 200_000:
         raise HTTPError(413, "Quelltext zu groß")
     return zcode.analyze(src, body.get("name"), body.get("use_llm", True))
+
+
+@route("GET", "/api/wissen")
+def wissen_info(con, query, **_):
+    if query.get("q"):
+        return wissen.answer(query["q"])
+    return wissen.overview(con)
 
 
 @route("GET", "/api/zcode/sample")

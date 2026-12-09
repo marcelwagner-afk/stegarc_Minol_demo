@@ -26,6 +26,7 @@ Je Nutzeinheit erfasst der Servicepartner in der App: Geräte (Scan, Kamera oder
 
 - **Inbox** über alle Systeme mit Rollen, Vorgangsakte, Assistent
 - **Ablöse-Cockpit:** System of Record je Prozess (Altsystem, Parallelbetrieb, STEGARC), Abstimmung, Umschalten nur bei Differenz 0, Rückweg, fünf Szenarien. Faktura kann wechseln, SAP FI bleibt für Finanzen.
+- **Minol-KI:** eigene Wissensbasis mit Quelle (Z-Programm-Regeln, Vorschriften, Erfahrungswissen), Fragefeld, optional mit Sprachmodell über Ollama oder API
 - **Betrieb und Sicherheit:** Betriebsort eigenes Rechenzentrum, Cloud oder hybrid, Sicherheitsprinzipien, Zustand der Systeme (STEGARC-Engine, App-Sync, SAP S/4HANA, S/4HANA Service, Dynamics 365, Zendesk, Minol Connect, Snowflake), Aufträge je Schritt, Alarme (Funkpflicht, Prüfungen, Funkprüfung, Folgetermin, überfällige Zahlungen, Eichfristen, Abweichungen), Kennzahlen (Durchlauf, Erstbesuch-Quote, Funkquote, offene Posten)
 - **Snowflake:** Export der Tabellen EVENTS, ORDERS, DEVICES, INVOICES, CHECKS ins Schema STEGARC.MINOL, Sichten für Auswertungen, Rückweg für Verbrauchsauffälligkeiten (simuliert)
 - **Rechnung und Zahlung:** XRechnung, Gutschrift an Servicepartner, Buchungen in SAP FI, Demo-Uhr für Fälligkeit, Lastschrift, Mahnlauf

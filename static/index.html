@@ -105,6 +105,7 @@ pre.sql{background:#1b1340;color:#e9e4ff;padding:10px 12px;border-radius:0 0 10p
 details summary{cursor:pointer;font-weight:700}
 @media(max-width:900px){.split,.split2,.hero,.three{grid-template-columns:minmax(0,1fr)}.phases{grid-template-columns:repeat(2,minmax(0,1fr))}.lane{grid-template-columns:minmax(0,1fr)}}
 .form label.check{display:flex;align-items:center;gap:8px;grid-column:1/-1;font-weight:600}.form label.check input{width:auto;margin:0}
+.kiflow{display:flex;gap:10px;align-items:stretch}.kicol{flex:1;min-width:0;background:#f4f4f4;padding:14px}.kicol.stg{background:#f5f3ff;border-top:4px solid #6a45f0}.kicol h4{margin:0 0 6px}.kiarrow{align-self:center;color:#6a45f0;font-size:22px}.kinum{font-size:28px;font-weight:700;color:#6a45f0;margin-top:8px}.ksrc{display:flex;justify-content:space-between;border-bottom:1px solid #e3e3e3;padding:5px 0;font-size:14px}.khit{border-left:3px solid #e3e3e3;padding:6px 10px;margin-top:8px;font-size:14px}@media(max-width:900px){.kiflow{flex-direction:column}.kiarrow{transform:rotate(90deg)}}
 </style></head>
 <body>
 <div class="stgbar pad"><span class="stglogo">STEGARC</span><span>Ihr eigenes ERP · Experience Layer</span><span class="ten">Mandant: Brunata Minol</span><span class="sp"></span><span id="clock"></span><span id="status"></span></div>
@@ -113,7 +114,7 @@ details summary{cursor:pointer;font-weight:700}
   <div class="brand"><img src="logo.svg" alt="Brunata Minol"><span>Vertrieb, Montage, Service, Abrechnung</span></div>
   <label>Rolle<select id="role"><option value="dispo">Disposition und Innendienst</option><option value="service">Kundenservice und Vertrieb</option><option value="lead">Leitung IT und Prozesse</option></select></label>
  </div>
- <nav id="nav"><a href="#start">Was ist STEGARC?</a><a href="#cases">Business Cases</a><a href="#arbeitsplatz">Inbox</a><a href="#board">Prozessboard</a><a href="#finanzen">Rechnung und Zahlung</a><a href="#abloesung">Ablöse-Cockpit</a><a href="#monitor">Betrieb und Sicherheit</a><a href="#protokoll">Protokoll</a><a href="#business">Kosten 10 Jahre</a><a href="#zcode">Z-Code</a><a href="#stamm">Stammdaten</a><a href="mobile.html" target="_blank" rel="noopener">Servicepartner-App</a></nav>
+ <nav id="nav"><a href="#start">Was ist STEGARC?</a><a href="#cases">Business Cases</a><a href="#arbeitsplatz">Inbox</a><a href="#board">Prozessboard</a><a href="#finanzen">Rechnung und Zahlung</a><a href="#abloesung">Ablöse-Cockpit</a><a href="#monitor">Betrieb und Sicherheit</a><a href="#ki">Minol-KI</a><a href="#protokoll">Protokoll</a><a href="#business">Kosten 10 Jahre</a><a href="#zcode">Z-Code</a><a href="#stamm">Stammdaten</a><a href="mobile.html" target="_blank" rel="noopener">Servicepartner-App</a></nav>
 </header>
 <main class="pad">
 <div id="engine-status" hidden></div>
@@ -122,7 +123,7 @@ details summary{cursor:pointer;font-weight:700}
  <div class="hero">
   <div><span class="kicker">STEGARC für Brunata Minol</span>
    <h1>Volle ERP-Funktion für Minol, zu rund der Hälfte der Betriebskosten.</h1>
-   <p>STEGARC deckt den ganzen Minol-Prozess ab, von der Anfrage über Montage und Servicepartner bis zum Zahlungseingang, mit allen Varianten. Open Source, ohne Lizenz pro Nutzer, betrieben in einer Hochsicherheitsumgebung im eigenen Rechenzentrum oder in der Cloud. Ihr SAP-Wissen aus 20 Jahren bleibt, Ihre Abhängigkeit sinkt: Prozess für Prozess, mit Rückweg bei jedem Schritt.</p>
+   <p>STEGARC deckt den ganzen Minol-Prozess ab, von der Anfrage über Montage und Servicepartner bis zum Zahlungseingang, mit allen Varianten. Open Source, ohne Lizenz pro Nutzer, betrieben in einer Hochsicherheitsumgebung im eigenen Rechenzentrum oder in der Cloud. Dazu eigene Sprachmodelle für Minol, die das Wissen aus Jahrzehnten im Unternehmen halten. So wird Minol effizienter und profitabler, ohne dass die Erfahrung der Mitarbeitenden verloren geht.</p>
    <div class="row" style="margin-top:14px"><a class="btn pri" href="#cases">Funktion live durchspielen</a><a class="btn" href="#business">Kosten über zehn Jahre</a><a class="btn" href="#monitor">Betrieb und Sicherheit</a></div></div>
   <div class="phasecard" id="s_phase"></div>
  </div>
@@ -130,6 +131,7 @@ details summary{cursor:pointer;font-weight:700}
   <div><h3>Volle Funktion</h3><p>Angebot, Auftrag, Prüfungen, Disposition, Montage, Abnahme, Rechnung, Zahlung und Folgeprozesse in einer Engine. Vier Minol-Fälle laufen in dieser Demo komplett durch.</p><a href="#cases">Business Cases →</a></div>
   <div><h3>Mehrwert im Alltag</h3><p>Eine Oberfläche statt bis zu sieben Systemen, eine App für Servicepartner, auch offline. Fachlogik aus Z-Programmen wird zur lesbaren Regel neben einem sauberen SAP-Kern.</p><a href="#arbeitsplatz">Inbox →</a></div>
   <div><h3>Rund 50 % günstiger</h3><p>Entwicklung und Implementierung werden einmal bezahlt, Service und Wartung nur, wenn gewünscht. Über zehn Jahre liegt STEGARC damit 49 % (Best Case) bis 54 % (Worst Case) unter RISE.</p><a href="#business">Kosten 10 Jahre →</a></div>
+  <div><h3>Eigene KI, Wissen bleibt</h3><p>Eigene Modelle für Minol, gespeist aus Z-Programmen, Vorschriften und der Erfahrung im Außendienst. Jede Antwort nennt ihre Quelle, alles läuft in Ihrer Umgebung.</p><a href="#ki">Minol-KI →</a></div>
   <div><h3>Open Source, sicher, überall</h3><p>Der Quellcode gehört zur Lösung, kein Herstellerzwang. Betrieb in der Hochsicherheitsumgebung Ihrer Wahl: eigenes Rechenzentrum, Cloud oder beides.</p><a href="#monitor">Betrieb und Sicherheit →</a></div>
  </div>
  <h2 class="sec">In drei Schritten zum eigenen ERP</h2>
@@ -237,6 +239,24 @@ details summary{cursor:pointer;font-weight:700}
  <div class="split2"><div class="panel"><div class="row" style="justify-content:space-between"><b id="m_sfconn"></b><button class="pri" id="m_sfsync">Jetzt nach Snowflake exportieren</button></div>
    <table id="m_sftables" style="margin-top:10px"></table><h4 style="margin:14px 0 6px">Sichten für Auswertungen</h4><div id="m_sfviews"></div></div>
   <div><h4 style="margin-bottom:6px">Letzte Exporte</h4><div id="m_sfsyncs"></div><h4 style="margin:14px 0 6px">Aus Snowflake zurück</h4><div id="m_sfin" class="small"></div></div></div>
+</section>
+
+<section id="v-ki" hidden>
+ <div class="lead2"><h2>Eigene KI für Minol: das Wissen aus Jahrzehnten bleibt im Unternehmen</h2><p class="muted">STEGARC baut eigene Sprachmodelle für Minol auf. Sie lernen aus dem, was Minol ausmacht: Regeln in den Z-Programmen, Produkt- und Vorschriftenwissen und die Erfahrung von Innendienst, Disposition und Servicepartnern. Die Modelle laufen in Ihrer Umgebung, im eigenen Rechenzentrum oder in der Cloud. Ihre Daten trainieren kein fremdes Modell.</p></div>
+ <div class="kiflow">
+  <div class="kicol"><h4>Woher das Wissen kommt</h4><div id="k_sources"></div></div>
+  <div class="kiarrow">→</div>
+  <div class="kicol stg"><h4>Minol-Wissensbasis</h4><p class="small">Jeder Eintrag mit Quelle und Fachverantwortung, versioniert. Wenn ein Z-Programm abgelöst wird, wandert seine Regel hierher, statt verloren zu gehen.</p><div id="k_count" class="kinum"></div></div>
+  <div class="kiarrow">→</div>
+  <div class="kicol stg"><h4>Eigenes Minol-Modell</h4><p class="small">Betrieben in der STEGARC-Umgebung. Antwortet nur aus der Wissensbasis und nennt die Quelle. Fehlt Wissen, meldet es eine Lücke an den Fachbereich.</p><div id="k_model" class="small"></div></div>
+  <div class="kiarrow">→</div>
+  <div class="kicol"><h4>Wo es hilft</h4><ul class="small" style="margin:0;padding-left:18px"><li>Assistent in der Inbox</li><li>Hilfe für Servicepartner vor Ort</li><li>Z-Code erklären und ablösen</li><li>Einarbeitung neuer Mitarbeitender</li></ul></div>
+ </div>
+ <h3 style="margin:24px 0 8px">Fragen Sie das Minol-Wissen</h3>
+ <form class="row" id="k_form" onsubmit="return false" style="align-items:stretch"><input id="k_q" style="flex:1;min-width:0" placeholder="Zum Beispiel: Was tun, wenn der Mieter nicht da ist?"><button class="pri" id="k_go">Fragen</button></form>
+ <div class="row small" id="k_examples" style="margin-top:8px"></div>
+ <div id="k_out" style="margin-top:12px"></div>
+ <p class="small muted" style="margin-top:18px">In der Demo ist die Wissensbasis klein und die Antworten kommen ohne Sprachmodell direkt aus dem besten Treffer. Einträge mit „Beispiel“ stehen für Interviews mit erfahrenen Mitarbeitenden. Mit angebundenem Modell (lokal über Ollama oder per API) formuliert es die Antwort aus denselben Treffern.</p>
 </section>
 
 <section id="v-protokoll" hidden>
