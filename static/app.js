@@ -316,7 +316,8 @@ function renderLedger() {
   const price = Math.max(0, +$('#l_price').value || 0);
   const n = s => (LEDGER.by_system.find(r => r.system === s) || {n: 0}).n;
   const total = LEDGER.by_system.reduce((a, r) => a + r.n, 0), alt = n('SAP') + n('Dynamics 365');
-  $('#l_kpis').innerHTML = [[total, 'Aktionen'], [alt, 'Zugriffe auf Altsysteme'], [n('STEGARC') + n('STEGARC App'), 'in STEGARC'], [eur(alt * price), 'Beispielkosten Altsystem-Zugriffe']].map(([v, l]) => `<div><b>${esc(v)}</b><span>${esc(l)}</span></div>`).join('');
+  const da = LEDGER.rows.filter(r => r.system === 'SAP' && /angelegt|gebucht|erzeugt/.test(r.text)).length;
+  $('#l_kpis').innerHTML = [[total, 'Aktionen'], [alt, 'Zugriffe auf Altsysteme'], [da, 'SAP-Belege aus Fremdsystemen: Digital Access prüfen'], [n('STEGARC') + n('STEGARC App'), 'in STEGARC'], [eur(alt * price), 'Beispielkosten Altsystem-Zugriffe']].map(([v, l]) => `<div><b>${esc(v)}</b><span>${esc(l)}</span></div>`).join('');
   const max = Math.max(1, ...LEDGER.per_order.map(o => (o.sap || 0) + (o.stegarc || 0)));
   $('#l_orders').innerHTML = LEDGER.per_order.length ? LEDGER.per_order.map(o => `<div class="hb"><span>${esc(o.id)}</span><div class="bar"><i style="width:${(o.sap || 0) / max * 100}%;background:#3a5f8f"></i><i style="width:${(o.stegarc || 0) / max * 100}%;background:#6a45f0"></i></div><span class="small">Alt ${o.sap || 0} · STEGARC ${o.stegarc || 0}</span></div>`).join('')
     + '<div class="legend"><span><i class="m-sap"></i>Altsysteme</span><span><i class="m-stegarc"></i>STEGARC</span></div>' : '<div class="empty">Noch keine Aufträge</div>';
@@ -325,21 +326,46 @@ function renderLedger() {
 }
 $('#l_price').oninput = renderLedger;
 
-/* ---------- Business Case TCO ---------- */
+/* ---------- Kosten über zehn Jahre (Modell aus dem Faktencheck) ---------- */
+let BC_CASE = 'best';
+function bcDefaults() { document.querySelectorAll('#bc input[data-best]').forEach(i => i.value = i.dataset[BC_CASE]); }
 async function calcBC() {
-  const g = id => Math.max(0, +$('#' + id).value || 0), y = +$('#b_years').value;
-  const b = {users: g('b_users'), lic: g('b_lic'), ic: g('b_impl_c'), is: g('b_impl_s'), rc: g('b_run_c'), rs: g('b_run_s')};
-  const tco = f => { const classic = b.ic + b.users * b.lic * f.lic * 12 * y + b.rc * y; const st = b.is * f.impl + b.rs * f.run * y; return {classic, st, diff: classic - st}; };
-  const cases = [['Worst Case', tco({lic: .85, impl: 1.4, run: 1.25})], ['Basis', tco({lic: 1, impl: 1, run: 1}), 'base'], ['Best Case', tco({lic: 1.1, impl: .9, run: 1})]];
+  if (!$('#b_rate').value) bcDefaults();
+  const g = id => +$('#' + id).value || 0;
+  const years = Array.from({length: 10}, (_, i) => 2027 + i);
+  const rest = BC_CASE === 'best' ? {2027: 1, 2028: .8, 2029: .5, 2030: .25} : {2027: 1, 2028: 1, 2029: .8, 2030: .6};
+  const restAfter = g('b_rest') / 100, ny = Math.max(1, g('b_implyears')), per = g('b_impl') / ny;
+  let delivered = 0; const rise = [], op = [], st = [];
+  years.forEach((y, i) => {
+    let r = g('b_fue') * (1 + g('b_over') / 100) * g('b_rate') * 12 * Math.pow(1 + g('b_esc') / 100, i);
+    if (i === 0) r *= 1 - g('b_credit') / 100;
+    rise.push(r);
+    const m = g('b_maint') * Math.pow(1 + g('b_idx') / 100, i);
+    op.push(m);
+    const inv = i < ny ? per : 0, sm = g('b_sm') / 100 * delivered; delivered += inv;
+    st.push(inv + sm + g('b_infra') + (y in rest ? rest[y] : restAfter) * m);
+  });
+  const cum = a => a.reduce((o, v) => (o.push((o.length ? o[o.length - 1] : 0) + v), o), []);
+  const cr = cum(rise), co = cum(op), cs = cum(st);
+  const be = years.find((y, i) => cs[i] < cr[i]);
   const mio = v => (v / 1e6).toLocaleString('de-DE', {minimumFractionDigits: 1, maximumFractionDigits: 1}) + ' Mio. €';
-  const max = Math.max(...cases.map(([, c]) => Math.max(c.classic, c.st)));
-  $('#b_out').innerHTML = `<div class="cards2">${cases.map(([n, c]) => `<div class="panel"><b class="small muted">${n} · ${y} Jahre</b>
-    <div style="font:700 26px 'Source Sans 3';color:${c.diff >= 0 ? 'var(--ok)' : 'var(--mag)'}">${mio(Math.abs(c.diff))}</div><span class="small">${c.diff >= 0 ? 'weniger' : 'mehr'} mit STEGARC (${Math.round(Math.abs(c.diff) / c.classic * 100)} %)</span>
-    <div class="hb" style="grid-template-columns:80px minmax(0,1fr)"><span class="small">Klassisch</span><div class="bar"><i style="width:${c.classic / max * 100}%;background:#3a5f8f"></i></div></div>
-    <div class="hb" style="grid-template-columns:80px minmax(0,1fr)"><span class="small">STEGARC</span><div class="bar"><i style="width:${c.st / max * 100}%;background:#6a45f0"></i></div></div>
-    <div class="small muted">${mio(c.classic)} gegen ${mio(c.st)}</div></div>`).join('')}</div>`;
+  $('#b_kpis').innerHTML = [[mio(cr[9]), 'RISE, 10 Jahre'], [mio(cs[9]), 'STEGARC, 10 Jahre'], [Math.round((1 - cs[9] / cr[9]) * 100) + ' %', 'STEGARC unter RISE'], [be || 'nach 2036', 'STEGARC kumuliert günstiger ab']]
+    .map(([v, l]) => `<div><b>${esc(v)}</b><span>${esc(l)}</span></div>`).join('');
+  const W = 640, H = 320, L = 58, R = 12, T = 22, B = 34, max = Math.max(...cr, ...cs, ...co) * 1.05;
+  const x = i => L + i * (W - L - R) / 9, yv = v => T + (H - T - B) * (1 - v / max);
+  const line = (a, c, w) => `<polyline fill="none" stroke="${c}" stroke-width="${w}" points="${a.map((v, i) => `${x(i)},${yv(v)}`).join(' ')}"/>`;
+  $('#b_chart').innerHTML = [0, .25, .5, .75, 1].map(f => f * max).map(t => `<line x1="${L}" x2="${W - R}" y1="${yv(t)}" y2="${yv(t)}" stroke="#e3e3e3"/><text x="${L - 6}" y="${yv(t) + 4}" text-anchor="end" font-size="11" fill="#6b6b6b">${(t / 1e6).toFixed(1)}</text>`).join('')
+    + years.map((y, i) => i % 2 === 0 ? `<text x="${x(i)}" y="${H - 12}" text-anchor="middle" font-size="11" fill="#6b6b6b">${y}</text>` : '').join('')
+    + `<text x="${L}" y="12" font-size="11" fill="#6b6b6b">Mio. €, kumuliert</text>`
+    + line(co, '#9aa7bd', 2) + line(cr, '#3a5f8f', 3) + line(cs, '#6a45f0', 3)
+    + (be ? `<line x1="${x(years.indexOf(be))}" x2="${x(years.indexOf(be))}" y1="${T}" y2="${H - B}" stroke="#6a45f0" stroke-dasharray="4 4"/><text x="${x(years.indexOf(be)) - 4}" y="${T + 12}" text-anchor="end" font-size="11" fill="#6a45f0">ab ${be} günstiger als RISE</text>` : '');
+  const k = v => Math.round(v / 1000).toLocaleString('de-DE');
+  $('#b_table').innerHTML = `<tr><th>Tsd. € je Jahr</th>${years.map(y => `<th>${y}</th>`).join('')}</tr>`
+    + [['RISE', rise], ['SAP on-premise (Wartung)', op], ['STEGARC inkl. SAP-Rest', st]].map(([n, a]) => `<tr><td><b>${n}</b></td>${a.map(v => `<td>${k(v)}</td>`).join('')}</tr>`).join('');
 }
 $('#bc').oninput = calcBC;
+$('#b_case').onclick = e => { const b = e.target.closest('button'); if (!b) return; BC_CASE = b.dataset.c;
+  document.querySelectorAll('#b_case button').forEach(x => x.setAttribute('aria-pressed', x === b)); bcDefaults(); calcBC(); };
 
 /* ---------- Z-Code ---------- */
 $('#z_sample').onclick = async () => { $('#z_src').value = (await api('/api/zcode/sample')).source; };
