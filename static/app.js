@@ -391,8 +391,21 @@ async function loadStamm() {
 }
 $('#s_reset').onclick = async () => { await api('/api/admin/reset', {}); await refreshMeta(); $('#s_msg').className = 'msg ok'; $('#s_msg').textContent = 'Demo zurückgesetzt'; loadStamm(); };
 
+/* ---------- Betriebsort ---------- */
+const SITES = {
+  rz: ['Eigenes Rechenzentrum', 'STEGARC läuft auf Minol-Servern neben dem heutigen SAP. Keine Daten verlassen das Haus, Betrieb durch die Minol-IT oder einen Partner. Passt, wenn das Rechenzentrum ohnehin bleibt.'],
+  cloud: ['Cloud', 'STEGARC läuft bei einem Cloud-Anbieter Ihrer Wahl, etwa in einem deutschen oder europäischen Rechenzentrum. Kein eigener Hardwarebetrieb, gleiche Funktion und gleicher Code wie on-premise.'],
+  hybrid: ['Hybrid', 'Kernprozesse und Daten im eigenen Rechenzentrum, Servicepartner-App und Kundenlinks in der Cloud. Ein Umzug zwischen den Varianten ist jederzeit möglich, weil es dieselbe Software ist.']
+};
+function renderSite(k) { const [t, d] = SITES[k]; $('#m_sitetext').innerHTML = `<h4 style="margin-bottom:6px">${esc(t)}</h4><p class="small" style="margin:0">${esc(d)}</p>`;
+  document.querySelectorAll('#m_site button').forEach(b => b.setAttribute('aria-pressed', b.dataset.s === k)); }
+$('#m_site').onclick = e => { const b = e.target.closest('button'); if (b) renderSite(b.dataset.s); };
+renderSite('rz');
+
+
 (async () => {
   try { await STEGARC.ready; await refreshMeta(); $('#status').textContent = `${META.sap}${STEGARC.browserMode ? ' · Engine im Browser' : ''}`; show(); calcBC(); }
   catch (e) { $('#status').textContent = 'Engine nicht erreichbar: ' + e.message; }
 })();
 }
+
