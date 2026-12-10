@@ -264,3 +264,5 @@ body.touring main{padding-bottom:150px}
 .film .fmeta span{white-space:nowrap}
 .film p{margin:4px 0 0}
 @media(max-width:760px){.films{grid-template-columns:minmax(0,1fr)}}
+/* Schmale Bildschirme: Tabellen scrollen in sich, lange Wörter brechen */
+@media(max-width:600px){main table:not(.twin table){display:block;max-width:100%;overflow-x:auto;-webkit-overflow-scrolling:touch}main{overflow-wrap:anywhere}}
