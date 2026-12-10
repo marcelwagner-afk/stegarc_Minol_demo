@@ -60,7 +60,7 @@ async function loadStart() {
   $('#s_phase').innerHTML = `<span class="small muted">Aktuelles Szenario</span><b>${esc(ph ? ph.label + ' · ' + ph.when : 'Individuell')}</b>
     <p class="small" style="margin:6px 0 10px">${esc(ph ? ph.text : 'Prozesse einzeln umgestellt.')}</p>
     <span class="big">${Math.round(t.share_stegarc * 100)} %</span><span class="small muted"> der Prozesse führt STEGARC · ${t.z_retired.length} von ${t.z_total.length} Z-Objekten entfallen</span>`;
-  LANE.t = t; LANE.phase = t.phase; renderLanes();
+  LANE.t = t; LANE.phase = t.phase; if (!LANE.sap) { try { const w = await api('/api/sapwissen'); LANE.sap = Object.fromEntries(w.processes.map(p => [p.process, p.logic])); } catch {} } renderLanes();
   const stepNow = {heute: 0, layer: 1, entkoppeln: 2, cleancore: 2, ziel: 3}[t.phase] ?? 2;
   document.querySelectorAll('#s_three .st3').forEach(el => { const on = +el.dataset.k === stepNow; el.classList.toggle('on', on);
     el.querySelector('.now')?.remove(); if (on) el.querySelector('h3').insertAdjacentHTML('beforeend', '<span class="now">Minol ist hier</span>'); });
@@ -404,7 +404,7 @@ renderSite('rz');
 
 
 /* ---------- Minol-KI ---------- */
-const K_EX = ['Was tun, wenn der Mieter nicht da ist?', 'Welcher Partner darf Rauchwarnmelder montieren?', 'Neubau mit Fußbodenheizung', 'Wie hoch ist die Gutschrift für Servicepartner?', 'Bis wann gilt die Funkpflicht?'];
+const K_EX = ['Was tun, wenn der Mieter nicht da ist?', 'Welcher Partner darf Rauchwarnmelder montieren?', 'Neubau mit Fußbodenheizung', 'Wann wird ein Auftrag wegen Kreditlimit gesperrt?', 'Wie entsteht das Erlöskonto?', 'Was passiert bei der Endrückmeldung?', 'Bis wann gilt die Funkpflicht?'];
 async function loadKI() {
   const o = await api('/api/wissen');
   $('#k_sources').innerHTML = Object.entries(o.sources).map(([k, n]) => `<div class="ksrc"><span>${esc(k)}</span><b>${n}</b></div>`).join('');
@@ -431,7 +431,7 @@ $('#k_go').onclick = () => askKI($('#k_q').value);
 $('#k_examples').onclick = e => { const b = e.target.closest('button'); if (b) askKI(b.dataset.q); };
 
 /* ---------- Prozessfluss als Schwimmbahnen ---------- */
-const LANE = {t: null, phase: null, cur: 0, timer: null};
+const LANE = {t: null, phase: null, cur: 0, timer: null, sap: null};
 const LANES = ['Kunde und Verwaltung', 'Vertrieb und Innendienst', 'Disposition', 'Servicepartner vor Ort', 'Finanzen'];
 // Schritt: Bahn, Kurztext zweizeilig, Erklärung
 const LSTEP = {
@@ -495,7 +495,8 @@ function laneNote() {
   if (!n) { $('#s_note').innerHTML = `<b>${esc(ph ? ph.label + ' · ' + ph.when : '')}:</b> ${esc(ph ? ph.text : '')} Auf einen Schritt klicken für Details.`; return; }
   const proc = META.steps[n - 1][2], m = proc === 'app' ? 'app' : laneModes()[proc];
   const who = {sap: (proc === 'app' ? '' : META.processes[proc].legacy) + ' führt, STEGARC ist die Oberfläche', parallel: 'Parallelbetrieb: das Altsystem führt, STEGARC rechnet mit und gleicht ab', stegarc: proc === 'finanzen' ? 'SAP FI führt' : 'STEGARC führt', app: 'STEGARC App'}[m];
-  $('#s_note').innerHTML = `<b>${n}. ${esc(META.steps[n - 1][1])}</b> · ${esc(LANES[LSTEP[n][0]])} · ${esc(who)}<br>${esc(LSTEP[n][2])}`;
+  const sapTxt = proc !== 'app' && LANE.sap && LANE.sap[proc] ? `<div class="small" style="margin-top:6px"><b>So macht es SAP heute:</b> ${esc(LANE.sap[proc])}</div>` : '';
+  $('#s_note').innerHTML = `<b>${n}. ${esc(META.steps[n - 1][1])}</b> · ${esc(LANES[LSTEP[n][0]])} · ${esc(who)}<br>${esc(LSTEP[n][2])}${sapTxt}`;
 }
 $('#s_flow').onclick = e => { const g = e.target.closest('.lnode'); if (!g) return; clearInterval(LANE.timer); LANE.cur = +g.dataset.n; renderLanes(); };
 $('#s_lanephase').onclick = e => { const b = e.target.closest('button'); if (!b) return; LANE.phase = b.dataset.p; renderLanes(); };
@@ -521,15 +522,17 @@ function archSVG() {
 async function loadUebergang() {
   const o = await api('/api/sapwissen');
   $('#u_arch').innerHTML = archSVG();
-  $('#u_refs').innerHTML = 'Zum Übergang nachschlagen: ' + o.transition_refs.map(r => `${esc(r.topic)} (<i>${esc(r.book)}</i>, S. ${r.page})`).join(' · ');
+  $('#u_tools').innerHTML = o.tools.map(t => `<div><b>${esc(t.name)}</b><p class="small" style="margin:4px 0 0">${esc(t.text)}</p></div>`).join('');
+  $('#u_logic').innerHTML = o.processes.map(p => `<details class="ulogic"><summary><b>${esc(p.label)}</b></summary><div class="split2" style="margin-top:8px"><div><span class="small muted">So macht es SAP heute</span><p style="margin:4px 0">${esc(p.logic)}</p></div><div><span class="small muted">Das übernimmt STEGARC</span><p style="margin:4px 0">${esc(p.carry)}</p></div></div></details>`).join('');
+  LANE.sap = Object.fromEntries(o.processes.map(p => [p.process, p.logic]));
   const lead = o.processes.filter(p => p.mode !== 'stegarc' && p.process !== 'finanzen').length;
   $('#u_kpis').innerHTML = [[o.mapped + ' von ' + o.total, 'Prozessen vollständig kartiert'], [lead, 'Prozesse, in denen STEGARC SAP noch steuert'],
     [o.processes.reduce((s, p) => s + p.z.length, 0), 'Z-Objekte in der Analyse'], [o.extractors.length, 'Extraktoren']].map(([v, l]) => `<div><b>${esc(v)}</b><span>${esc(l)}</span></div>`).join('');
   const li = a => a.map(x => `<div>${esc(x)}</div>`).join('');
-  $('#u_tab').innerHTML = '<tr><th>Prozess</th><th>Führt heute</th><th>Belege und Stammdaten</th><th>Konfiguration</th><th>Z-Objekte</th><th>Extraktion</th><th>STEGARC steuert SAP über</th><th>Nachschlagen</th><th>Wissensstand</th></tr>'
+  $('#u_tab').innerHTML = '<tr><th>Prozess</th><th>Führt heute</th><th>Belege und Stammdaten</th><th>Konfiguration</th><th>Z-Objekte</th><th>Extraktion</th><th>STEGARC steuert SAP über</th><th>Wissensstand</th></tr>'
     + o.processes.map(p => `<tr><td><b>${esc(p.label)}</b>${p.depends_on ? `<div class="small muted">hängt an: ${esc(o.processes.find(x => x.process === p.depends_on).label)}</div>` : ''}${p.deps.map(d => `<div class="small muted">${esc(d)}</div>`).join('')}</td>
       <td><span class="sys m-${p.mode}" style="color:#fff;padding:2px 8px;display:inline-block">${esc(MODE_LABEL[p.mode])}</span></td><td class="small">${li(p.objects)}</td><td class="small">${li(p.config)}</td><td class="small"><code>${p.z.map(esc).join('<br>') || '–'}</code></td>
-      <td class="small">${li(p.extract)}</td><td class="small">${esc(p.control)}</td><td class="small">${p.refs.map(r => `<div>${esc(r.topic)}: <i>${esc(r.book)}</i>, S. ${r.page}</div>`).join('')}</td>
+      <td class="small">${li(p.extract)}</td><td class="small">${esc(p.control)}</td>
       <td style="min-width:150px"><div class="stg4">${[1, 2, 3].map(i => `<i class="${p.stage >= i ? 'on' : ''}"></i>`).join('')}</div><div class="small">${esc(p.stage_label)}</div>
       ${p.warn ? '<div class="small" style="color:#dd181e">STEGARC führt, Wissen noch nicht vollständig</div>' : ''}${p.stage < 3 ? `<button class="stegarc" data-x="${p.process}" style="margin-top:6px">Nächster Schritt</button>` : ''}</td></tr>`).join('');
 }

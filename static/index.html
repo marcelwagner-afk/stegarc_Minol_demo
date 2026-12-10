@@ -110,6 +110,7 @@ details summary{cursor:pointer;font-weight:700}
 #s_flow svg{display:block;min-width:1100px;width:100%;height:auto}.lnode{cursor:pointer}.lnode rect{transition:stroke-width .2s}.lnode.on rect{stroke:#dd181e;stroke-width:4}.lanenote{margin-top:10px;border-left:4px solid #6a45f0;background:#f5f3ff;padding:10px 14px;font-size:15px;min-height:3.2em}
 .flowln{stroke-dasharray:6 8;animation:flowdash 1.2s linear infinite}@keyframes flowdash{to{stroke-dashoffset:-28}}@media(prefers-reduced-motion:reduce){.flowln{animation:none}}
 .stg4{display:flex;gap:3px}.stg4 i{flex:1;height:8px;background:#e3e3e3}.stg4 i.on{background:#6a45f0}
+.ulogic{border-bottom:1px solid #e3e3e3;padding:10px 0}.ulogic summary{cursor:pointer}
 </style></head>
 <body>
 <div class="stgbar pad"><span class="stglogo">STEGARC</span><span>Ihr eigenes ERP · Experience Layer</span><span class="ten">Mandant: Brunata Minol</span><span class="sp"></span><span id="clock"></span><span id="status"></span></div>
@@ -280,11 +281,14 @@ details summary{cursor:pointer;font-weight:700}
 <section id="v-uebergang" hidden>
  <div class="lead2"><h2>SAP im Übergang steuern und das Wissen Schritt für Schritt herausziehen</h2><p class="muted">Solange SAP einen Prozess führt, steuert STEGARC SAP über seine Schnittstellen: Aufträge anlegen, Rückmeldungen buchen, Rechnungen auslösen. Parallel ziehen Extraktoren das Wissen aus SAP in einen Data Lake: Belege, Stammdaten, Konfiguration, Z-Programme und die tatsächlichen Abläufe. Daraus entsteht das Minol-Wissensmodell, auf dem STEGARC und die Minol-KI arbeiten. Ein Prozess wechselt sinnvollerweise erst, wenn sein Wissen vollständig kartiert ist; sonst warnt die Übersicht.</p></div>
  <div class="panel" style="padding:10px"><svg id="u_arch" viewBox="0 0 1200 430" style="width:100%;height:auto" role="img" aria-label="Wissensfluss von SAP über Extraktoren und Data Lake zu STEGARC"></svg></div>
- <p class="small muted" id="u_refs" style="margin-top:8px"></p>
  <div class="kpis" id="u_kpis" style="margin:18px 0"></div>
- <h3 style="margin-bottom:8px">Wissen je Prozess: was in SAP steckt und wie es herauskommt</h3>
+ <h3 style="margin-bottom:8px">Was SAP für den Übergang schon mitbringt</h3>
+ <div class="four" id="u_tools" style="grid-template-columns:repeat(4,minmax(0,1fr));margin-top:8px"></div>
+ <h3 style="margin:24px 0 8px">So macht es SAP heute, und das übernimmt STEGARC</h3>
+ <div id="u_logic"></div>
+ <h3 style="margin:24px 0 8px">Wissen je Prozess: was in SAP steckt und wie es herauskommt</h3>
  <div class="scroll"><table id="u_tab"></table></div>
- <p class="small muted" style="margin-top:10px">SAP-Objekte sind Standard in S/4HANA; Z-Objekte sind Beispielnamen. Die Extraktion ist in der Demo simuliert: „Nächster Schritt“ zeigt den Weg von „nicht begonnen“ über „Struktur gelesen“ und „Daten im Data Lake“ bis „Prozesswissen kartiert“. Die Belege der Demo-Aufträge stehen als Snowflake-Export unter Betrieb und Sicherheit. „Nachschlagen“ verweist auf Buch und PDF-Seite in der SAP-Fachbibliothek des Projektteams.</p>
+ <p class="small muted" style="margin-top:10px">SAP-Objekte sind Standard in S/4HANA; Z-Objekte sind Beispielnamen. Die Extraktion ist in der Demo simuliert: „Nächster Schritt“ zeigt den Weg von „nicht begonnen“ über „Struktur gelesen“ und „Daten im Data Lake“ bis „Prozesswissen kartiert“. Die Belege der Demo-Aufträge stehen als Snowflake-Export unter Betrieb und Sicherheit.</p>
 </section>
 
 <section id="v-protokoll" hidden>

@@ -67,25 +67,35 @@ KNOW = {
 }
 
 
-# Nachschlagen in der SAP-Bibliothek: Buch und PDF-Seite (aus dem Index über 20 Fachbücher)
-V, I, F = "Vertrieb mit SAP S/4HANA", "Instandhaltung mit SAP", "SAP-Finanzwesen"
-REFS = {
-    "vertrieb": [(V, 72, "Preisfindung"), (V, 92, "Nachrichtenfindung")],
-    "kundenauftrag": [(V, 230, "Positionstypen"), (V, 236, "Kopiersteuerung"), (V, 265, "Belegfluss")],
-    "pruefung": [(F, 271, "Kreditlimit"), (V, 107, "Verfügbarkeitsprüfung"), (I, 174, "Equipments")],
-    "serviceauftrag": [(I, 460, "Auftragsarten"), (I, 247, "Meldungsarten"), (I, 115, "Statusschema")],
-    "disposition": [("Produktionsplanung und -steuerung mit SAP ERP", 348, "Kapazitätsplanung"), ("SAP Extended Warehouse Management", 220, "Umlagerung")],
-    "rueckmeldung": [(I, 403, "Rückmeldung"), (I, 224, "Serialnummern"), (I, 126, "Messpunkte und Zähler")],
-    "faktura": [(V, 233, "Fakturaarten"), (F, 546, "Erlöskontenfindung")],
-    "nachsorge": [(I, 428, "Wartungspläne"), (I, 415, "Wartungsstrategien")],
-    "finanzen": [("SAP S/4HANA Finance Customizing", 289, "Mahnverfahren"), (F, 315, "Zahlprogramm"), ("SAP S/4HANA Finance", 193, "Universal Journal")],
+# Wie SAP den Prozess heute abbildet (logic) und was STEGARC davon übernehmen muss (carry).
+LOGIC = {
+    "vertrieb": ("Preise entstehen über die Konditionstechnik: Ein Preisfindungsschema legt fest, welche Konditionsarten (Preis, Zuschlag, Rabatt) in welcher Reihenfolge gelten. Zugriffsfolgen suchen den gültigen Konditionssatz vom Speziellen zum Allgemeinen, etwa erst kundenindividuell, dann nach Preisliste. Die Nachrichtenfindung entscheidet, ob und wie ein Angebot ausgegeben wird.",
+                 "Konditionssätze mit Gültigkeit, Schema und Zugriffsfolgen werden Preisregeln in STEGARC. Die Montagezuschläge aus Z_SD_PREISFINDUNG_MONT werden eine lesbare Regel."),
+    "kundenauftrag": ("Die Kopiersteuerung legt fest, welche Belegart in welchen Folgebeleg kopiert werden darf, welche Daten mitgehen und wann ein Angebot als erledigt gilt. Der Positionstyp bestimmt, ob und wie eine Position fakturiert wird. Das Unvollständigkeitsschema hält Belege an, bis Pflichtdaten da sind. Der Belegfluss verbindet Angebot, Auftrag, Serviceauftrag und Rechnung.",
+                      "Kopierregeln und Pflichtfelder werden Übergangsregeln in STEGARC. Der Belegfluss wird als Graph übernommen, damit alte Vorgänge lückenlos nachvollziehbar bleiben."),
+    "pruefung": ("Das Kreditmanagement ordnet jeden Kunden einer Risikoklasse zu. Je Risikoklasse und Vorgangsart gelten eigene Prüfregeln: offene Posten plus offene Aufträge gegen das Kreditlimit, dazu Mahnstufe und Alter des ältesten offenen Postens. Ergebnis ist eine Warnung, ein Fehler oder eine Liefersperre. Gesperrte Aufträge gibt ein Sachbearbeiter frei, oder ein periodischer Lauf prüft sie neu.",
+                 "Risikoklassen, Limits und Prüfkriterien. Die Score-Schwelle aus Z_SD_KREDITPRUEF und die Sperre werden eine Regel mit Freigabe im Innendienst; der periodische Neuprüflauf wird ein Agent."),
+    "serviceauftrag": ("Die Auftragsart steuert Nummernkreis, Statusschema, Kalkulation und Abrechnung. Das Statusschema legt fest, welche Status ein Auftrag durchlaufen darf und welche Vorgänge ein Status erlaubt oder sperrt. Die Meldung hält den Anlass fest, der Auftrag plant die Arbeit.",
+                       "Auftragsarten und Anwenderstatus werden die Status in STEGARC, jede erlaubte Statusfolge eine Übergangsregel. Z_SVO_STATUS entfällt."),
+    "disposition": ("Arbeitsplätze tragen Kapazitäten; die Terminierung rechnet aus Dauer und Kapazität die Termine. Umlagerungen zwischen Lagern laufen über Bewegungsarten, die Bestand und Buchhaltung in einem Schritt fortschreiben.",
+                    "Kapazitäten der Servicepartner, Terminierungsparameter und die Umlagerungsregel aus Z_MAT_UMLAGERUNG. Die Warenbewegung selbst bucht weiter SAP, solange der Bestand dort geführt wird."),
+    "rueckmeldung": ("Die Rückmeldung bucht Ist-Arbeit und Termine zum Auftrag. Die Endrückmeldung schließt den Vorgang und kann offene Reservierungen ausbuchen; eine Abweichungsprüfung warnt bei Mehrarbeit. Über das Serialnummernprofil wird jedes Gerät ein Equipment mit eigener Historie. Messpunkte und Zähler halten Zählerstände und sind die Grundlage für leistungsabhängige Wartung.",
+                     "Rückmeldeparameter je Auftragsart, Serialnummernprofile, Messpunkte und Zähler. Damit kennt STEGARC jedes Gerät mit Einbauort, Zählerstand und Historie."),
+    "faktura": ("Die Faktura übernimmt Mengen und Preise aus dem Vorgängerbeleg und bucht Erlöse zeitgleich in Finanzbuchhaltung und Controlling. Das Erlöskonto ergibt sich aus der Kontierungsgruppe des Kunden, der Kontierungsgruppe des Materials und dem Kontoschlüssel der Kondition.",
+                "Fakturaarten, Kopierregeln Auftrag → Rechnung und die Erlöskontenfindung als Tabelle. STEGARC erzeugt die Rechnung und übergibt die Buchung mit demselben Konto an SAP FI."),
+    "nachsorge": ("Ein Wartungsplan erzeugt zur Fälligkeit ein Abrufobjekt: Meldung, Auftrag oder Leistungserfassungsblatt für Fremdfirmen. Strategien legen die Zyklen fest; das Erledigungsdatum kann die nächste Terminierung bestimmen. Änderungsbelege halten fest, wer welchen Abruf ausgelöst hat.",
+                  "Wartungspläne mit Zyklen und Erledigungsdaten werden Fristen in STEGARC: Eichtausch, Rauchwarnmelderprüfung, Legionellenprüfung."),
+    "finanzen": ("Alle Buchungen landen im Universal Journal. Das Mahnverfahren regelt Mahnstufen, Intervalle, Kulanztage und Gebühren. Das Zahlprogramm zieht SEPA-Lastschriften ein und gleicht offene Posten aus.",
+                 "Bleibt in SAP FI. STEGARC liest Mahnstufe und offene Posten für Bonitätsprüfung und Mahnagent."),
 }
-TRANSITION_REFS = [("Migration auf SAP S/4HANA", 338, "Simplification Items"), ("Migration auf SAP S/4HANA", 329, "Custom Code beim Umstieg"),
-                   ("Migration auf SAP S/4HANA", 211, "Datenmigration")]
 
-
-def _ref(r):
-    return {"book": r[0], "page": r[1], "topic": r[2]}
+# Was SAP selbst für den Übergang liefert und wie STEGARC es nutzt
+TRANSITION_TOOLS = [
+    ("Simplification List", "Beschreibt, was sich fachlich ändert beim Wechsel auf S/4HANA oder auf ein neues Release wie 2025. STEGARC prüft damit, welche Minol-Prozesse ohnehin umgebaut werden müssen, und zieht genau diese zuerst heraus."),
+    ("Custom Code Migration Worklist", "Zeigt, welche Z-Programme an die neuen Datenstrukturen angepasst werden müssten. Jedes Z-Objekt dort ist ein Kandidat, der nicht angepasst, sondern als Regel nach STEGARC übernommen wird."),
+    ("Belegfluss und Änderungsbelege", "Zeigen, wie Vorgänge tatsächlich gelaufen sind, mit Zeitstempel und Person. Daraus entstehen die echten Varianten und Durchlaufzeiten, nicht die aus dem Konzept."),
+    ("Customizing", "Belegarten, Kopiersteuerung, Findungen und Schemata sind Konfiguration, also Daten. Sie werden gelesen und als Regeln übernommen, statt Code nachzubauen."),
+]
 
 
 def _stage(con, p):
@@ -110,8 +120,8 @@ def overview(con):
         out.append({"process": p, "label": meta["label"], "mode": modes[p], "stage": s, "stage_label": STAGES[s],
                     "objects": k["objects"], "config": k["config"], "z": meta["z"], "control": k["control"], "deps": k["deps"],
                     "depends_on": tr.DEPENDS.get(p), "extract": [EXTRACTORS[e][0] for e in k["extract"]],
-                    "refs": [_ref(r) for r in REFS.get(p, [])], "warn": modes[p] == "stegarc" and s < 3})
+                    "logic": LOGIC[p][0], "carry": LOGIC[p][1], "warn": modes[p] == "stegarc" and s < 3})
     done = sum(x["stage"] == 3 for x in out)
     return {"processes": out, "stages": STAGES, "mapped": done, "total": len(out),
             "extractors": [{"name": n, "text": t} for n, t in EXTRACTORS.values()],
-            "transition_refs": [_ref(r) for r in TRANSITION_REFS]}
+            "tools": [{"name": n, "text": t} for n, t in TRANSITION_TOOLS]}

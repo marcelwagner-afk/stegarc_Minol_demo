@@ -56,13 +56,32 @@ KNOW = [
      "termin wohnanlage aushang nicht angetroffen abend erfahrung disposition"),
 ]
 
-SOURCES = ["Regel aus Z-Programm", "Prozessregel", "Vorschrift", "Erfahrungswissen"]
+SOURCES = ["Regel aus Z-Programm", "Prozessregel", "Vorschrift", "Erfahrungswissen", "SAP-Standard"]
+
+
+def _sap_entries():
+    from .sapwissen import LOGIC
+    from .transition import PROCESSES
+    tags = {"vertrieb": "preis preisfindung kondition konditionsart angebot zuschlag rabatt", "kundenauftrag": "kopiersteuerung auftrag positionstyp belegfluss unvollständig vertrag",
+            "pruefung": "kredit kreditlimit kreditmanagement risikoklasse sperre gesperrt liefersperre bonität freigabe", "serviceauftrag": "serviceauftrag auftragsart status statusschema meldung",
+            "disposition": "kapazität terminierung umlagerung bewegungsart lager", "rueckmeldung": "rückmeldung endrückmeldung serialnummer equipment messpunkt zähler zählerstand gerät",
+            "faktura": "faktura rechnung erlös erlöskonto kontenfindung buchung", "nachsorge": "wartungsplan wartung zyklus fälligkeit eichtausch frist",
+            "finanzen": "mahnung mahnverfahren zahlprogramm lastschrift sepa universal journal offene posten"}
+    return [("SAP heute: " + PROCESSES[p]["label"], "SAP S/4HANA Standard", "SAP-Standard", f"{a} Für STEGARC: {b}", tags[p]) for p, (a, b) in LOGIC.items()]
+
+
+KNOW = KNOW + _sap_entries()
+
+
+STOP = {"der", "die", "das", "den", "dem", "des", "ein", "eine", "einen", "einer", "und", "oder", "bei", "mit", "von", "vom", "zum", "zur",
+        "was", "wie", "wer", "wann", "wird", "werden", "ist", "sind", "für", "auf", "aus", "nach", "sap", "macht", "passiert", "funktioniert",
+        "darf", "kann", "welche", "welcher", "welches", "wenn", "nicht", "heute", "noch", "erzeugt", "entsteht"}
 
 
 def _tok(s):
     out = set()
     for w in re.findall(r"[a-zäöüß0-9-]+", s.lower()):
-        if len(w) < 3:
+        if len(w) < 3 or w in STOP:
             continue
         out.add(w)
         for suf in ("en", "er", "es", "e", "n", "s"):
@@ -72,12 +91,22 @@ def _tok(s):
     return out
 
 
+def _overlap(q, t):
+    n = 0
+    for a in q:
+        if a in t:
+            n += 2
+        elif len(a) >= 6 and any(len(b) >= 5 and (b in a or a in b) for b in t):
+            n += 1
+    return n
+
+
 def search(q, k=3):
     qt = _tok(q)
     hits = []
     for title, source, kind, text, tags in KNOW:
-        score = 3 * len(qt & _tok(title)) + 2 * len(qt & _tok(tags)) + len(qt & _tok(text))
-        if score:
+        score = 3 * _overlap(qt, _tok(title)) + 2 * _overlap(qt, _tok(tags)) + _overlap(qt, _tok(text))
+        if score >= 3:
             hits.append({"title": title, "source": source, "kind": kind, "text": text, "score": score})
     return sorted(hits, key=lambda h: -h["score"])[:k]
 
