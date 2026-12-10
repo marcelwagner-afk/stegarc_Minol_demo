@@ -67,6 +67,27 @@ KNOW = {
 }
 
 
+# Nachschlagen in der SAP-Bibliothek: Buch und PDF-Seite (aus dem Index über 20 Fachbücher)
+V, I, F = "Vertrieb mit SAP S/4HANA", "Instandhaltung mit SAP", "SAP-Finanzwesen"
+REFS = {
+    "vertrieb": [(V, 72, "Preisfindung"), (V, 92, "Nachrichtenfindung")],
+    "kundenauftrag": [(V, 230, "Positionstypen"), (V, 236, "Kopiersteuerung"), (V, 265, "Belegfluss")],
+    "pruefung": [(F, 271, "Kreditlimit"), (V, 107, "Verfügbarkeitsprüfung"), (I, 174, "Equipments")],
+    "serviceauftrag": [(I, 460, "Auftragsarten"), (I, 247, "Meldungsarten"), (I, 115, "Statusschema")],
+    "disposition": [("Produktionsplanung und -steuerung mit SAP ERP", 348, "Kapazitätsplanung"), ("SAP Extended Warehouse Management", 220, "Umlagerung")],
+    "rueckmeldung": [(I, 403, "Rückmeldung"), (I, 224, "Serialnummern"), (I, 126, "Messpunkte und Zähler")],
+    "faktura": [(V, 233, "Fakturaarten"), (F, 546, "Erlöskontenfindung")],
+    "nachsorge": [(I, 428, "Wartungspläne"), (I, 415, "Wartungsstrategien")],
+    "finanzen": [("SAP S/4HANA Finance Customizing", 289, "Mahnverfahren"), (F, 315, "Zahlprogramm"), ("SAP S/4HANA Finance", 193, "Universal Journal")],
+}
+TRANSITION_REFS = [("Migration auf SAP S/4HANA", 338, "Simplification Items"), ("Migration auf SAP S/4HANA", 329, "Custom Code beim Umstieg"),
+                   ("Migration auf SAP S/4HANA", 211, "Datenmigration"), ("Upgrade von SAP-Systemen", 91, "SLT")]
+
+
+def _ref(r):
+    return {"book": r[0], "page": r[1], "topic": r[2]}
+
+
 def _stage(con, p):
     r = db.row(con, "SELECT v FROM settings WHERE k=?", "extract_" + p)
     return int(r["v"]) if r else 0
@@ -89,7 +110,8 @@ def overview(con):
         out.append({"process": p, "label": meta["label"], "mode": modes[p], "stage": s, "stage_label": STAGES[s],
                     "objects": k["objects"], "config": k["config"], "z": meta["z"], "control": k["control"], "deps": k["deps"],
                     "depends_on": tr.DEPENDS.get(p), "extract": [EXTRACTORS[e][0] for e in k["extract"]],
-                    "warn": modes[p] == "stegarc" and s < 3})
+                    "refs": [_ref(r) for r in REFS.get(p, [])], "warn": modes[p] == "stegarc" and s < 3})
     done = sum(x["stage"] == 3 for x in out)
     return {"processes": out, "stages": STAGES, "mapped": done, "total": len(out),
-            "extractors": [{"name": n, "text": t} for n, t in EXTRACTORS.values()]}
+            "extractors": [{"name": n, "text": t} for n, t in EXTRACTORS.values()],
+            "transition_refs": [_ref(r) for r in TRANSITION_REFS]}

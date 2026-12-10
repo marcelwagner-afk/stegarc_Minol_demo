@@ -521,14 +521,15 @@ function archSVG() {
 async function loadUebergang() {
   const o = await api('/api/sapwissen');
   $('#u_arch').innerHTML = archSVG();
+  $('#u_refs').innerHTML = 'Zum Übergang nachschlagen: ' + o.transition_refs.map(r => `${esc(r.topic)} (<i>${esc(r.book)}</i>, S. ${r.page})`).join(' · ');
   const lead = o.processes.filter(p => p.mode !== 'stegarc' && p.process !== 'finanzen').length;
   $('#u_kpis').innerHTML = [[o.mapped + ' von ' + o.total, 'Prozessen vollständig kartiert'], [lead, 'Prozesse, in denen STEGARC SAP noch steuert'],
     [o.processes.reduce((s, p) => s + p.z.length, 0), 'Z-Objekte in der Analyse'], [o.extractors.length, 'Extraktoren']].map(([v, l]) => `<div><b>${esc(v)}</b><span>${esc(l)}</span></div>`).join('');
   const li = a => a.map(x => `<div>${esc(x)}</div>`).join('');
-  $('#u_tab').innerHTML = '<tr><th>Prozess</th><th>Führt heute</th><th>Belege und Stammdaten</th><th>Konfiguration</th><th>Z-Objekte</th><th>Extraktion</th><th>STEGARC steuert SAP über</th><th>Wissensstand</th></tr>'
+  $('#u_tab').innerHTML = '<tr><th>Prozess</th><th>Führt heute</th><th>Belege und Stammdaten</th><th>Konfiguration</th><th>Z-Objekte</th><th>Extraktion</th><th>STEGARC steuert SAP über</th><th>Nachschlagen</th><th>Wissensstand</th></tr>'
     + o.processes.map(p => `<tr><td><b>${esc(p.label)}</b>${p.depends_on ? `<div class="small muted">hängt an: ${esc(o.processes.find(x => x.process === p.depends_on).label)}</div>` : ''}${p.deps.map(d => `<div class="small muted">${esc(d)}</div>`).join('')}</td>
       <td><span class="sys m-${p.mode}" style="color:#fff;padding:2px 8px;display:inline-block">${esc(MODE_LABEL[p.mode])}</span></td><td class="small">${li(p.objects)}</td><td class="small">${li(p.config)}</td><td class="small"><code>${p.z.map(esc).join('<br>') || '–'}</code></td>
-      <td class="small">${li(p.extract)}</td><td class="small">${esc(p.control)}</td>
+      <td class="small">${li(p.extract)}</td><td class="small">${esc(p.control)}</td><td class="small">${p.refs.map(r => `<div>${esc(r.topic)}: <i>${esc(r.book)}</i>, S. ${r.page}</div>`).join('')}</td>
       <td style="min-width:150px"><div class="stg4">${[1, 2, 3].map(i => `<i class="${p.stage >= i ? 'on' : ''}"></i>`).join('')}</div><div class="small">${esc(p.stage_label)}</div>
       ${p.warn ? '<div class="small" style="color:#dd181e">STEGARC führt, Wissen noch nicht vollständig</div>' : ''}${p.stage < 3 ? `<button class="stegarc" data-x="${p.process}" style="margin-top:6px">Nächster Schritt</button>` : ''}</td></tr>`).join('');
 }
