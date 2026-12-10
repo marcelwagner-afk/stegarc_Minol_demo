@@ -256,3 +256,11 @@ body.touring main{padding-bottom:150px}
 .wif label{display:flex;justify-content:space-between;gap:10px;align-items:center;font-size:13px;margin:7px 0}.wif input{width:110px}
 .wcase{display:grid;grid-template-columns:1fr 1fr;gap:12px}.wc{border-radius:12px;padding:14px 16px;border:1px solid var(--bd,#e5e6ee)}
 .wc.ok{background:#eefaf3;border-color:#b6e5c8}.wc.no{background:#fff1f1;border-color:#f3c2c3}.wc h3{margin:0 0 6px;font-size:15px}.wc .big{font-size:26px;font-weight:800}
+
+/* Filme */
+.films{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:16px}
+.film video{width:100%;aspect-ratio:16/9;border-radius:10px;background:#0f0c2a;display:block}
+.film .fmeta{display:flex;justify-content:space-between;align-items:baseline;gap:10px;margin-top:10px}
+.film .fmeta span{white-space:nowrap}
+.film p{margin:4px 0 0}
+@media(max-width:760px){.films{grid-template-columns:minmax(0,1fr)}}

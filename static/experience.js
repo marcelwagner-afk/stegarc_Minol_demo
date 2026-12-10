@@ -8,7 +8,7 @@ const keep = (k, v) => { try { localStorage.setItem(k, v); } catch {} };
 
 /* ---------- Rollen-Engine: eine Konfiguration steuert Navigation, Cockpit, Fragen und Aktionen ---------- */
 const ROLE_CFG = {
-  ceo: {name: 'Geschäftsführung (CEO)', short: 'CEO', layout: 'exec', nav: ['cockpit', 'value', 'zwilling', 'arch', 'abloesung', 'board'],
+  ceo: {name: 'Geschäftsführung (CEO)', short: 'CEO', layout: 'exec', nav: ['cockpit', 'value', 'zwilling', 'arch', 'abloesung', 'board', 'filme'],
     hello: 'Geschäftsführung', focus: 'Unternehmensentwicklung und strategischer Mehrwert', primary: ['#value', 'Business Value'],
     ask: ['Welche wirtschaftlichen Potenziale bestehen im aktuellen Szenario?', 'Wo hakt es gerade im Geschäft?', 'Was bringt STEGARC gegenüber RISE?']},
   cfo: {name: 'Finanzen (CFO)', short: 'CFO', layout: 'cfo', nav: ['cockpit', 'finanzen', 'value', 'business', 'kunde'],
@@ -43,16 +43,16 @@ const VIEW = {
   cockpit: ['Übersicht', 'grid'], arbeitsplatz: ['Inbox', 'inbox'], board: ['Aufträge', 'board'], kunde: ['Kunde 360', 'user'], cases: ['Anfragen und Angebote', 'play'],
   finanzen: ['Rechnung und Zahlung', 'euro'], stamm: ['Stammdaten', 'stack'], ki: ['KI-Agenten und Wissen', 'spark'], monitor: ['IT-Betrieb und Sicherheit', 'pulse'],
   protokoll: ['Protokoll', 'list'], value: ['Business Value', 'value'], abloesung: ['Transformation Control Center', 'switch'], uebergang: ['SAP-Übergang und Daten', 'db'],
-  zwilling: ['Digitaler Zwilling', 'twin'], zcode: ['Z-Code-Analyse', 'code'], business: ['TCO 10 Jahre', 'chart'], arch: ['Architektur', 'arch'], start: ['STEGARC im Überblick', 'info'],
+  zwilling: ['Digitaler Zwilling', 'twin'], zcode: ['Z-Code-Analyse', 'code'], business: ['TCO 10 Jahre', 'chart'], arch: ['Architektur', 'arch'], filme: ['Filme', 'play'], start: ['STEGARC im Überblick', 'info'],
 };
 const GROUPS = [['Arbeitsplatz', ['cockpit', 'arbeitsplatz']], ['Geschäftsbetrieb', ['cases', 'board', 'kunde', 'finanzen', 'stamm', 'APP']],
-  ['Intelligence', ['ki', 'monitor', 'protokoll']], ['Strategie und Transformation', ['zwilling', 'value', 'abloesung', 'uebergang', 'zcode', 'business', 'arch']]];
-const EXPLORE = ['start', 'zwilling', 'arch', 'value', 'business', 'uebergang', 'cases'];
+  ['Intelligence', ['ki', 'monitor', 'protokoll']], ['Strategie und Transformation', ['zwilling', 'value', 'abloesung', 'uebergang', 'zcode', 'business', 'arch', 'filme']]];
+const EXPLORE = ['start', 'zwilling', 'arch', 'value', 'business', 'uebergang', 'cases', 'filme'];
 Object.assign(ICONS, {user: '<circle cx="12" cy="8" r="4"/><path d="M4 21c1.5-4 4.5-6 8-6s6.5 2 8 6"/>', value: '<path d="M3 17l6-6 4 4 8-8"/><path d="M15 7h6v6"/>',
   arch: '<rect x="3" y="3" width="7" height="6" rx="1.5"/><rect x="14" y="3" width="7" height="6" rx="1.5"/><rect x="8.5" y="15" width="7" height="6" rx="1.5"/><path d="M6.5 9v3h11V9M12 12v3"/>',
   tour: '<path d="M5 4v16M5 5h11l-2 4 2 4H5"/>',
   twin: '<rect x="2.5" y="5" width="8" height="14" rx="2"/><rect x="13.5" y="5" width="8" height="14" rx="2"/><path d="M10.5 9h3M10.5 15h3"/>'});
-views.push('value', 'arch', 'kunde', 'zwilling');
+views.push('value', 'arch', 'kunde', 'zwilling', 'filme');
 const icon = k => `<svg viewBox="0 0 24 24" aria-hidden="true">${ICONS[k] || ''}</svg>`;
 const navLink = v => v === 'APP' ? `<a href="mobile.html" target="_blank" rel="noopener">${icon('phone')}Servicepartner-App ↗</a>` : `<a href="#${v}">${icon(VIEW[v][1])}${esc(VIEW[v][0])}</a>`;
 
@@ -502,6 +502,27 @@ async function loadWhatif() {
       <p class="small muted" style="margin-top:10px">Einsätze nötig = Wohnungen ÷ Wohnungen je Einsatz × (1 + Nichtantreffen). Möglich = Einsätze je Woche × Kapazität × Wochen bis zur Frist.</p></div></div>`, tagH('ann'));
 }
 loaders.zwilling = loadZwilling;
+
+/* ---------- Filme ---------- */
+const FILMS = [
+  {k: 'imagespot', t: 'Imagespot', d: 'Bis zu sieben Systeme je Vorgang, der digitale Zwilling, der selbst arbeitet, Cockpits, Agenten, Minol-KI und Kostenmodell.', len: '1:12'},
+  {k: 'walkthrough', t: 'Walkthrough: ein Auftrag, jede Rolle', d: 'Funkumrüstung in Esslingen vom Angebot bis zur Rechnung, mit Ursachenanalyse bei der Disposition und dem digitalen Zwilling.', len: '2:03'},
+  {k: 'sap', t: 'SAP-Übergang und Kosten', d: 'SAP steuern, Wissen herausziehen, Parallelbetrieb mit Rückweg und der Zehn-Jahres-Vergleich mit RISE.', len: '0:57'},
+  {k: 'agents', t: 'KI-Agenten und Wissen', d: 'Acht Agenten mit klaren Rechten, drei Regeln und eigene Minol-Sprachmodelle mit Quellenangabe.', len: '0:47'}];
+const FILM_LANGS = [['de', 'Deutsch'], ['en', 'English'], ['es', 'Español'], ['pl', 'Polski'], ['pt', 'Português']];
+function filmTracks() {
+  const want = window.I18N && I18N.lang === 'en' ? 'en' : 'de';
+  document.querySelectorAll('#fi_list video').forEach(v => { for (const t of v.textTracks) t.mode = t.language === want ? 'showing' : 'disabled'; });
+}
+async function loadFilme() {
+  $('#fi_list').innerHTML = FILMS.map(f => `<section class="card2 film"><video controls preload="metadata" playsinline poster="films/${f.k}.jpg" aria-label="${esc(f.t)}">
+      <source src="films/${f.k}.mp4" type="video/mp4">${FILM_LANGS.map(([l, n]) => `<track kind="subtitles" src="films/${f.k}_${l}.vtt" srclang="${l}" label="${n}">`).join('')}</video>
+    <div class="fmeta"><h2 class="h3">${esc(f.t)}</h2><span class="muted small">${f.len}</span></div><p class="small muted">${esc(f.d)}</p></section>`).join('');
+  document.querySelectorAll('#fi_list video').forEach(v => v.addEventListener('loadedmetadata', filmTracks));
+  filmTracks();
+}
+loaders.filme = loadFilme;
+document.addEventListener('langchange', () => { if (current() === 'filme') filmTracks(); });
 document.addEventListener('change', e => { const k = e.target.dataset && e.target.dataset.w; if (!k) return; ZW_Q[k] = e.target.value; loadWhatif(); });
 
 /* ---------- Architektur ---------- */

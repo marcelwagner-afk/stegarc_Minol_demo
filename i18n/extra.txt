@@ -287,3 +287,13 @@ Einsätze nötig = Wohnungen ÷ Wohnungen je Einsatz × (1 + Nichtantreffen). M�
 Der digitale Zwilling, der selbst arbeitet|The digital twin that does the work itself
 Prozesse, Rollen, Systeme und Agenten in einem Bild, Process Mining nach Objekten, Ursachen am Engpass und die Rechnung zur Funkpflicht. Alles aus denselben Vorgängen, die STEGARC abwickelt.|Processes, roles, systems and agents in one picture, process mining by object, root causes at the bottleneck and the radio-mandate calculation. All from the same transactions STEGARC processes.
 Prüfung|Check
+Filme|Films
+Vier kurze Filme zur Demo, mit englischer Sprecherin. Untertitel auf Deutsch, Englisch, Spanisch, Polnisch und Portugiesisch, im Player umschaltbar.|Four short films about the demo, with an English narrator. Subtitles in German, English, Spanish, Polish and Portuguese, switchable in the player.
+Imagespot|Image spot
+Bis zu sieben Systeme je Vorgang, der digitale Zwilling, der selbst arbeitet, Cockpits, Agenten, Minol-KI und Kostenmodell.|Up to seven systems per job, the digital twin that does the work itself, cockpits, agents, Minol AI and the cost model.
+Walkthrough: ein Auftrag, jede Rolle|Walkthrough: one order, every role
+Funkumrüstung in Esslingen vom Angebot bis zur Rechnung, mit Ursachenanalyse bei der Disposition und dem digitalen Zwilling.|Radio retrofit in Esslingen from quote to invoice, with root-cause analysis in dispatch and the digital twin.
+SAP-Übergang und Kosten|SAP transition and cost
+SAP steuern, Wissen herausziehen, Parallelbetrieb mit Rückweg und der Zehn-Jahres-Vergleich mit RISE.|Steering SAP, extracting knowledge, parallel run with a way back and the ten-year comparison with RISE.
+KI-Agenten und Wissen|AI agents and knowledge
+Acht Agenten mit klaren Rechten, drei Regeln und eigene Minol-Sprachmodelle mit Quellenangabe.|Eight agents with clear rights, three rules and Minol's own language models that cite their sources.

@@ -1,0 +1,59 @@
+WEBVTT
+
+1
+00:00:00.930 --> 00:00:03.750
+Dejar SAP no requiere un big bang.
+
+2
+00:00:04.810 --> 00:00:09.950
+Mientras SAP lleve un proceso, STEGARC lo
+dirige a través de interfaces autorizadas.
+
+3
+00:00:10.260 --> 00:00:16.370
+En paralelo, los extractores llevan documentos,
+configuración y programas Z a un data lake
+
+4
+00:00:16.820 --> 00:00:18.910
+y construyen el modelo de conocimiento de Minol.
+
+5
+00:00:20.190 --> 00:00:22.760
+Cada proceso funciona primero en paralelo.
+
+6
+00:00:23.160 --> 00:00:27.660
+Solo se cambia cuando no hay discrepancias,
+con vuelta atrás en cualquier momento.
+
+7
+00:00:27.690 --> 00:00:28.830
+¿Y el coste?
+
+8
+00:00:29.560 --> 00:00:34.820
+A diez años, nuestro modelo sitúa a STEGARC entre
+un 49 y un 54 por ciento por debajo de RISE.
+
+9
+00:00:36.030 --> 00:00:40.400
+El desarrollo y la implantación se pagan
+una sola vez. Sin licencia por usuario.
+
+10
+00:00:40.430 --> 00:00:43.180
+Servicio y mantenimiento solo si los desea.
+
+11
+00:00:45.160 --> 00:00:48.400
+Cada cifra es una hipótesis
+que puede ajustar en la demo.
+
+12
+00:00:49.890 --> 00:00:52.510
+STEGARC. Deje SAP.
+
+13
+00:00:53.420 --> 00:00:54.670
+Conserve el conocimiento.
