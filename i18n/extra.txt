@@ -116,3 +116,13 @@ Annahme buchen|Post acceptance
 warten auf Annahme per Link|awaiting acceptance by link
 ab {n}–{n}|from {n}–{n}
 ab {n}|from {n}
+{n} Aufträge|{n} orders
+{n} Auftrag|{n} order
+Annehmen (Innendienst)|Accept (back office)
+Angebotslink öffnen|Open quote link
+Angebot erstellen|Create quote
+{n} Einheiten|{n} units
+MFH|apartment building
+Hausmeister ab {n}:{n}|caretaker from {n}:{n}
+Kauf|Purchase
+Miete|Rent
