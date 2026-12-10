@@ -1,6 +1,7 @@
 <!doctype html>
 <html lang="de"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
 <title>STEGARC · Brunata Minol</title>
+<meta name="description" content="STEGARC für Brunata Minol: rollenbasierte Arbeitsumgebung von der Anfrage bis zum Zahlungseingang, mit KI-Agenten, SAP-Übergang und Business Value. Demo mit Beispieldaten.">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link href="https://fonts.googleapis.com/css2?family=Source+Sans+3:wght@400;600;700&display=swap" rel="stylesheet">
 <link rel="icon" href="icon.svg">
@@ -116,27 +117,29 @@ details summary{cursor:pointer;font-weight:700}
 <div class="app">
 <aside class="side" id="side">
  <div class="sbrand"><img src="logo.svg" alt="Brunata Minol"><span class="stgtag">auf STEGARC</span></div>
- <nav id="nav" aria-label="Bereiche">
-  <a href="#cockpit" data-i="grid">Cockpit</a>
-  <div class="ngrp">Arbeiten</div>
-  <a href="#arbeitsplatz" data-i="inbox">Inbox</a><a href="#board" data-i="board">Prozessboard</a><a href="#finanzen" data-i="euro">Rechnung und Zahlung</a><a href="#cases" data-i="play">Business Cases</a>
-  <div class="ngrp">Steuerung und KI</div>
-  <a href="#ki" data-i="spark">Minol-KI und Agenten</a><a href="#monitor" data-i="pulse">Betrieb und Sicherheit</a><a href="#protokoll" data-i="list">Protokoll</a>
-  <div class="ngrp">Transformation</div>
-  <a href="#abloesung" data-i="switch">Ablöse-Cockpit</a><a href="#uebergang" data-i="db">SAP-Übergang</a><a href="#zcode" data-i="code">Z-Code</a><a href="#business" data-i="chart">Kosten 10 Jahre</a>
-  <div class="ngrp">Mehr</div>
-  <a href="#start" data-i="info">Über STEGARC</a><a href="#stamm" data-i="stack">Stammdaten</a><a href="mobile.html" target="_blank" rel="noopener" data-i="phone">Servicepartner-App ↗</a>
- </nav>
+ <div class="modesw" role="tablist" aria-label="Modus"><button id="m_work" role="tab" aria-selected="true">Arbeiten</button><button id="m_explore" role="tab" aria-selected="false">Entdecken</button></div>
+ <nav id="nav" aria-label="Bereiche"></nav>
  <div class="sfoot"><b>STEGARC</b> · Ihr eigenes ERP<br><span id="status"></span></div>
 </aside>
 <div class="appmain">
 <header class="top">
  <button class="menu" id="menuBtn" aria-label="Menü">☰</button>
  <div class="crumb"><span class="muted">Brunata Minol /</span> <b id="crumb">Cockpit</b></div>
- <div class="gsearch"><input id="gq" type="search" placeholder="Auftrag, Objekt oder Kunde suchen" autocomplete="off"><div id="gres" class="gres" hidden></div></div>
+ <button class="gsearch" id="gq" type="button" aria-label="Suchen und Befehle (Strg+K)"><span>Suchen oder Befehl …</span><kbd id="kbdhint">Strg K</kbd></button>
+ <label class="scen" title="Szenario der Ablösung"><span class="small muted">Szenario</span><select id="scenario" aria-label="Szenario"></select></label>
+ <button class="ibtn" id="bvBtn" aria-pressed="false" title="Mehrwert in der Oberfläche einblenden">Mehrwert</button>
+ <button class="ibtn icon" id="bellBtn" aria-label="Benachrichtigungen" title="Benachrichtigungen"><svg viewBox="0 0 24 24"><path d="M6 16V11a6 6 0 0 1 12 0v5l1.5 2h-15z"/><path d="M10 20a2 2 0 0 0 4 0"/></svg><span class="badge" id="bellN" hidden></span></button>
+ <button class="ibtn icon" id="aiBtn" aria-label="Minol-Assistent" title="Minol-Assistent"><svg viewBox="0 0 24 24"><path d="M12 3l2 5 5 2-5 2-2 5-2-5-5-2 5-2z"/></svg></button>
+ <span class="sysdot" id="sysdot" title="Systemstatus"></span>
  <span class="chipd" id="clock"></span>
- <label class="rolesel"><span class="avatar" id="ravatar">DI</span><select id="role" aria-label="Rolle"><option value="gf">Geschäftsführung</option><option value="service">Vertrieb und Kundenservice</option><option value="dispo">Disposition und Innendienst</option><option value="finanzen">Finanzen</option><option value="lead">IT und Transformation</option></select></label>
+ <label class="rolesel"><span class="avatar" id="ravatar">DI</span><select id="role" aria-label="Rolle (Demo, keine Zugriffskontrolle)"></select></label>
 </header>
+<div class="ctxbar" id="ctxbar" hidden></div>
+<div class="notif" id="notif" hidden role="dialog" aria-label="Benachrichtigungen"></div>
+<aside class="intel" id="intel" hidden aria-label="Minol-Assistent"></aside>
+<div class="palette" id="palette" hidden role="dialog" aria-modal="true" aria-label="Suchen und Befehle"><div class="pbox"><input id="pq" placeholder="Auftrag, Kunde, Rechnung, Bereich oder Befehl" autocomplete="off" aria-label="Suchbegriff"><div id="plist" role="listbox"></div><div class="pfoot small muted">↑↓ auswählen · Enter öffnen · Esc schließen</div></div></div>
+<div class="tour" id="tour" hidden></div>
+
 <main class="pad">
 <section id="v-cockpit">
  <div class="cohead"><div><h1 id="c_hello">Cockpit</h1><p id="c_sub" class="muted"></p></div><div class="row"><button id="c_demo">Beispieltag laden</button><a class="btn pri" id="c_primary" href="#arbeitsplatz">Zur Inbox</a></div></div>
@@ -322,6 +325,27 @@ details summary{cursor:pointer;font-weight:700}
  <p class="small muted" style="margin-top:10px">SAP-Objekte sind Standard in S/4HANA; Z-Objekte sind Beispielnamen. Die Extraktion ist in der Demo simuliert: „Nächster Schritt“ zeigt den Weg von „nicht begonnen“ über „Struktur gelesen“ und „Daten im Data Lake“ bis „Prozesswissen kartiert“. Die Belege der Demo-Aufträge stehen als Snowflake-Export unter Betrieb und Sicherheit.</p>
 </section>
 
+<section id="v-value" hidden>
+ <div class="phead"><div><h1>Business Value</h1><p class="muted">Warum STEGARC für Brunata Minol: Kosten, Betrieb und Strategie, je Szenario. Jede Zahl ist als simuliert, berechnet oder Annahme gekennzeichnet.</p></div><div class="seg" id="vv_case"><button data-c="best" aria-pressed="true" class="stegarc">Best Case</button><button data-c="worst" aria-pressed="false" class="stegarc">Worst Case</button></div></div>
+ <div class="vgrid" id="vv_fin"></div>
+ <h2 class="sec">Szenarien im Vergleich</h2>
+ <div class="scroll"><table class="cmp" id="vv_cmp"></table></div>
+ <div class="g3" style="margin-top:16px"><div class="card2"><div class="chd"><h3>Betrieblicher Nutzen</h3><span class="tag sim">simuliert</span></div><div id="vv_ops"></div></div>
+ <div class="card2"><div class="chd"><h3>Strategischer Nutzen</h3><span class="tag ann">qualitativ</span></div><div id="vv_str"></div></div>
+ <div class="card2"><div class="chd"><h3>Investition und Risiken</h3><span class="tag ber">berechnet</span></div><div id="vv_risk"></div></div></div>
+ <p class="small muted" style="margin-top:12px">Grundlage Kosten: Modell „Kosten 10 Jahre“ (RISE-Sätze, Eskalatoren und Gutschrift laut Faktencheck; STEGARC-Implementierung als Annahme). Grundlage Betrieb: Vorgänge dieser Demo. Keine Ist-Zahlen von Brunata Minol.</p>
+</section>
+
+<section id="v-arch" hidden>
+ <div class="phead"><div><h1>Architektur</h1><p class="muted">Systemlandschaft heute und mit STEGARC. Komponente anklicken für Aufgabe, Status, Schnittstellen und Datenverantwortung.</p></div><div class="seg" id="ar_view"><button data-v="heute" aria-pressed="false" class="stegarc">Heute</button><button data-v="layer" aria-pressed="true" class="stegarc">Übergang</button><button data-v="ziel" aria-pressed="false" class="stegarc">Zielbild</button></div></div>
+ <div class="archwrap"><div class="card2" style="padding:8px"><svg id="ar_svg" viewBox="0 0 980 420" role="img" aria-label="Architektur"></svg></div><div class="card2" id="ar_info"></div></div>
+</section>
+
+<section id="v-kunde" hidden>
+ <div class="phead"><div><h1>Kunde 360</h1><p class="muted">Alles zu einem Kunden auf einer Seite: Objekte, Aufträge, Rechnungen, Anliegen, Geräte und Verlauf.</p></div><select id="k360_sel" aria-label="Kunde" style="max-width:360px"></select></div>
+ <div id="k360"></div>
+</section>
+
 <section id="v-protokoll" hidden>
  <div class="lead2"><h2>Jede Aktion mit System, Weg und Kosten</h2><p class="muted">Wer, in welchem System, über welchen Weg. Pro Auftrag sieht man, wie viele Zugriffe auf Altsysteme nötig waren und wie sie mit jedem abgelösten Prozess weniger werden.</p></div>
  <div class="kpis" id="l_kpis"></div>
@@ -378,4 +402,5 @@ details summary{cursor:pointer;font-weight:700}
 </div></div>
 <script src="engine.js"></script>
 <script src="app.js"></script>
+<script src="experience.js"></script>
 </body></html>

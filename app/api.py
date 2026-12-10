@@ -491,6 +491,33 @@ def sapwissen_step(con, process, **_):
     return sapwissen.overview(con)
 
 
+@route("GET", "/api/customers")
+def customers(con, **_):
+    return db.rows(con, """SELECT c.id, c.name, c.kind, c.existing, c.payment,
+                           (SELECT COUNT(*) FROM orders o WHERE o.customer_id=c.id) AS orders,
+                           (SELECT COUNT(*) FROM properties p WHERE p.customer_id=c.id) AS properties FROM customers c ORDER BY c.name""")
+
+
+@route("GET", "/api/customers/{cid}")
+def customer360(con, cid, **_):
+    c = db.row(con, "SELECT * FROM customers WHERE id=?", cid)
+    if not c:
+        raise HTTPError(404, "Kunde nicht gefunden")
+    props = db.rows(con, "SELECT * FROM properties WHERE customer_id=?", cid)
+    pids = [p["id"] for p in props] or [""]
+    q = ",".join("?" * len(pids))
+    return {
+        "customer": c, "properties": props,
+        "orders": db.rows(con, "SELECT id, case_type, step, status, priority, appointment, done_at, property_id FROM orders WHERE customer_id=? ORDER BY created_at DESC", cid),
+        "invoices": db.rows(con, "SELECT id, order_id, kind, gross, paid, due, status, dunning FROM invoices WHERE customer_id=? ORDER BY issued DESC", cid),
+        "tickets": db.rows(con, "SELECT id, subject, status, created_at FROM tickets WHERE customer=?", c["name"]),
+        "leads": db.rows(con, "SELECT id, case_type, status, created_at FROM leads WHERE customer_id=?", cid),
+        "installed": db.rows(con, f"SELECT property_id, kind, COUNT(*) AS n, MIN(calib_until) AS next_calib FROM installed_base WHERE property_id IN ({q}) GROUP BY property_id, kind", *pids),
+        "events": db.rows(con, """SELECT e.ts, e.order_id, e.text, e.system FROM events e JOIN orders o ON o.id=e.order_id
+                                  WHERE o.customer_id=? ORDER BY e.id DESC LIMIT 12""", cid),
+    }
+
+
 @route("GET", "/api/zcode/sample")
 def z_sample(con, **_):
     return {"source": zcode.SAMPLE}

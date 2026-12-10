@@ -1,8 +1,8 @@
-{
 const $ = s => document.querySelector(s);
 const esc = v => String(v ?? '').replace(/[&<>"']/g, c => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
-const ROLE_NAME = {gf: 'Geschäftsführung', service: 'Kundenservice', dispo: 'Disposition', finanzen: 'Finanzen', lead: 'Leitung'};
-const WL_ROLE = {gf: 'lead', service: 'service', dispo: 'dispo', finanzen: 'service', lead: 'lead'};
+const ROLE_NAME = {ceo: 'Geschäftsführung', cfo: 'Finanzen', coo: 'Betrieb', cio: 'IT-Leitung', vertrieb: 'Vertrieb', backoffice: 'Innendienst', dispo: 'Disposition', service: 'Kundenservice', partner: 'Servicepartner', tm: 'Transformation',
+  gf: 'Geschäftsführung', finanzen: 'Finanzen', lead: 'Leitung'};
+const WL_ROLE = {ceo: 'lead', cfo: 'service', coo: 'dispo', cio: 'lead', vertrieb: 'service', backoffice: 'dispo', dispo: 'dispo', service: 'service', partner: 'dispo', tm: 'lead', gf: 'lead', finanzen: 'service', lead: 'lead'};
 let META = null, role = 'dispo', sel = null;
 try { role = localStorage.getItem('minol_role') || 'dispo'; } catch {}
 
@@ -34,8 +34,7 @@ function show() {
 }
 addEventListener('hashchange', show);
 $('#role').value = role;
-if (!ROLE_NAME[role]) role = 'dispo';
-$('#role').value = role;
+if (!ROLE_NAME[role] || ['gf', 'finanzen', 'lead'].includes(role)) role = {gf: 'ceo', finanzen: 'cfo', lead: 'cio'}[role] || 'ceo';
 $('#role').onchange = e => { role = e.target.value; try { localStorage.setItem('minol_role', role); } catch {} sel = null; roleBadge(); const v = current(); loaders[v]().catch(console.error); };
 const open = id => { sel = {type: 'order', id}; location.hash === '#arbeitsplatz' ? loadWork() : location.hash = 'arbeitsplatz'; };
 async function refreshMeta() { META = await api('/api/meta'); $('#clock').textContent = 'Demo-Datum ' + fdate(META.today) + (META.clock_offset ? ` (+${META.clock_offset} Tage)` : ''); }
@@ -552,20 +551,9 @@ const ICONS = {grid: '<rect x="3" y="3" width="7" height="9" rx="1.5"/><rect x="
   switch: '<path d="M4 7h13l-3-3M20 17H7l3 3"/>', db: '<ellipse cx="12" cy="5.5" rx="8" ry="2.5"/><path d="M4 5.5v13c0 1.4 3.6 2.5 8 2.5s8-1.1 8-2.5v-13M4 12c0 1.4 3.6 2.5 8 2.5s8-1.1 8-2.5"/>',
   code: '<path d="M8 7l-5 5 5 5M16 7l5 5-5 5"/>', chart: '<path d="M4 20V10M10 20V4M16 20v-7M22 20H2"/>', info: '<circle cx="12" cy="12" r="9"/><path d="M12 11v6M12 7.5v.5"/>',
   stack: '<path d="M12 3l9 5-9 5-9-5z"/><path d="M3 13l9 5 9-5"/>', phone: '<rect x="7" y="2.5" width="10" height="19" rx="2.5"/><path d="M11 18h2"/>'};
-document.querySelectorAll('#nav a[data-i]').forEach(a => a.insertAdjacentHTML('afterbegin', `<svg viewBox="0 0 24 24" aria-hidden="true">${ICONS[a.dataset.i] || ''}</svg>`));
 $('#menuBtn').onclick = () => $('#side').classList.toggle('open');
 function roleBadge() { $('#ravatar').textContent = {gf: 'GF', service: 'VK', dispo: 'DI', finanzen: 'FI', lead: 'IT'}[role] || 'DI'; }
-roleBadge();
 let GQ = null;
-$('#gq').oninput = async e => {
-  const q = e.target.value.trim().toLowerCase(); if (q.length < 2) { $('#gres').hidden = true; return; }
-  GQ = GQ || await api('/api/orders');
-  const hits = GQ.filter(o => [o.id, o.customer, o.street, o.city, o.case_type, o.status].join(' ').toLowerCase().includes(q)).slice(0, 8);
-  $('#gres').innerHTML = hits.length ? hits.map(o => `<button data-o="${esc(o.id)}"><b>${esc(o.id)}</b> ${esc(o.street || '')}, ${esc(o.city || '')}<br><small>${esc(o.customer || '')} · Schritt ${o.step}: ${esc(o.status)}</small></button>`).join('') : '<div class="small muted" style="padding:8px">Kein Auftrag gefunden</div>';
-  $('#gres').hidden = false;
-};
-$('#gq').onblur = () => setTimeout(() => { $('#gres').hidden = true; }, 200);
-$('#gres').onclick = e => { const b = e.target.closest('button[data-o]'); if (!b) return; $('#gq').value = ''; $('#gres').hidden = true; open(b.dataset.o); };
 
 /* ---------- Cockpit je Rolle ---------- */
 const ROLES = {
@@ -665,5 +653,3 @@ $('#c_demo').onclick = async () => { $('#c_demo').disabled = true; $('#c_demo').
   try { await STEGARC.ready; await refreshMeta(); $('#status').textContent = `${META.sap}${STEGARC.browserMode ? ' · Engine im Browser' : ''}`; show(); calcBC(); }
   catch (e) { $('#status').textContent = 'Engine nicht erreichbar: ' + e.message; }
 })();
-}
-
