@@ -19,8 +19,8 @@ const MODE_LABEL = {sap: 'Altsystem führt', parallel: 'Parallelbetrieb', stegar
 const UNIT_LABEL = {offen: 'offen', erledigt: 'erledigt', folgetermin: 'nicht angetroffen', verweigert: 'verweigert', nicht_montierbar: 'nicht montierbar'};
 
 /* ---------- Routing ---------- */
-const views = ['start', 'cases', 'arbeitsplatz', 'board', 'finanzen', 'abloesung', 'monitor', 'ki', 'protokoll', 'business', 'zcode', 'stamm'];
-const loaders = {start: loadStart, cases: loadCases, arbeitsplatz: loadWork, board: loadBoard, finanzen: loadFin, abloesung: loadTransition,
+const views = ['start', 'cases', 'arbeitsplatz', 'board', 'finanzen', 'abloesung', 'uebergang', 'monitor', 'ki', 'protokoll', 'business', 'zcode', 'stamm'];
+const loaders = {start: loadStart, cases: loadCases, arbeitsplatz: loadWork, board: loadBoard, finanzen: loadFin, abloesung: loadTransition, uebergang: loadUebergang,
   monitor: loadMonitor, ki: loadKI, protokoll: loadLedger, business: calcBC, zcode: async () => {}, stamm: loadStamm};
 function current() { const h = location.hash.slice(1); return views.includes(h) ? h : 'start'; }
 function show() {
@@ -60,7 +60,7 @@ async function loadStart() {
   $('#s_phase').innerHTML = `<span class="small muted">Aktuelles Szenario</span><b>${esc(ph ? ph.label + ' · ' + ph.when : 'Individuell')}</b>
     <p class="small" style="margin:6px 0 10px">${esc(ph ? ph.text : 'Prozesse einzeln umgestellt.')}</p>
     <span class="big">${Math.round(t.share_stegarc * 100)} %</span><span class="small muted"> der Prozesse führt STEGARC · ${t.z_retired.length} von ${t.z_total.length} Z-Objekten entfallen</span>`;
-  $('#s_flow').innerHTML = flowHTML(modes); $('#s_legend').innerHTML = legendHTML();
+  LANE.t = t; LANE.phase = t.phase; renderLanes();
   const stepNow = {heute: 0, layer: 1, entkoppeln: 2, cleancore: 2, ziel: 3}[t.phase] ?? 2;
   document.querySelectorAll('#s_three .st3').forEach(el => { const on = +el.dataset.k === stepNow; el.classList.toggle('on', on);
     el.querySelector('.now')?.remove(); if (on) el.querySelector('h3').insertAdjacentHTML('beforeend', '<span class="now">Minol ist hier</span>'); });
@@ -429,6 +429,110 @@ async function askKI(q) {
 }
 $('#k_go').onclick = () => askKI($('#k_q').value);
 $('#k_examples').onclick = e => { const b = e.target.closest('button'); if (b) askKI(b.dataset.q); };
+
+/* ---------- Prozessfluss als Schwimmbahnen ---------- */
+const LANE = {t: null, phase: null, cur: 0, timer: null};
+const LANES = ['Kunde und Verwaltung', 'Vertrieb und Innendienst', 'Disposition', 'Servicepartner vor Ort', 'Finanzen'];
+// Schritt: Bahn, Kurztext zweizeilig, Erklärung
+const LSTEP = {
+  1: [0, ['Anfrage'], 'Die Verwaltung fragt im Portal oder per Mail an. Objektdaten kommen strukturiert mit.'],
+  2: [1, ['Angebot'], 'Angebot aus Objektdaten und Preisregeln, per Link an den Kunden.'],
+  3: [0, ['Auftrag und', 'Vertrag'], 'Der Kunde nimmt per Link an. Kundenauftrag und Vertrag (Kauf, Miete, Wartung) entstehen.'],
+  4: [1, ['Prüfungen'], 'Bonität, Objektdaten, Funkabdeckung und Material. Auffälliges geht zur Entscheidung an den Innendienst.'],
+  5: [2, ['Montage-', 'auftrag'], 'Aus dem Kundenauftrag entsteht der Montageauftrag mit Geräteplan je Wohnung.'],
+  6: [2, ['Disposition', 'und Termin'], 'Servicepartner nach Qualität, Kapazität und Region. Termin per Link an die Verwaltung.'],
+  7: [3, ['Montage', 'vor Ort'], 'Die STEGARC App führt den Servicepartner Wohnung für Wohnung, auch offline im Keller.'],
+  8: [3, ['Rückmeldung'], 'Geräte gescannt, Fotos, Unterschrift. Unvollständiges geht nicht durch.'],
+  9: [2, ['Abnahme und', 'Funkprüfung'], 'Alle Geräte senden? Dann Abnahme. Gutschrift an den Servicepartner.'],
+  10: [4, ['Rechnung'], 'Rechnung und XRechnung aus Auftrag, Mehrmengen und Folgeterminen.'],
+  11: [4, ['Zahlungs-', 'eingang'], 'Zahlung, Teilzahlung oder Lastschrift. Mahnwesen bei Verzug. Bleibt in SAP FI.'],
+  12: [2, ['Folge-', 'prozesse'], 'Eichtausch, Ferninspektion, erste Heizkostenabrechnung, Jahresrechnung für den Vertrag.'],
+};
+const LVAR = [[7, 6, 'nicht angetroffen: Folgetermin', 'b'], [9, 7, 'Funk fehlt: Nacharbeit', 'a'], [4, 4, 'Bonität knapp: Freigabe', 'e'], [11, 11, 'Rücklastschrift, Mahnung', 'b']];
+const LCOL = {sap: '#3a5f8f', parallel: '#3a5f8f', stegarc: '#6a45f0', app: '#8f74f5'};
+function laneModes() {
+  const t = LANE.t, ph = t.phases[LANE.phase];
+  const m = Object.fromEntries(t.processes.map(p => [p.process, p.fixed || 'sap']));
+  if (ph) Object.assign(m, ph.modes); else Object.assign(m, modesOf(t));
+  return m;
+}
+function renderLanes() {
+  const t = LANE.t; if (!t) return;
+  const modes = laneModes(), W = 1200, L = 150, top = 8, lh = 92, nw = 80, nh = 48;
+  const x = n => L + 6 + (n - 1) * ((W - L - nw - 12) / 11), y = n => top + LSTEP[n][0] * lh + 12;
+  const modeOf = n => { const proc = META.steps[n - 1][2]; return proc === 'app' ? 'app' : modes[proc]; };
+  let g = `<defs><pattern id="lpar" width="12" height="12" patternUnits="userSpaceOnUse" patternTransform="rotate(45)"><rect width="6" height="12" fill="#3a5f8f"/><rect x="6" width="6" height="12" fill="#6a45f0"/></pattern>
+    <marker id="la" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto"><path d="M0 0L10 5L0 10z" fill="#282828"/></marker>
+    <marker id="lv" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto"><path d="M0 0L10 5L0 10z" fill="#dd181e"/></marker></defs>`;
+  LANES.forEach((l, i) => { g += `<rect x="0" y="${top + i * lh}" width="${W}" height="${lh}" fill="${i % 2 ? '#fafafa' : '#f2f2f2'}"/><text x="12" y="${top + i * lh + lh / 2 + 5}" font-size="14" font-weight="600" fill="#282828">${esc(l)}</text>`; });
+  for (let n = 1; n < 12; n++) {
+    const x1 = x(n) + nw, y1 = y(n) + nh / 2, x2 = x(n + 1), y2 = y(n + 1) + nh / 2, mx = (x1 + x2) / 2;
+    g += `<path d="M${x1} ${y1} H${mx} V${y2} H${x2 - 2}" fill="none" stroke="#282828" stroke-width="1.6" marker-end="url(#la)"/>`;
+  }
+  LVAR.forEach(([a, b, lab, pos]) => {
+    if (a !== b) {
+      const d = a > b && LSTEP[a][0] > LSTEP[b][0] ? `M${x(a) + 12} ${y(a)} C${x(a) + 12} ${y(a) - 34} ${x(b) + nw / 2} ${y(b) + nh + 34} ${x(b) + nw / 2} ${y(b) + nh + 3}`
+        : `M${x(a) + nw / 2} ${y(a) + nh} C${x(a) + nw / 2} ${y(a) + nh + 40} ${x(b) + nw - 12} ${y(b) - 40} ${x(b) + nw - 12} ${y(b) - 3}`;
+      g += `<path d="${d}" fill="none" stroke="#dd181e" stroke-width="1.6" stroke-dasharray="5 4" marker-end="url(#lv)"/>`;
+    }
+    const tx = pos === 'e' ? x(a) + nw - 2 : x(a) + nw / 2, ty = pos === 'a' ? y(a) - 6 : y(a) + nh + 17;
+    g += `<text x="${tx}" y="${ty}" text-anchor="${pos === 'e' ? 'end' : 'middle'}" font-size="11.5" font-weight="600" fill="#9c0f0d">↺ ${esc(lab)}</text>`;
+  });
+  for (let n = 1; n <= 12; n++) {
+    const m = modeOf(n), [, lines] = LSTEP[n], cx = x(n) + nw / 2, cy = y(n);
+    g += `<g class="lnode${LANE.cur === n ? ' on' : ''}" data-n="${n}"><rect x="${x(n)}" y="${cy}" width="${nw}" height="${nh}" rx="0" fill="${LCOL[m]}" stroke="#fff" stroke-width="1.5"/>
+      ${m === 'parallel' ? `<rect x="${x(n)}" y="${cy + nh - 9}" width="${nw}" height="9" fill="#6a45f0"/><text x="${cx}" y="${cy + nh + 0}" font-size="0"></text>` : ''}
+      <text x="${x(n) + 6}" y="${cy + 14}" font-size="11" font-weight="700" fill="#fff">${n}</text>
+      ${lines.map((ln, i) => `<text x="${cx}" y="${cy + (lines.length === 1 ? 32 : 26 + i * 13)}" text-anchor="middle" font-size="11.5" font-weight="600" fill="#fff">${esc(ln)}</text>`).join('')}</g>`;
+  }
+  $('#s_flow').innerHTML = `<svg viewBox="0 0 ${W} ${top + LANES.length * lh + 8}" role="img" aria-label="Prozessfluss in Schwimmbahnen">${g}</svg>`;
+  $('#s_legend').innerHTML = ['sap', 'parallel', 'stegarc', 'app'].map(m => `<span><i class="m-${m}"></i>${MODE_LABEL[m]}</span>`).join('') + '<span><i style="background:none;border-top:2px dashed #dd181e;height:0"></i>Variante</span>';
+  $('#s_lanephase').innerHTML = Object.entries(t.phases).map(([k, p]) => `<button data-p="${k}" class="stegarc" aria-pressed="${k === LANE.phase}">${esc(p.label)}</button>`).join('');
+  laneNote();
+}
+function laneNote() {
+  const n = LANE.cur, ph = LANE.t.phases[LANE.phase];
+  if (!n) { $('#s_note').innerHTML = `<b>${esc(ph ? ph.label + ' · ' + ph.when : '')}:</b> ${esc(ph ? ph.text : '')} Auf einen Schritt klicken für Details.`; return; }
+  const proc = META.steps[n - 1][2], m = proc === 'app' ? 'app' : laneModes()[proc];
+  const who = {sap: (proc === 'app' ? '' : META.processes[proc].legacy) + ' führt, STEGARC ist die Oberfläche', parallel: 'Parallelbetrieb: das Altsystem führt, STEGARC rechnet mit und gleicht ab', stegarc: proc === 'finanzen' ? 'SAP FI führt' : 'STEGARC führt', app: 'STEGARC App'}[m];
+  $('#s_note').innerHTML = `<b>${n}. ${esc(META.steps[n - 1][1])}</b> · ${esc(LANES[LSTEP[n][0]])} · ${esc(who)}<br>${esc(LSTEP[n][2])}`;
+}
+$('#s_flow').onclick = e => { const g = e.target.closest('.lnode'); if (!g) return; clearInterval(LANE.timer); LANE.cur = +g.dataset.n; renderLanes(); };
+$('#s_lanephase').onclick = e => { const b = e.target.closest('button'); if (!b) return; LANE.phase = b.dataset.p; renderLanes(); };
+$('#s_play').onclick = () => { clearInterval(LANE.timer); LANE.cur = 1; renderLanes();
+  LANE.timer = setInterval(() => { if (LANE.cur >= 12) { clearInterval(LANE.timer); return; } LANE.cur++; renderLanes(); }, matchMedia('(prefers-reduced-motion:reduce)').matches ? 600 : 1700); };
+
+/* ---------- SAP-Übergang ---------- */
+function archSVG() {
+  const box = (x, y, w, h, fill, title, lines, tc = '#fff') => `<rect x="${x}" y="${y}" width="${w}" height="${h}" fill="${fill}"/><text x="${x + 14}" y="${y + 24}" font-size="16" font-weight="700" fill="${tc}">${esc(title)}</text>`
+    + lines.map((l, i) => `<text x="${x + 14}" y="${y + 48 + i * 19}" font-size="13" fill="${tc}">${esc(l)}</text>`).join('');
+  const ln = (d, c = '#6a45f0') => `<path d="${d}" fill="none" stroke="${c}" stroke-width="3" class="flowln" marker-end="url(#ua)"/>`;
+  return `<defs><marker id="ua" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="6" markerHeight="6" orient="auto"><path d="M0 0L10 5L0 10z" fill="#6a45f0"/></marker>
+     <marker id="ub" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="6" markerHeight="6" orient="auto"><path d="M0 0L10 5L0 10z" fill="#3a5f8f"/></marker></defs>`
+    + box(10, 20, 230, 300, '#3a5f8f', 'SAP S/4HANA', ['Vertrieb (SD)', 'S/4HANA Service', 'Material (MM)', 'Finanzen (FI)', 'Customizing', 'Z-Programme', 'Änderungsbelege', 'Belegfluss', '', 'führt im Übergang'])
+    + box(300, 20, 230, 300, '#f2f2f2', 'Extraktoren', ['CDS-Views über ODP', 'SLT-Replikation', 'Customizing-Leser', 'Code-Analyse der Z-Programme', 'Process Mining aus', 'Änderungsbelegen', '', 'lesen nur, ändern nichts'], '#282828')
+    + box(590, 20, 230, 300, '#29b5e8', 'Data Lake (Snowflake)', ['Belege und Stammdaten', 'mit Historie', 'Konfiguration als Daten', 'Code und Verwendung', 'Ereignisprotokolle', '', 'gehört Minol'])
+    + box(880, 20, 300, 140, '#f5f3ff', 'Minol-Wissensmodell', ['Prozesse und Varianten', 'Abhängigkeiten zwischen Belegen', 'Regeln aus Konfiguration und Code'], '#282828')
+    + box(880, 180, 300, 140, '#6a45f0', 'STEGARC', ['Engine übernimmt Prozess für Prozess', 'Minol-KI und Agenten', 'Arbeitsplatz und Servicepartner-App'])
+    + ln('M240 120 H296') + ln('M530 120 H586') + ln('M820 90 H876') + `<path d="M1030 160 V176" stroke="#6a45f0" stroke-width="3" fill="none" class="flowln" marker-end="url(#ua)"/>`
+    + `<path d="M1030 320 V380 H125 V324" fill="none" stroke="#3a5f8f" stroke-width="3" class="flowln" marker-end="url(#ub)"/>`
+    + `<text x="580" y="404" text-anchor="middle" font-size="14" font-weight="600" fill="#3a5f8f">STEGARC steuert SAP im Übergang: Aufträge anlegen, Rückmeldungen buchen, Rechnungen auslösen (OData-APIs, BAPI, IDoc)</text>`;
+}
+async function loadUebergang() {
+  const o = await api('/api/sapwissen');
+  $('#u_arch').innerHTML = archSVG();
+  const lead = o.processes.filter(p => p.mode !== 'stegarc' && p.process !== 'finanzen').length;
+  $('#u_kpis').innerHTML = [[o.mapped + ' von ' + o.total, 'Prozessen vollständig kartiert'], [lead, 'Prozesse, in denen STEGARC SAP noch steuert'],
+    [o.processes.reduce((s, p) => s + p.z.length, 0), 'Z-Objekte in der Analyse'], [o.extractors.length, 'Extraktoren']].map(([v, l]) => `<div><b>${esc(v)}</b><span>${esc(l)}</span></div>`).join('');
+  const li = a => a.map(x => `<div>${esc(x)}</div>`).join('');
+  $('#u_tab').innerHTML = '<tr><th>Prozess</th><th>Führt heute</th><th>Belege und Stammdaten</th><th>Konfiguration</th><th>Z-Objekte</th><th>Extraktion</th><th>STEGARC steuert SAP über</th><th>Wissensstand</th></tr>'
+    + o.processes.map(p => `<tr><td><b>${esc(p.label)}</b>${p.depends_on ? `<div class="small muted">hängt an: ${esc(o.processes.find(x => x.process === p.depends_on).label)}</div>` : ''}${p.deps.map(d => `<div class="small muted">${esc(d)}</div>`).join('')}</td>
+      <td><span class="sys m-${p.mode}" style="color:#fff;padding:2px 8px;display:inline-block">${esc(MODE_LABEL[p.mode])}</span></td><td class="small">${li(p.objects)}</td><td class="small">${li(p.config)}</td><td class="small"><code>${p.z.map(esc).join('<br>') || '–'}</code></td>
+      <td class="small">${li(p.extract)}</td><td class="small">${esc(p.control)}</td>
+      <td style="min-width:150px"><div class="stg4">${[1, 2, 3].map(i => `<i class="${p.stage >= i ? 'on' : ''}"></i>`).join('')}</div><div class="small">${esc(p.stage_label)}</div>
+      ${p.warn ? '<div class="small" style="color:#dd181e">STEGARC führt, Wissen noch nicht vollständig</div>' : ''}${p.stage < 3 ? `<button class="stegarc" data-x="${p.process}" style="margin-top:6px">Nächster Schritt</button>` : ''}</td></tr>`).join('');
+}
+$('#u_tab').onclick = async e => { const b = e.target.closest('button[data-x]'); if (!b) return; await api('/api/sapwissen/' + b.dataset.x, {}); loadUebergang(); };
 
 (async () => {
   try { await STEGARC.ready; await refreshMeta(); $('#status').textContent = `${META.sap}${STEGARC.browserMode ? ' · Engine im Browser' : ''}`; show(); calcBC(); }

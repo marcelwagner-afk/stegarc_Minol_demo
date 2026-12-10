@@ -228,3 +228,12 @@ def test_agents():
     assert s == 200 and len(o["agents"]) == 8
     assert all(a["pay"] == 0 for a in o["agents"])
     assert {a["id"] for a in o["agents"] if a["book"]} == {"gutschrift", "zahlung"}
+
+
+def test_sapwissen():
+    from app import api
+    s, o = api.dispatch("GET", "/api/sapwissen", {})
+    assert s == 200 and o["total"] == 9 and o["mapped"] == 0
+    for _ in range(4):
+        s, o = api.dispatch("POST", "/api/sapwissen/faktura", {}, {})
+    assert next(p for p in o["processes"] if p["process"] == "faktura")["stage"] == 3 and o["mapped"] == 1

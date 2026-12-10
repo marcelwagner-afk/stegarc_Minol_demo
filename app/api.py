@@ -7,7 +7,7 @@ import json
 import re
 from datetime import timedelta
 
-from . import agents, db, llm, monitor, transition as tr, wissen, workflow as wf, zcode
+from . import agents, db, llm, monitor, sapwissen, transition as tr, wissen, workflow as wf, zcode
 from .cases import CASES, BILLING
 from .sap import adapter
 
@@ -475,6 +475,17 @@ def wissen_info(con, query, **_):
 @route("GET", "/api/agents")
 def agents_info(con, **_):
     return agents.overview(con)
+
+
+@route("GET", "/api/sapwissen")
+def sapwissen_info(con, **_):
+    return sapwissen.overview(con)
+
+
+@route("POST", "/api/sapwissen/{process}")
+def sapwissen_step(con, process, **_):
+    sapwissen.advance(con, process)
+    return sapwissen.overview(con)
 
 
 @route("GET", "/api/zcode/sample")

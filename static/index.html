@@ -107,6 +107,9 @@ details summary{cursor:pointer;font-weight:700}
 .form label.check{display:flex;align-items:center;gap:8px;grid-column:1/-1;font-weight:600}.form label.check input{width:auto;margin:0}
 .kiflow{display:flex;gap:10px;align-items:stretch}.kicol{flex:1;min-width:0;background:#f4f4f4;padding:14px}.kicol.stg{background:#f5f3ff;border-top:4px solid #6a45f0}.kicol h4{margin:0 0 6px}.kiarrow{align-self:center;color:#6a45f0;font-size:22px}.kinum{font-size:28px;font-weight:700;color:#6a45f0;margin-top:8px}.ksrc{display:flex;justify-content:space-between;border-bottom:1px solid #e3e3e3;padding:5px 0;font-size:14px}.khit{border-left:3px solid #e3e3e3;padding:6px 10px;margin-top:8px;font-size:14px}@media(max-width:900px){.kiflow{flex-direction:column}.kiarrow{transform:rotate(90deg)}}
 .waves{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:12px}.waves>div{border-top:4px solid #6a45f0;background:#f5f3ff;padding:12px 14px;min-width:0}.waves b{display:block}.dot1{color:#1f7a4d;font-weight:700}.dot0{color:#b0b0b0}.rule{border-bottom:1px solid #e3e3e3;padding:7px 0;font-size:14px}@media(max-width:700px){.waves{grid-template-columns:1fr}}
+#s_flow svg{display:block;min-width:1100px;width:100%;height:auto}.lnode{cursor:pointer}.lnode rect{transition:stroke-width .2s}.lnode.on rect{stroke:#dd181e;stroke-width:4}.lanenote{margin-top:10px;border-left:4px solid #6a45f0;background:#f5f3ff;padding:10px 14px;font-size:15px;min-height:3.2em}
+.flowln{stroke-dasharray:6 8;animation:flowdash 1.2s linear infinite}@keyframes flowdash{to{stroke-dashoffset:-28}}@media(prefers-reduced-motion:reduce){.flowln{animation:none}}
+.stg4{display:flex;gap:3px}.stg4 i{flex:1;height:8px;background:#e3e3e3}.stg4 i.on{background:#6a45f0}
 </style></head>
 <body>
 <div class="stgbar pad"><span class="stglogo">STEGARC</span><span>Ihr eigenes ERP · Experience Layer</span><span class="ten">Mandant: Brunata Minol</span><span class="sp"></span><span id="clock"></span><span id="status"></span></div>
@@ -115,7 +118,7 @@ details summary{cursor:pointer;font-weight:700}
   <div class="brand"><img src="logo.svg" alt="Brunata Minol"><span>Vertrieb, Montage, Service, Abrechnung</span></div>
   <label>Rolle<select id="role"><option value="dispo">Disposition und Innendienst</option><option value="service">Kundenservice und Vertrieb</option><option value="lead">Leitung IT und Prozesse</option></select></label>
  </div>
- <nav id="nav"><a href="#start">Was ist STEGARC?</a><a href="#cases">Business Cases</a><a href="#arbeitsplatz">Inbox</a><a href="#board">Prozessboard</a><a href="#finanzen">Rechnung und Zahlung</a><a href="#abloesung">Ablöse-Cockpit</a><a href="#monitor">Betrieb und Sicherheit</a><a href="#ki">Minol-KI</a><a href="#protokoll">Protokoll</a><a href="#business">Kosten 10 Jahre</a><a href="#zcode">Z-Code</a><a href="#stamm">Stammdaten</a><a href="mobile.html" target="_blank" rel="noopener">Servicepartner-App</a></nav>
+ <nav id="nav"><a href="#start">Was ist STEGARC?</a><a href="#cases">Business Cases</a><a href="#arbeitsplatz">Inbox</a><a href="#board">Prozessboard</a><a href="#finanzen">Rechnung und Zahlung</a><a href="#abloesung">Ablöse-Cockpit</a><a href="#uebergang">SAP-Übergang</a><a href="#monitor">Betrieb und Sicherheit</a><a href="#ki">Minol-KI</a><a href="#protokoll">Protokoll</a><a href="#business">Kosten 10 Jahre</a><a href="#zcode">Z-Code</a><a href="#stamm">Stammdaten</a><a href="mobile.html" target="_blank" rel="noopener">Servicepartner-App</a></nav>
 </header>
 <main class="pad">
 <div id="engine-status" hidden></div>
@@ -152,9 +155,12 @@ details summary{cursor:pointer;font-weight:700}
   <div class="systems" id="s_systems"></div>
  </div>
  <div class="legend"><span><i class="m-stegarc"></i>live in dieser Demo</span><span><i class="m-sap"></i>simuliert</span><span><i class="m-portal"></i>als Quelle gezeigt</span></div>
- <h2 class="sec">So läuft ein neuer Auftrag gerade, von der Anfrage bis zum Geldeingang</h2>
- <div class="scroll"><div class="flow" id="s_flow"></div></div>
+ <h2 class="sec">So läuft ein Minol-Auftrag, von der Anfrage bis zum Geldeingang</h2>
+ <p class="muted" style="max-width:75ch;margin-top:-6px">Jede Zeile ist ein Bereich bei Minol, jedes Kästchen ein Schritt. Die Farbe zeigt, welches System den Schritt führt. Gestrichelt sind die Varianten, die in der Praxis vorkommen. Szenario wählen oder einen Auftrag abspielen.</p>
+ <div class="row" style="margin-bottom:10px"><div class="seg" id="s_lanephase"></div><button class="pri" id="s_play">Auftrag abspielen</button></div>
+ <div class="scroll"><div id="s_flow"></div></div>
  <div class="legend" id="s_legend"></div>
+ <div class="lanenote" id="s_note"></div>
  <div class="split2" style="margin-top:26px">
   <div class="panel"><h3 style="margin-bottom:8px">Demo-Ablauf für den Termin</h3>
    <ol class="guide"><li><b>Business Cases:</b> Szenario „Heute“ laden, Funkumrüstung Musterweg 12: Angebot, Annahme. Das Z-Programm setzt den Servicepartner, die Funkprüfung scheitert vor Ort am fehlenden Gateway.</li>
@@ -269,6 +275,15 @@ details summary{cursor:pointer;font-weight:700}
  <p class="small" style="margin-top:10px"><b>Je Agent:</b> zwei Wochen Schattenbetrieb (der Agent schlägt nur vor, der Mensch arbeitet wie bisher), dann Vorschlag mit Freigabe (die Freigabequote wird gemessen), zuletzt Buchen nach Regel, nur für Gutschrift und Zahlungsabgleich und nur bei stabiler Regel. Eine Welle startet erst, wenn die vorherige stabil läuft.</p>
  <p class="small muted">Warum Kennzahlen vor dem Start: Nur 17 % der befragten CFOs großer deutscher Unternehmen berichten von nachweisbarem KI-Nutzen (Deloitte CFO Survey Herbst 2026). Gartner erwartet, dass über 40 % der Projekte mit agentischer KI bis Ende 2027 abgebrochen werden.</p>
  <p class="small muted" style="margin-top:18px">In der Demo ist die Wissensbasis klein und die Antworten kommen ohne Sprachmodell direkt aus dem besten Treffer. Einträge mit „Beispiel“ stehen für Interviews mit erfahrenen Mitarbeitenden. Mit angebundenem Modell (lokal über Ollama oder per API) formuliert es die Antwort aus denselben Treffern.</p>
+</section>
+
+<section id="v-uebergang" hidden>
+ <div class="lead2"><h2>SAP im Übergang steuern und das Wissen Schritt für Schritt herausziehen</h2><p class="muted">Solange SAP einen Prozess führt, steuert STEGARC SAP über seine Schnittstellen: Aufträge anlegen, Rückmeldungen buchen, Rechnungen auslösen. Parallel ziehen Extraktoren das Wissen aus SAP in einen Data Lake: Belege, Stammdaten, Konfiguration, Z-Programme und die tatsächlichen Abläufe. Daraus entsteht das Minol-Wissensmodell, auf dem STEGARC und die Minol-KI arbeiten. Ein Prozess wechselt sinnvollerweise erst, wenn sein Wissen vollständig kartiert ist; sonst warnt die Übersicht.</p></div>
+ <div class="panel" style="padding:10px"><svg id="u_arch" viewBox="0 0 1200 430" style="width:100%;height:auto" role="img" aria-label="Wissensfluss von SAP über Extraktoren und Data Lake zu STEGARC"></svg></div>
+ <div class="kpis" id="u_kpis" style="margin:18px 0"></div>
+ <h3 style="margin-bottom:8px">Wissen je Prozess: was in SAP steckt und wie es herauskommt</h3>
+ <div class="scroll"><table id="u_tab"></table></div>
+ <p class="small muted" style="margin-top:10px">SAP-Objekte sind Standard in S/4HANA; Z-Objekte sind Beispielnamen. Die Extraktion ist in der Demo simuliert: „Nächster Schritt“ zeigt den Weg von „nicht begonnen“ über „Struktur gelesen“ und „Daten im Data Lake“ bis „Prozesswissen kartiert“. Die Belege der Demo-Aufträge stehen als Snowflake-Export unter Betrieb und Sicherheit.</p>
 </section>
 
 <section id="v-protokoll" hidden>
