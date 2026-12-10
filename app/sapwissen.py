@@ -81,7 +81,7 @@ REFS = {
     "finanzen": [("SAP S/4HANA Finance Customizing", 289, "Mahnverfahren"), (F, 315, "Zahlprogramm"), ("SAP S/4HANA Finance", 193, "Universal Journal")],
 }
 TRANSITION_REFS = [("Migration auf SAP S/4HANA", 338, "Simplification Items"), ("Migration auf SAP S/4HANA", 329, "Custom Code beim Umstieg"),
-                   ("Migration auf SAP S/4HANA", 211, "Datenmigration"), ("Upgrade von SAP-Systemen", 91, "SLT")]
+                   ("Migration auf SAP S/4HANA", 211, "Datenmigration")]
 
 
 def _ref(r):
