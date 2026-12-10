@@ -107,7 +107,7 @@ def processes(con):
             left = (FUNK_DEADLINE - t).days
             if left < 30:
                 alert("hoch" if left < 10 else "mittel", "Funkpflicht 31.12.2026",
-                      f"{o['id']} steht in Schritt {o['step']} ({STEP_NAME[o['step']]}), noch {left} Tage", o["id"])
+                      f"{o['id']} steht in Schritt {o['step']} ({STEP_NAME[o['step']]}), " + (f"noch {left} Tage" if left >= 0 else f"Frist seit {-left} Tagen überschritten"), o["id"])
         if o["step"] == 4:
             alert("mittel", "Prüfung offen", f"{o['id']}: {o['status']}", o["id"])
         if o["step"] == 9 and (o["status"] or "").startswith("Nacharbeit"):

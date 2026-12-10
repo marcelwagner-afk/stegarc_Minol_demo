@@ -1,7 +1,8 @@
 {
 const $ = s => document.querySelector(s);
 const esc = v => String(v ?? '').replace(/[&<>"']/g, c => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
-const ROLE_NAME = {dispo: 'Disposition', service: 'Kundenservice', lead: 'Leitung'};
+const ROLE_NAME = {gf: 'Geschäftsführung', service: 'Kundenservice', dispo: 'Disposition', finanzen: 'Finanzen', lead: 'Leitung'};
+const WL_ROLE = {gf: 'lead', service: 'service', dispo: 'dispo', finanzen: 'service', lead: 'lead'};
 let META = null, role = 'dispo', sel = null;
 try { role = localStorage.getItem('minol_role') || 'dispo'; } catch {}
 
@@ -19,19 +20,23 @@ const MODE_LABEL = {sap: 'Altsystem führt', parallel: 'Parallelbetrieb', stegar
 const UNIT_LABEL = {offen: 'offen', erledigt: 'erledigt', folgetermin: 'nicht angetroffen', verweigert: 'verweigert', nicht_montierbar: 'nicht montierbar'};
 
 /* ---------- Routing ---------- */
-const views = ['start', 'cases', 'arbeitsplatz', 'board', 'finanzen', 'abloesung', 'uebergang', 'monitor', 'ki', 'protokoll', 'business', 'zcode', 'stamm'];
-const loaders = {start: loadStart, cases: loadCases, arbeitsplatz: loadWork, board: loadBoard, finanzen: loadFin, abloesung: loadTransition, uebergang: loadUebergang,
+const views = ['cockpit', 'start', 'cases', 'arbeitsplatz', 'board', 'finanzen', 'abloesung', 'uebergang', 'monitor', 'ki', 'protokoll', 'business', 'zcode', 'stamm'];
+const loaders = {cockpit: loadCockpit, start: loadStart, cases: loadCases, arbeitsplatz: loadWork, board: loadBoard, finanzen: loadFin, abloesung: loadTransition, uebergang: loadUebergang,
   monitor: loadMonitor, ki: loadKI, protokoll: loadLedger, business: calcBC, zcode: async () => {}, stamm: loadStamm};
-function current() { const h = location.hash.slice(1); return views.includes(h) ? h : 'start'; }
+function current() { const h = location.hash.slice(1); return views.includes(h) ? h : 'cockpit'; }
 function show() {
   const v = current();
   views.forEach(x => $('#v-' + x).hidden = x !== v);
   document.querySelectorAll('#nav a').forEach(a => a.getAttribute('href') === '#' + v ? a.setAttribute('aria-current', 'page') : a.removeAttribute('aria-current'));
+  const a = document.querySelector(`#nav a[href="#${v}"]`); $('#crumb').textContent = a ? a.textContent.replace(' ↗', '') : v;
+  $('#side').classList.remove('open'); window.scrollTo(0, 0);
   loaders[v]().catch(e => console.error(e));
 }
 addEventListener('hashchange', show);
 $('#role').value = role;
-$('#role').onchange = e => { role = e.target.value; try { localStorage.setItem('minol_role', role); } catch {} sel = null; loadWork(); };
+if (!ROLE_NAME[role]) role = 'dispo';
+$('#role').value = role;
+$('#role').onchange = e => { role = e.target.value; try { localStorage.setItem('minol_role', role); } catch {} sel = null; roleBadge(); const v = current(); loaders[v]().catch(console.error); };
 const open = id => { sel = {type: 'order', id}; location.hash === '#arbeitsplatz' ? loadWork() : location.hash = 'arbeitsplatz'; };
 async function refreshMeta() { META = await api('/api/meta'); $('#clock').textContent = 'Demo-Datum ' + fdate(META.today) + (META.clock_offset ? ` (+${META.clock_offset} Tage)` : ''); }
 
@@ -113,7 +118,7 @@ $('#pform').onsubmit = async e => {
 /* ---------- Inbox ---------- */
 async function loadWork() {
   phaseBar();
-  const [k, wl] = await Promise.all([api('/api/kpis'), api('/api/worklist?role=' + role)]);
+  const [k, wl] = await Promise.all([api('/api/kpis'), api('/api/worklist?role=' + WL_ROLE[role])]);
   $('#kpis').innerHTML = [['Aufträge offen', k.open], ['Entscheidung nötig', k.decisions], ['dringend', k.urgent], ['Abgeschlossen', k.done], ['Offene Posten', eur(k.open_items)]]
     .map(([l, v]) => `<div><b>${esc(v)}</b><span>${esc(l)}</span></div>`).join('');
   $('#worklist').innerHTML = wl.length ? wl.map(w => `<button class="item" data-t="${w.type}" data-id="${esc(w.id)}" aria-pressed="${!!sel && sel.id === w.id}">
@@ -537,6 +542,124 @@ async function loadUebergang() {
       ${p.warn ? '<div class="small" style="color:#dd181e">STEGARC führt, Wissen noch nicht vollständig</div>' : ''}${p.stage < 3 ? `<button class="stegarc" data-x="${p.process}" style="margin-top:6px">Nächster Schritt</button>` : ''}</td></tr>`).join('');
 }
 $('#u_tab').onclick = async e => { const b = e.target.closest('button[data-x]'); if (!b) return; await api('/api/sapwissen/' + b.dataset.x, {}); loadUebergang(); };
+
+/* ---------- App-Hülle: Icons, Menü, Suche ---------- */
+const ICONS = {grid: '<rect x="3" y="3" width="7" height="9" rx="1.5"/><rect x="14" y="3" width="7" height="5" rx="1.5"/><rect x="14" y="12" width="7" height="9" rx="1.5"/><rect x="3" y="16" width="7" height="5" rx="1.5"/>',
+  inbox: '<path d="M3 13h5l2 3h4l2-3h5"/><path d="M5 5h14l2 8v6H3v-6z"/>', board: '<rect x="3" y="4" width="5" height="16" rx="1.5"/><rect x="10" y="4" width="5" height="10" rx="1.5"/><rect x="17" y="4" width="4" height="13" rx="1.5"/>',
+  euro: '<path d="M17 6.5A7 7 0 1 0 17 17.5"/><path d="M4 10h10M4 14h10"/>', play: '<circle cx="12" cy="12" r="9"/><path d="M10 8.5l5 3.5-5 3.5z"/>',
+  spark: '<path d="M12 3l2 5 5 2-5 2-2 5-2-5-5-2 5-2z"/><path d="M19 15l.8 2 2 .8-2 .8-.8 2-.8-2-2-.8 2-.8z"/>', pulse: '<path d="M3 12h4l3-7 4 14 3-7h4"/>',
+  list: '<path d="M8 6h13M8 12h13M8 18h13"/><circle cx="4" cy="6" r="1"/><circle cx="4" cy="12" r="1"/><circle cx="4" cy="18" r="1"/>',
+  switch: '<path d="M4 7h13l-3-3M20 17H7l3 3"/>', db: '<ellipse cx="12" cy="5.5" rx="8" ry="2.5"/><path d="M4 5.5v13c0 1.4 3.6 2.5 8 2.5s8-1.1 8-2.5v-13M4 12c0 1.4 3.6 2.5 8 2.5s8-1.1 8-2.5"/>',
+  code: '<path d="M8 7l-5 5 5 5M16 7l5 5-5 5"/>', chart: '<path d="M4 20V10M10 20V4M16 20v-7M22 20H2"/>', info: '<circle cx="12" cy="12" r="9"/><path d="M12 11v6M12 7.5v.5"/>',
+  stack: '<path d="M12 3l9 5-9 5-9-5z"/><path d="M3 13l9 5 9-5"/>', phone: '<rect x="7" y="2.5" width="10" height="19" rx="2.5"/><path d="M11 18h2"/>'};
+document.querySelectorAll('#nav a[data-i]').forEach(a => a.insertAdjacentHTML('afterbegin', `<svg viewBox="0 0 24 24" aria-hidden="true">${ICONS[a.dataset.i] || ''}</svg>`));
+$('#menuBtn').onclick = () => $('#side').classList.toggle('open');
+function roleBadge() { $('#ravatar').textContent = {gf: 'GF', service: 'VK', dispo: 'DI', finanzen: 'FI', lead: 'IT'}[role] || 'DI'; }
+roleBadge();
+let GQ = null;
+$('#gq').oninput = async e => {
+  const q = e.target.value.trim().toLowerCase(); if (q.length < 2) { $('#gres').hidden = true; return; }
+  GQ = GQ || await api('/api/orders');
+  const hits = GQ.filter(o => [o.id, o.customer, o.street, o.city, o.case_type, o.status].join(' ').toLowerCase().includes(q)).slice(0, 8);
+  $('#gres').innerHTML = hits.length ? hits.map(o => `<button data-o="${esc(o.id)}"><b>${esc(o.id)}</b> ${esc(o.street || '')}, ${esc(o.city || '')}<br><small>${esc(o.customer || '')} · Schritt ${o.step}: ${esc(o.status)}</small></button>`).join('') : '<div class="small muted" style="padding:8px">Kein Auftrag gefunden</div>';
+  $('#gres').hidden = false;
+};
+$('#gq').onblur = () => setTimeout(() => { $('#gres').hidden = true; }, 200);
+$('#gres').onclick = e => { const b = e.target.closest('button[data-o]'); if (!b) return; $('#gq').value = ''; $('#gres').hidden = true; open(b.dataset.o); };
+
+/* ---------- Cockpit je Rolle ---------- */
+const ROLES = {
+  gf: {hello: 'Geschäftsführung', sub: 'Wie läuft das Geschäft, wo hakt es, und was bringt STEGARC?', primary: ['#business', 'Kosten über zehn Jahre']},
+  service: {hello: 'Vertrieb und Kundenservice', sub: 'Anfragen, Angebote und Kundenanliegen auf einen Blick.', primary: ['#cases', 'Neue Anfrage anlegen']},
+  dispo: {hello: 'Disposition und Innendienst', sub: 'Was heute entschieden, geplant und nachgefasst werden muss.', primary: ['#board', 'Zum Prozessboard']},
+  finanzen: {hello: 'Finanzen', sub: 'Rechnungen, Zahlungseingang und Mahnwesen.', primary: ['#finanzen', 'Rechnung und Zahlung']},
+  lead: {hello: 'IT und Transformation', sub: 'Welche Prozesse STEGARC führt, was SAP noch macht und wie der Betrieb läuft.', primary: ['#abloesung', 'Zum Ablöse-Cockpit']},
+};
+const eur0 = v => (+v || 0).toLocaleString('de-DE', {style: 'currency', currency: 'EUR', maximumFractionDigits: 0});
+const tile = (label, value, hint, tone, href) => `<a class="tile ${tone || ''}" href="${href || '#cockpit'}"><span class="bar"></span><div class="tl">${esc(label)}</div><div class="tv">${esc(value)}</div><div class="th">${esc(hint || '')}</div></a>`;
+const hbars = (rows, max) => { max = max || Math.max(1, ...rows.map(r => r.v)); return rows.map(r => `<div class="hb"><span>${esc(r.l)}${r.s ? `<br><small class="muted">${esc(r.s)}</small>` : ''}</span><div class="tr"><i style="width:${Math.max(r.v ? 3 : 0, r.v / max * 100)}%;background:${r.c || 'var(--stg)'}"></i></div><span class="v">${esc(r.t ?? r.v)}</span></div>`).join(''); };
+const MODEC = {sap: '#3a5f8f', parallel: '#8b78d9', stegarc: '#6a45f0', app: '#8f74f5'};
+async function loadCockpit() {
+  const R = ROLES[role] || ROLES.dispo;
+  const [k, orders, wl, inv, t, mon, ag, cs, sw] = await Promise.all([api('/api/kpis'), api('/api/orders'), api('/api/worklist?role=' + WL_ROLE[role]), api('/api/invoices'),
+    api('/api/transition'), api('/api/monitor'), api('/api/agents'), api('/api/cases'), api('/api/sapwissen')]);
+  GQ = orders;
+  if (!orders.length && !loadCockpit.auto) { loadCockpit.auto = true; $('#c_sub').textContent = 'Beispieltag wird geladen …'; await api('/api/admin/demoday', {}); await refreshMeta(); return loadCockpit(); }
+  const h = new Date().getHours();
+  $('#c_hello').textContent = (h < 11 ? 'Guten Morgen' : h < 18 ? 'Guten Tag' : 'Guten Abend') + ', ' + R.hello;
+  const need = wl.filter(w => w.action_needed).length;
+  $('#c_sub').textContent = `${R.sub} ${need ? need + (need === 1 ? ' Vorgang wartet' : ' Vorgänge warten') + ' auf Sie.' : 'Nichts wartet auf Sie.'}`;
+  $('#c_primary').href = R.primary[0]; $('#c_primary').textContent = R.primary[1];
+  $('#c_demo').hidden = orders.length > 0;
+  const today = META.today.slice(0, 10), open = orders.filter(o => !o.done_at);
+  const openInv = inv.filter(i => i.status !== 'bezahlt'), overdue = openInv.filter(i => i.due && i.due.slice(0, 10) < today);
+  const sum = (a, f) => a.reduce((x, y) => x + f(y), 0);
+  const leads = cs.leads, partners = META.partners;
+  const T = {
+    gf: [tile('Aufträge in Arbeit', open.length, `${orders.length - open.length} abgeschlossen`, '', '#board'),
+      tile('Fakturiert', eur0(sum(inv, i => i.gross)), `${inv.length} Rechnungen`, 'good', '#finanzen'),
+      tile('Offene Posten', eur0(k.open_items), overdue.length ? `${overdue.length} überfällig` : 'nichts überfällig', overdue.length ? 'bad' : '', '#finanzen'),
+      tile('Prozesse auf STEGARC', Math.round(t.share_stegarc * 100) + ' %', `${t.processes.filter(p => p.mode === 'parallel').length} im Parallelbetrieb · ${t.phases[t.phase]?.label || 'individuell'}`, '', '#abloesung'),
+      tile('Z-Objekte abgelöst', `${t.z_retired.length} von ${t.z_total.length}`, 'Clean Core für das Upgrade', '', '#uebergang')],
+    service: [tile('Neue Anfragen', leads.filter(l => l.status === 'neu').length, 'aus Portal und Minol direct', 'warn', '#cases'),
+      tile('Offene Angebote', leads.filter(l => l.status === 'Angebot').length, 'warten auf Annahme per Link', '', '#cases'),
+      tile('Offene Tickets', wl.filter(w => w.type === 'ticket').length, 'Zendesk, im Arbeitsplatz', '', '#arbeitsplatz'),
+      tile('Aufträge in Arbeit', open.length, 'Status für Kundenanfragen', '', '#board')],
+    dispo: [tile('Entscheidungen offen', need, 'Prüfungen, Partner, Nacharbeit', need ? 'bad' : 'good', '#arbeitsplatz'),
+      tile('Zu planen', open.filter(o => o.step === 6).length, 'Partner und Termin', '', '#board'),
+      tile('Montage läuft', open.filter(o => o.step === 7).length, `${open.filter(o => (o.status || '').startsWith('Folgetermin')).length} mit Folgetermin`, open.some(o => (o.status || '').startsWith('Folgetermin')) ? 'warn' : '', '#board'),
+      tile('Erstbesuch erfolgreich', mon.process.kpi.first_visit_rate == null || !mon.process.kpi.done_orders ? '–' : Math.round(mon.process.kpi.first_visit_rate * 100) + ' %', mon.process.kpi.done_orders ? 'abgeschlossene Aufträge' : 'noch kein Auftrag abgeschlossen', '', '#monitor')],
+    finanzen: [tile('Offene Posten', eur0(sum(openInv, i => i.gross - i.paid)), `${openInv.length} Rechnungen`, '', '#finanzen'),
+      tile('Davon überfällig', eur0(sum(overdue, i => i.gross - i.paid)), `${overdue.length} Rechnungen`, overdue.length ? 'bad' : 'good', '#finanzen'),
+      tile('Im Mahnwesen', openInv.filter(i => i.dunning > 0).length, 'Mahnstufe 1 oder 2', openInv.some(i => i.dunning) ? 'warn' : '', '#finanzen'),
+      tile('Zahlungseingang', eur0(sum(inv, i => i.paid)), 'bisher eingegangen', 'good', '#finanzen')],
+    lead: [tile('Prozesse auf STEGARC', Math.round(t.share_stegarc * 100) + ' %', `${t.processes.filter(p => p.mode === 'parallel').length} im Parallelbetrieb · ${t.phases[t.phase]?.label || 'individuell'}`, '', '#abloesung'),
+      tile('SAP-Zugriffe je Auftrag', t.sap_calls_per_order ?? '–', 'sinkt mit jedem Prozess', '', '#protokoll'),
+      tile('Offene Abweichungen', k.open_diffs, 'aus dem Parallelbetrieb', k.open_diffs ? 'warn' : 'good', '#abloesung'),
+      tile('SAP-Wissen kartiert', `${sw.mapped} von ${sw.total}`, 'Prozesse im Data Lake', '', '#uebergang'),
+      tile('Hinweise im Betrieb', mon.process.alerts.length, 'Systeme und Prozesse', mon.process.alerts.length ? 'warn' : 'good', '#monitor')],
+  };
+  $('#c_tiles').innerHTML = (T[role] || T.dispo).join('');
+  // Aufgaben
+  let tasks = (role === 'gf' ? wl.filter(w => w.prio === 'dringend' || w.type === 'recon') : wl).slice(0, 6).map(w => ({id: w.id, type: w.type, t: w.title, s: w.sub, p: w.prio, need: w.action_needed}));
+  if (role === 'finanzen') tasks = openInv.sort((a, b) => (a.due || '').localeCompare(b.due || '')).slice(0, 7).map(i => ({id: i.order_id, type: 'order', t: `${i.id} · ${i.customer || ''}`,
+    s: `${eur(i.gross - i.paid)} offen · fällig ${fdate(i.due)}${i.dunning ? ' · Mahnstufe ' + i.dunning : ''}`, p: i.due && i.due.slice(0, 10) < today ? 'überfällig' : 'offen', need: !!(i.due && i.due.slice(0, 10) < today)}));
+  $('#c_tasks').innerHTML = tasks.length ? tasks.map(x => `<div class="task"><span class="dot ${x.p === 'dringend' || x.p === 'überfällig' ? 'd' : x.need ? 'e' : ''}"></span><div><b>${esc(x.t)}</b><small>${esc(x.s)}</small></div>
+      <button data-type="${esc(x.type)}" data-id="${esc(x.id)}">${x.need ? 'Bearbeiten' : 'Öffnen'}</button></div>`).join('')
+    : `<div class="emptyc">Keine offenen Vorgänge.${orders.length ? '' : ' Mit „Beispieltag laden“ füllen Sie das Cockpit mit laufenden Minol-Aufträgen.'}</div>`;
+  // Diagramm je Rolle
+  const byStep = META.steps.map(([n, title, proc]) => ({l: `${n}. ${title}`, v: open.filter(o => o.step === n).length, c: MODEC[proc === 'app' ? 'app' : t.processes.find(p => p.process === proc)?.mode || 'sap']}));
+  const CH = {
+    gf: ['Aufträge entlang des Prozesses', '#board', 'Prozessboard →', hbars(byStep)],
+    dispo: ['Auslastung der Servicepartner', '#stamm', 'Stammdaten →', hbars(partners.map(p => ({l: p.name, s: `${p.rwm_cert ? 'mit' : 'ohne'} DIN-14676-Fachkraft · Qualität ${Math.round(p.quality * 100)} %`, v: p.open_jobs, t: `${Math.round(p.open_jobs / p.capacity_week * 100)} %`, c: p.open_jobs / p.capacity_week > .85 ? 'var(--mag)' : 'var(--stg)'})), Math.max(...partners.map(p => p.capacity_week)))],
+    service: ['Vom Lead zum Auftrag', '#cases', 'Business Cases →', hbars([{l: 'Anfragen', v: leads.length}, {l: 'Angebote', v: leads.filter(l => l.quote).length}, {l: 'Aufträge', v: orders.length}, {l: 'Abgeschlossen', v: orders.length - open.length, c: 'var(--good)'}])],
+    finanzen: ['Offene Posten nach Fälligkeit', '#finanzen', 'Rechnung und Zahlung →', (() => { const age = i => Math.floor((new Date(today) - new Date((i.due || today).slice(0, 10))) / 864e5);
+      const b = [['noch nicht fällig', i => age(i) < 1, 'var(--good)'], ['1 bis 7 Tage', i => age(i) >= 1 && age(i) <= 7, '#f0a020'], ['8 bis 21 Tage', i => age(i) > 7 && age(i) <= 21, '#e06a1a'], ['über 21 Tage', i => age(i) > 21, 'var(--mag)']];
+      return hbars(b.map(([l, f, c]) => { const a = openInv.filter(f); return {l, s: `${a.length} Rechnungen`, v: sum(a, i => i.gross - i.paid), t: eur0(sum(a, i => i.gross - i.paid)), c}; })); })()],
+    lead: ['Wer führt welchen Prozess', '#abloesung', 'Ablöse-Cockpit →', hbars(t.processes.map(p => { const st = sw.processes.find(x => x.process === p.process);
+      return {l: p.label, s: `Wissen: ${st ? st.stage_label : '–'}`, v: {sap: 1, parallel: 2, stegarc: 3}[p.mode] || 1, t: MODE_LABEL[p.mode], c: MODEC[p.mode]}; }), 3)],
+  };
+  const [ct, cl, clt, chtml] = CH[role] || CH.dispo;
+  $('#c_charttitle').textContent = ct; $('#c_chartlink').href = cl; $('#c_chartlink').textContent = clt;
+  $('#c_chart').innerHTML = orders.length || role === 'lead' || role === 'dispo' ? chtml : '<div class="emptyc">Noch keine Aufträge.</div>';
+  // Mehrwert
+  const totalEv = sum(ag.agents, a => a.events), decisions = sum(ag.agents, a => a.decisions);
+  $('#c_value').innerHTML = [
+    [totalEv ? Math.round((1 - t.sap_calls / Math.max(1, totalEv)) * 100) + ' %' : '–', 'der Arbeitsschritte ohne Wechsel ins Altsystem', `${t.sap_calls} von ${totalEv} Schritten brauchten SAP oder Dynamics`],
+    [decisions, 'Vorschläge der Agenten zur Freigabe', 'Agenten bereiten vor, Menschen entscheiden'],
+    [`${t.z_retired.length}/${t.z_total.length}`, 'Z-Objekte durch lesbare Regeln ersetzt', 'jedes weniger macht das Upgrade leichter'],
+    ['~50 %', 'geringere Betriebskosten als RISE', 'Modell über 10 Jahre, Best bis Worst Case 49–54 %'],
+  ].map(([n, t1, t2]) => `<div class="vrow"><div class="vn">${esc(n)}</div><div class="vt">${esc(t1)}<small>${esc(t2)}</small></div></div>`).join('');
+  // Hinweise und Agenten
+  const fe = mon.process.alerts.slice(0, 4).map(a => `<div class="fi"><span class="fsev ${a.severity === 'hoch' ? 'hoch' : 'mittel'}">${esc(a.severity)}</span><b>${esc(a.title)}</b><br><span class="small muted">${esc(a.text)}</span></div>`)
+    .concat(ag.log.slice(0, 4).map(l => `<div class="fi"><span class="fsev agent">${esc(l.agent)}</span>${esc(l.text)}<br><span class="small muted">${esc(l.order || '')} · ${esc(l.status)}</span></div>`));
+  $('#c_feed').innerHTML = `<div class="feed">${fe.join('') || '<div class="emptyc">Alles ruhig.</div>'}</div>`;
+}
+$('#c_tasks').onclick = e => { const b = e.target.closest('button[data-id]'); if (!b) return;
+  if (b.dataset.type === 'order') return open(b.dataset.id);
+  sel = {type: b.dataset.type, id: b.dataset.id}; location.hash = 'arbeitsplatz'; };
+$('#c_demo').onclick = async () => { $('#c_demo').disabled = true; $('#c_demo').textContent = 'Beispieltag wird geladen …';
+  try { await api('/api/admin/demoday', {}); await refreshMeta(); GQ = null; await loadCockpit(); } finally { $('#c_demo').disabled = false; $('#c_demo').textContent = 'Beispieltag laden'; } };
 
 (async () => {
   try { await STEGARC.ready; await refreshMeta(); $('#status').textContent = `${META.sap}${STEGARC.browserMode ? ' · Engine im Browser' : ''}`; show(); calcBC(); }

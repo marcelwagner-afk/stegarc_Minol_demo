@@ -41,6 +41,9 @@ def dispatch(method, path, query=None, body=None, user="Anwender"):
     if method == "POST" and path == "/api/admin/reset":
         db.init(reset=True)
         return 200, {"reset": True}
+    if method == "POST" and path == "/api/admin/demoday":
+        from . import demo
+        return 200, demo.run(dispatch)
     for m, rx, fn in ROUTES:
         hit = rx.match(path)
         if hit and m == method:

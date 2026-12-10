@@ -26,6 +26,8 @@ Je Nutzeinheit erfasst der Servicepartner in der App: Geräte (Scan, Kamera oder
 
 - **Inbox** über alle Systeme mit Rollen, Vorgangsakte, Assistent
 - **Ablöse-Cockpit:** System of Record je Prozess (Altsystem, Parallelbetrieb, STEGARC), Abstimmung, Umschalten nur bei Differenz 0, Rückweg, fünf Szenarien. Faktura kann wechseln, SAP FI bleibt für Finanzen.
+- **Cockpit je Rolle (Startansicht):** Geschäftsführung, Vertrieb und Kundenservice, Disposition und Innendienst, Finanzen, IT und Transformation; Kennzahl-Kacheln, „Für Sie jetzt“, Diagramm je Rolle, Mehrwert mit STEGARC, Agenten und Hinweise; „Beispieltag“ füllt das Cockpit mit laufenden Vorgängen aus der echten Fachlogik
+- **App-Hülle:** Seitenleiste mit Bereichen, Suche über Aufträge, Rollenwechsel oben rechts, mobil mit Menü
 - **SAP-Übergang:** Wissensfluss SAP → Extraktoren (CDS/ODP, SLT, Customizing, Code-Analyse, Process Mining) → Data Lake (Snowflake) → Minol-Wissensmodell → STEGARC; STEGARC steuert SAP im Übergang; Wissensstand je Prozess mit SAP-Objekten, Konfiguration, Z-Objekten und Schnittstellen
 - **Prozessfluss:** Schwimmbahnen auf der Startseite (Bereiche × 12 Schritte), Farbe je führendem System und Szenario, Varianten, „Auftrag abspielen“
 - **Minol-KI:** eigene Wissensbasis mit Quelle, Fragefeld, optional mit Sprachmodell über Ollama oder API; acht KI-Agenten mit Rechte-Matrix (Lesen, Vorschlagen, Buchen nach Regel, Zahlen nie), Kennzahl je Agent, Live-Protokoll, sechs Regeln und Einführung in drei Wellen

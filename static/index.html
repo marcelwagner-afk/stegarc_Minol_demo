@@ -113,15 +113,46 @@ details summary{cursor:pointer;font-weight:700}
 .ulogic{border-bottom:1px solid #e3e3e3;padding:10px 0}.ulogic summary{cursor:pointer}
 </style></head>
 <body>
-<div class="stgbar pad"><span class="stglogo">STEGARC</span><span>Ihr eigenes ERP · Experience Layer</span><span class="ten">Mandant: Brunata Minol</span><span class="sp"></span><span id="clock"></span><span id="status"></span></div>
-<header class="pad">
- <div class="hrow">
-  <div class="brand"><img src="logo.svg" alt="Brunata Minol"><span>Vertrieb, Montage, Service, Abrechnung</span></div>
-  <label>Rolle<select id="role"><option value="dispo">Disposition und Innendienst</option><option value="service">Kundenservice und Vertrieb</option><option value="lead">Leitung IT und Prozesse</option></select></label>
- </div>
- <nav id="nav"><a href="#start">Was ist STEGARC?</a><a href="#cases">Business Cases</a><a href="#arbeitsplatz">Inbox</a><a href="#board">Prozessboard</a><a href="#finanzen">Rechnung und Zahlung</a><a href="#abloesung">Ablöse-Cockpit</a><a href="#uebergang">SAP-Übergang</a><a href="#monitor">Betrieb und Sicherheit</a><a href="#ki">Minol-KI</a><a href="#protokoll">Protokoll</a><a href="#business">Kosten 10 Jahre</a><a href="#zcode">Z-Code</a><a href="#stamm">Stammdaten</a><a href="mobile.html" target="_blank" rel="noopener">Servicepartner-App</a></nav>
+<div class="app">
+<aside class="side" id="side">
+ <div class="sbrand"><img src="logo.svg" alt="Brunata Minol"><span class="stgtag">auf STEGARC</span></div>
+ <nav id="nav" aria-label="Bereiche">
+  <a href="#cockpit" data-i="grid">Cockpit</a>
+  <div class="ngrp">Arbeiten</div>
+  <a href="#arbeitsplatz" data-i="inbox">Inbox</a><a href="#board" data-i="board">Prozessboard</a><a href="#finanzen" data-i="euro">Rechnung und Zahlung</a><a href="#cases" data-i="play">Business Cases</a>
+  <div class="ngrp">Steuerung und KI</div>
+  <a href="#ki" data-i="spark">Minol-KI und Agenten</a><a href="#monitor" data-i="pulse">Betrieb und Sicherheit</a><a href="#protokoll" data-i="list">Protokoll</a>
+  <div class="ngrp">Transformation</div>
+  <a href="#abloesung" data-i="switch">Ablöse-Cockpit</a><a href="#uebergang" data-i="db">SAP-Übergang</a><a href="#zcode" data-i="code">Z-Code</a><a href="#business" data-i="chart">Kosten 10 Jahre</a>
+  <div class="ngrp">Mehr</div>
+  <a href="#start" data-i="info">Über STEGARC</a><a href="#stamm" data-i="stack">Stammdaten</a><a href="mobile.html" target="_blank" rel="noopener" data-i="phone">Servicepartner-App ↗</a>
+ </nav>
+ <div class="sfoot"><b>STEGARC</b> · Ihr eigenes ERP<br><span id="status"></span></div>
+</aside>
+<div class="appmain">
+<header class="top">
+ <button class="menu" id="menuBtn" aria-label="Menü">☰</button>
+ <div class="crumb"><span class="muted">Brunata Minol /</span> <b id="crumb">Cockpit</b></div>
+ <div class="gsearch"><input id="gq" type="search" placeholder="Auftrag, Objekt oder Kunde suchen" autocomplete="off"><div id="gres" class="gres" hidden></div></div>
+ <span class="chipd" id="clock"></span>
+ <label class="rolesel"><span class="avatar" id="ravatar">DI</span><select id="role" aria-label="Rolle"><option value="gf">Geschäftsführung</option><option value="service">Vertrieb und Kundenservice</option><option value="dispo">Disposition und Innendienst</option><option value="finanzen">Finanzen</option><option value="lead">IT und Transformation</option></select></label>
 </header>
 <main class="pad">
+<section id="v-cockpit">
+ <div class="cohead"><div><h1 id="c_hello">Cockpit</h1><p id="c_sub" class="muted"></p></div><div class="row"><button id="c_demo">Beispieltag laden</button><a class="btn pri" id="c_primary" href="#arbeitsplatz">Zur Inbox</a></div></div>
+ <div class="ctiles" id="c_tiles"></div>
+ <div class="cgrid">
+  <div class="ccol">
+   <div class="card2"><div class="chd"><h3>Für Sie jetzt</h3><a href="#arbeitsplatz">Alle in der Inbox →</a></div><div id="c_tasks"></div></div>
+   <div class="card2"><div class="chd"><h3 id="c_charttitle"></h3><a id="c_chartlink" href="#board"></a></div><div id="c_chart"></div></div>
+  </div>
+  <div class="ccol">
+   <div class="card2 value"><div class="chd"><h3>Ihr Mehrwert mit STEGARC</h3></div><div id="c_value"></div></div>
+   <div class="card2"><div class="chd"><h3>Agenten und Hinweise</h3><a href="#ki">Minol-KI →</a></div><div id="c_feed"></div></div>
+  </div>
+ </div>
+</section>
+
 <div id="engine-status" hidden></div>
 
 <section id="v-start" hidden>
@@ -343,7 +374,8 @@ details summary{cursor:pointer;font-weight:700}
   <div class="row" style="margin-top:16px"><button id="s_reset">Demo zurücksetzen</button><span class="msg" id="s_msg"></span></div></div></div>
 </section>
 </main>
-<footer class="pad small muted" style="border-top:1px solid var(--line);padding-block:14px">Prototyp für Brunata Minol, erstellt von STEGARC. Kunden, Objekte, Servicepartner, Bestände und Preise sind Testdaten und Beispielwerte. Logo und Produktnamen: Brunata Minol, Quelle minol.de.</footer>
+<footer class="pad small muted" style="padding-block:14px">Prototyp für Brunata Minol, erstellt von STEGARC. Kunden, Objekte, Servicepartner, Bestände und Preise sind Testdaten und Beispielwerte. Logo und Produktnamen: Brunata Minol, Quelle minol.de.</footer>
+</div></div>
 <script src="engine.js"></script>
 <script src="app.js"></script>
 </body></html>
