@@ -7,7 +7,7 @@ import json
 import re
 from datetime import timedelta
 
-from . import db, llm, monitor, transition as tr, wissen, workflow as wf, zcode
+from . import agents, db, llm, monitor, transition as tr, wissen, workflow as wf, zcode
 from .cases import CASES, BILLING
 from .sap import adapter
 
@@ -470,6 +470,11 @@ def wissen_info(con, query, **_):
     if query.get("q"):
         return wissen.answer(query["q"])
     return wissen.overview(con)
+
+
+@route("GET", "/api/agents")
+def agents_info(con, **_):
+    return agents.overview(con)
 
 
 @route("GET", "/api/zcode/sample")

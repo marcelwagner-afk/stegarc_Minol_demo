@@ -106,6 +106,7 @@ details summary{cursor:pointer;font-weight:700}
 @media(max-width:900px){.split,.split2,.hero,.three{grid-template-columns:minmax(0,1fr)}.phases{grid-template-columns:repeat(2,minmax(0,1fr))}.lane{grid-template-columns:minmax(0,1fr)}}
 .form label.check{display:flex;align-items:center;gap:8px;grid-column:1/-1;font-weight:600}.form label.check input{width:auto;margin:0}
 .kiflow{display:flex;gap:10px;align-items:stretch}.kicol{flex:1;min-width:0;background:#f4f4f4;padding:14px}.kicol.stg{background:#f5f3ff;border-top:4px solid #6a45f0}.kicol h4{margin:0 0 6px}.kiarrow{align-self:center;color:#6a45f0;font-size:22px}.kinum{font-size:28px;font-weight:700;color:#6a45f0;margin-top:8px}.ksrc{display:flex;justify-content:space-between;border-bottom:1px solid #e3e3e3;padding:5px 0;font-size:14px}.khit{border-left:3px solid #e3e3e3;padding:6px 10px;margin-top:8px;font-size:14px}@media(max-width:900px){.kiflow{flex-direction:column}.kiarrow{transform:rotate(90deg)}}
+.waves{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:12px}.waves>div{border-top:4px solid #6a45f0;background:#f5f3ff;padding:12px 14px;min-width:0}.waves b{display:block}.dot1{color:#1f7a4d;font-weight:700}.dot0{color:#b0b0b0}.rule{border-bottom:1px solid #e3e3e3;padding:7px 0;font-size:14px}@media(max-width:700px){.waves{grid-template-columns:1fr}}
 </style></head>
 <body>
 <div class="stgbar pad"><span class="stglogo">STEGARC</span><span>Ihr eigenes ERP · Experience Layer</span><span class="ten">Mandant: Brunata Minol</span><span class="sp"></span><span id="clock"></span><span id="status"></span></div>
@@ -256,6 +257,17 @@ details summary{cursor:pointer;font-weight:700}
  <form class="row" id="k_form" onsubmit="return false" style="align-items:stretch"><input id="k_q" style="flex:1;min-width:0" placeholder="Zum Beispiel: Was tun, wenn der Mieter nicht da ist?"><button class="pri" id="k_go">Fragen</button></form>
  <div class="row small" id="k_examples" style="margin-top:8px"></div>
  <div id="k_out" style="margin-top:12px"></div>
+ <h2 class="sec" style="margin-top:36px">KI-Agenten im Prozess: Agenten bereiten vor, Menschen geben frei</h2>
+ <p class="muted" style="max-width:75ch">Acht Agenten begleiten den Weg von der Anfrage bis zum Zahlungseingang. Jeder hat eine klar umrissene Aufgabe, genau die Rechte, die er dafür braucht, und eine Kennzahl, die vor dem Start erhoben wird. Lesen und Vorschlagen ist die Regel, Buchen die Ausnahme nach freigegebener Regel, Zahlen darf kein Agent.</p>
+ <div class="scroll"><table id="a_tab"></table></div>
+ <div class="split2" style="margin-top:20px">
+  <div><h3 style="margin-bottom:8px">Agenten-Protokoll, live aus den Demo-Aufträgen</h3><div class="scroll"><table id="a_log"></table></div></div>
+  <div><h3 style="margin-bottom:8px">Sechs Regeln, die STEGARC durchsetzt</h3><div id="a_rules"></div></div>
+ </div>
+ <h3 style="margin:24px 0 8px">Einführung in drei Wellen über 90 Tage</h3>
+ <div class="waves" id="a_waves"></div>
+ <p class="small" style="margin-top:10px"><b>Je Agent:</b> zwei Wochen Schattenbetrieb (der Agent schlägt nur vor, der Mensch arbeitet wie bisher), dann Vorschlag mit Freigabe (die Freigabequote wird gemessen), zuletzt Buchen nach Regel, nur für Gutschrift und Zahlungsabgleich und nur bei stabiler Regel. Eine Welle startet erst, wenn die vorherige stabil läuft.</p>
+ <p class="small muted">Warum Kennzahlen vor dem Start: Nur 17 % der befragten CFOs großer deutscher Unternehmen berichten von nachweisbarem KI-Nutzen (Deloitte CFO Survey Herbst 2026). Gartner erwartet, dass über 40 % der Projekte mit agentischer KI bis Ende 2027 abgebrochen werden.</p>
  <p class="small muted" style="margin-top:18px">In der Demo ist die Wissensbasis klein und die Antworten kommen ohne Sprachmodell direkt aus dem besten Treffer. Einträge mit „Beispiel“ stehen für Interviews mit erfahrenen Mitarbeitenden. Mit angebundenem Modell (lokal über Ollama oder per API) formuliert es die Antwort aus denselben Treffern.</p>
 </section>
 

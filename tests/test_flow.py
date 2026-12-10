@@ -220,3 +220,11 @@ def test_wissen():
     assert a["hits"][0]["source"] == "Z_SVO_STATUS"
     s, a = api.dispatch("GET", "/api/wissen", {"q": "Quantenphysik"})
     assert a["hits"] == []
+
+
+def test_agents():
+    from app import api
+    s, o = api.dispatch("GET", "/api/agents", {})
+    assert s == 200 and len(o["agents"]) == 8
+    assert all(a["pay"] == 0 for a in o["agents"])
+    assert {a["id"] for a in o["agents"] if a["book"]} == {"gutschrift", "zahlung"}

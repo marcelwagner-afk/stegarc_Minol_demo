@@ -410,6 +410,14 @@ async function loadKI() {
   $('#k_sources').innerHTML = Object.entries(o.sources).map(([k, n]) => `<div class="ksrc"><span>${esc(k)}</span><b>${n}</b></div>`).join('');
   $('#k_count').textContent = o.entries + ' Einträge';
   $('#k_model').innerHTML = o.model ? `Angebunden: <b>${esc(o.model)}</b>` : 'In der Demo: ohne Sprachmodell, Antwort aus dem besten Treffer';
+  const ag = await api('/api/agents');
+  const yn = v => v ? '<span class="dot1">●</span>' : '<span class="dot0">–</span>';
+  $('#a_tab').innerHTML = '<tr><th>Agent</th><th>Aufgabe</th><th>Lesen</th><th>Vorschlagen</th><th>Buchen</th><th>Zahlen</th><th>Freigabe durch</th><th>Kennzahl</th><th>Welle</th><th>Vorgänge</th></tr>'
+    + ag.agents.map(a => `<tr><td><b>${esc(a.name)}</b><div class="small muted">Schritt ${a.steps.join(', ')}</div></td><td class="small">${esc(a.task)}</td><td>${yn(a.read)}</td><td>${yn(a.propose)}</td><td>${a.book ? '<span class="dot1">nach Regel</span>' : yn(0)}</td><td>${yn(0)}</td><td class="small">${esc(a.approver)}</td><td class="small">${esc(a.kpi)}</td><td>${a.wave}</td><td>${a.events}${a.decisions ? ` <span class="small muted">(${a.decisions} zur Freigabe)</span>` : ''}</td></tr>`).join('');
+  $('#a_log').innerHTML = ag.log.length ? '<tr><th>Zeit</th><th>Zuständig</th><th>Vorgang</th><th>Status</th></tr>' + ag.log.map(l => `<tr><td class="small">${fmt(l.ts)}</td><td class="small"><b>${esc(l.agent)}</b></td><td class="small">${esc(l.order || '')} ${esc(l.text)}</td><td class="small">${esc(l.status)}</td></tr>`).join('')
+    : '<tr><td class="small muted">Noch keine Vorgänge. Unter Business Cases einen Fall starten.</td></tr>';
+  $('#a_rules').innerHTML = ag.rules.map((r, i) => `<div class="rule"><b>${i + 1}. ${esc(r.title)}</b> ${esc(r.text)}</div>`).join('');
+  $('#a_waves').innerHTML = ag.waves.map(w => `<div><span class="small muted">Welle ${w.n} · ${esc(w.when)}</span><b>${esc(w.title)}</b><span class="small">${esc(w.text)}</span></div>`).join('');
   $('#k_examples').innerHTML = K_EX.map(q => `<button class="stegarc" data-q="${esc(q)}">${esc(q)}</button>`).join('');
 }
 async function askKI(q) {
