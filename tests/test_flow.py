@@ -237,3 +237,17 @@ def test_sapwissen():
     for _ in range(4):
         s, o = api.dispatch("POST", "/api/sapwissen/faktura", {}, {})
     assert next(p for p in o["processes"] if p["process"] == "faktura")["stage"] == 3 and o["mapped"] == 1
+
+
+def test_twin():
+    reset("layer")
+    P("/api/admin/demoday")
+    t = G("/api/twin")
+    assert len(t["steps"]) == 12 and t["orders"] >= 1
+    m = G("/api/mining")
+    assert m["objects"][0]["type"] == "Auftrag" and m["variants"]
+    r = G("/api/rootcause")
+    assert r["open"] >= 1 and r["factors"]
+    w = G("/api/whatif", {"units": "4000", "per_job": "10", "cap": "50"})
+    assert w["best"]["jobs"] == 440.0 and w["worst"]["jobs"] == 500.0
+    assert w["worst"]["capacity"] < w["best"]["capacity"]

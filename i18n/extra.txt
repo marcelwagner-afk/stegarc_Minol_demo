@@ -196,3 +196,94 @@ Nicht gefunden|Not found
 Engine konnte nicht starten|Engine could not start
 Quellen|Sources
 noch nicht erfasst|not yet recorded
+# Digitaler Zwilling
+Digitaler Zwilling Minol|Minol digital twin
+Digitaler Zwilling|Digital twin
+Modell und Ausführung aus denselben Daten: Prozesse, Rollen, Systeme, Agenten, Kennzahlen und Risiken, berechnet aus den laufenden Vorgängen.|Model and execution from the same data: processes, roles, systems, agents, metrics and risks, calculated from the running transactions.
+Alleinstellungsmerkmal|What sets STEGARC apart
+STEGARC ist der digitale Zwilling, der selbst arbeitet|STEGARC is the digital twin that does the work itself
+Andere Plattformen bilden Minol ab und überlassen die Ausführung SAP, Dynamics und Z-Programmen. STEGARC bildet ab und führt aus, in einer Engine. Was hier zu sehen ist, wird aus {n} protokollierten Schritten von {n} Aufträgen berechnet.|Other platforms model Minol and leave execution to SAP, Dynamics and Z programs. STEGARC models and executes, in one engine. Everything shown here is calculated from {n} logged steps of {n} orders.
+Modell und Ausführung in einem|Model and execution in one
+Werkzeuge für Prozessmodellierung und Process Mining zeigen, wie gearbeitet wird. STEGARC wickelt den Auftrag selbst ab: der Zwilling ist das System, nicht ein Bild davon.|Process modelling and process mining tools show how work is done. STEGARC processes the order itself: the twin is the system, not a picture of it.
+SAP ablösen ohne Big Bang|Phase out SAP without a big bang
+STEGARC steuert SAP über freigegebene Schnittstellen, zieht das Wissen heraus und schaltet Prozess für Prozess um, nach Parallelbetrieb und mit Rückweg.|STEGARC steers SAP through approved interfaces, extracts the knowledge and switches over process by process, after a parallel run and with a way back.
+KI mit Regeln statt Blackbox|AI with rules, not a black box
+Acht Agenten mit klaren Rechten, Kennzahl vor dem Start, jede Aktion im Protokoll. Buchen nur nach Regel, kein Agent zahlt.|Eight agents with clear permissions, a metric before go-live, every action in the log. Posting only by rule, no agent pays.
+Eigene Minol-KI|Minol's own AI
+Eigene Sprachmodelle aus Z-Programmen, Vorschriften und Außendienst-Erfahrung. Jede Antwort mit Quelle, alles in Ihrer Umgebung.|Own language models built from Z programs, regulations and field experience. Every answer with its source, everything in your environment.
+Kosten ohne Überraschung|Costs without surprises
+Entwicklung und Implementierung einmalig. Keine Lizenz pro Nutzer, keine Abrechnung nach KI-Verbrauch. Open Source, Betrieb wo Minol will.|Development and implementation paid once. No licence per user, no billing by AI consumption. Open source, operated wherever Minol wants.
+Abgrenzung|How STEGARC differs
+Modellierung und Process Mining (typisch)|Modelling and process mining (typical)
+Zeigt Prozesse, Varianten und Engpässe|Shows processes, variants and bottlenecks
+Wickelt den Auftrag selbst ab (Angebot bis Zahlung)|Processes the order itself (quote to payment)
+Steuert SAP im Übergang und löst es schrittweise ab|Steers SAP during the transition and phases it out step by step
+Agenten mit Regeln, Protokoll und Freigabe|Agents with rules, log and approval
+je nach Anbieter|depends on vendor
+Wissen aus Z-Programmen wird lesbare Regel|Knowledge from Z programs becomes a readable rule
+Preis ohne Nutzerlizenz und ohne KI-Verbrauch|Price without user licences or AI consumption
+Quellcode bei Minol, Betrieb im eigenen RZ möglich|Source code with Minol, operation in own data centre possible
+Einordnung nach Produktkategorie, nicht nach einzelnen Herstellern.|Comparison by product category, not by individual vendors.
+✓ ja|✓ yes
+– nein|– no
+Der Zwilling: jeder Schritt mit Rolle, System, Agent und Lage|The twin: every step with role, system, agent and status
+Führt|Leads
+Altsystem|Legacy system
+Parallel|Parallel
+Alarme|Alerts
+Ø Verweildauer|Avg. dwell time
+{n} h|{n} h
+{n} Servicepartner, {n} über {n} % ausgelastet|{n} service partners, {n} above {n} % utilisation
+{n} Systeme, {n} mit Hinweis|{n} systems, {n} with a notice
+{n} Agenten|{n} agents
+{n} offene Aufträge, {n} Alarme|{n} open orders, {n} alerts
+Process Mining nach Geschäftsobjekten|Process mining by business object
+Aus dem Ereignisprotokoll der Engine: wie Aufträge tatsächlich gelaufen sind, nicht wie das Konzept es vorsieht.|From the engine's event log: how orders actually ran, not how the concept intends.
+Objekte im Zwilling|Objects in the twin
+Kern|Core
+Einheit|Unit
+je Auftrag|per order
+je Einheit|per unit
+je Auftrag und Partner|per order and partner
+je Rechnung|per invoice
+Varianten ({n})|Variants ({n})
+Rücksprünge|Loops back
+Schleife, meist Folgetermin|Loop, usually a follow-up appointment
+Wer hat gearbeitet ({n} Schritte)|Who did the work ({n} steps)
+Keine|None
+Ursachen am Engpass|Root causes at the bottleneck
+Engpass:|Bottleneck:
+Schritt {n} Disposition und Termin|Step {n} Dispatch and scheduling
+mit {n} von {n} offenen Aufträgen.|with {n} of {n} open orders.
+Ursachen, nach betroffenen Aufträgen|Causes, by orders affected
+{n} % der offenen Aufträge|{n} % of open orders
+Servicepartner über {n} % ausgelastet|Service partner above {n} % utilisation
+Partner tauschen: qualifiziert und mit freier Kapazität|Swap partner: qualified and with free capacity
+Wartet auf Annahme durch den Servicepartner|Awaiting acceptance by the service partner
+Annahme in der App anmahnen oder Partner tauschen|Chase acceptance in the app or swap partner
+Aushang zwei Wochen vorher, Termin am frühen Abend (Erfahrungswissen Disposition)|Notice two weeks ahead, early-evening appointment (dispatch experience)
+Kein Gateway oder Gerät ohne Funkempfang|No gateway or device without radio reception
+Gateway bei der Prüfung erkennen und gleich mit einplanen (STEGARC-Prüfung)|Detect the gateway during the check and plan it straight away (STEGARC check)
+Termin von der Verwaltung noch nicht bestätigt|Appointment not yet confirmed by property management
+Bestätigungslink erinnern, telefonisch nachfassen|Remind about the confirmation link, follow up by phone
+Keine Ursache erkannt|No cause found
+Was wäre wenn: Funkpflicht bis {n}|What if: radio mandate by {n}
+Noch {n} Wochen ab Demo-Datum. Vorbelegt mit den Daten der Demo; für eine echte Rechnung die Zahl der Wohnungen eintragen.|{n} weeks left from the demo date. Pre-filled with the demo data; enter the number of flats for a real calculation.
+Wohnungen ohne Funk bis zur Frist|Flats without radio by the deadline
+Wohnungen je Einsatz|Flats per job
+Einsätze je Woche, alle Partner|Jobs per week, all partners
+Nichtantreffen Best / Worst|Not at home best / worst
+Kapazität Best / Worst|Capacity best / worst
+Demo-Werte: {n} Wohnungen offen, {n} Wohnungen je Auftrag, {n} Einsätze je Woche (Partnerstamm).|Demo values: {n} flats open, {n} flats per order, {n} jobs per week (partner master).
+schaffbar|achievable
+nicht schaffbar|not achievable
+{n} Einsätze nötig, {n} möglich bis zur Frist|{n} jobs needed, {n} possible by the deadline
+Puffer {n}|Buffer {n}
+Puffer -{n}|Buffer -{n}
+Nichtantreffen {n} %, Kapazität {n} %|Not at home {n} %, capacity {n} %
+{n} Wochen nötig|{n} weeks needed
+– Wochen nötig|– weeks needed
+Einsätze nötig = Wohnungen ÷ Wohnungen je Einsatz × (1 + Nichtantreffen). Möglich = Einsätze je Woche × Kapazität × Wochen bis zur Frist.|Jobs needed = flats ÷ flats per job × (1 + not at home). Possible = jobs per week × capacity × weeks to the deadline.
+Der digitale Zwilling, der selbst arbeitet|The digital twin that does the work itself
+Prozesse, Rollen, Systeme und Agenten in einem Bild, Process Mining nach Objekten, Ursachen am Engpass und die Rechnung zur Funkpflicht. Alles aus denselben Vorgängen, die STEGARC abwickelt.|Processes, roles, systems and agents in one picture, process mining by object, root causes at the bottleneck and the radio-mandate calculation. All from the same transactions STEGARC processes.
+Prüfung|Check

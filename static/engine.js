@@ -5,7 +5,7 @@
   const params = new URLSearchParams(location.search);
   const browserMode = params.has('browser') || location.hostname.endsWith('github.io') || location.protocol === 'file:';
   const token = params.get('token') || '';
-  const MODULES = ['__init__', 'db', 'cases', 'transition', 'sap', 'llm', 'wissen','wissen_en', 'agents', 'sapwissen', 'demo', 'zcode', 'workflow', 'monitor', 'api'];
+  const MODULES = ['__init__', 'db', 'cases', 'transition', 'sap', 'llm', 'wissen','wissen_en', 'agents', 'sapwissen', 'twin', 'demo', 'zcode', 'workflow', 'monitor', 'api'];
   const PYODIDE = 'https://cdn.jsdelivr.net/pyodide/v0.26.4/full/';
   let py = null, dispatch = null;
 

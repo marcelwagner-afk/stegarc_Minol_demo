@@ -8,13 +8,13 @@ const keep = (k, v) => { try { localStorage.setItem(k, v); } catch {} };
 
 /* ---------- Rollen-Engine: eine Konfiguration steuert Navigation, Cockpit, Fragen und Aktionen ---------- */
 const ROLE_CFG = {
-  ceo: {name: 'Geschäftsführung (CEO)', short: 'CEO', layout: 'exec', nav: ['cockpit', 'value', 'arch', 'abloesung', 'board'],
+  ceo: {name: 'Geschäftsführung (CEO)', short: 'CEO', layout: 'exec', nav: ['cockpit', 'value', 'zwilling', 'arch', 'abloesung', 'board'],
     hello: 'Geschäftsführung', focus: 'Unternehmensentwicklung und strategischer Mehrwert', primary: ['#value', 'Business Value'],
     ask: ['Welche wirtschaftlichen Potenziale bestehen im aktuellen Szenario?', 'Wo hakt es gerade im Geschäft?', 'Was bringt STEGARC gegenüber RISE?']},
   cfo: {name: 'Finanzen (CFO)', short: 'CFO', layout: 'cfo', nav: ['cockpit', 'finanzen', 'value', 'business', 'kunde'],
     hello: 'Finanzen', focus: 'Liquidität, Profitabilität und TCO', primary: ['#finanzen', 'Rechnung und Zahlung'],
     ask: ['Welche Leistungen sind erbracht, aber noch nicht fakturiert?', 'Welche Forderungen sind kritisch?', 'Wie entsteht das Erlöskonto?']},
-  coo: {name: 'Betrieb (COO)', short: 'COO', layout: 'coo', nav: ['cockpit', 'board', 'arbeitsplatz', 'monitor', 'ki'],
+  coo: {name: 'Betrieb (COO)', short: 'COO', layout: 'coo', nav: ['cockpit', 'board', 'zwilling', 'arbeitsplatz', 'monitor', 'ki'],
     hello: 'Betrieb', focus: 'Operative Performance und Prozesssteuerung', primary: ['#board', 'Prozessboard'],
     ask: ['Welche Aufträge gefährden die Termintreue?', 'Wo ist der Engpass in der Kette?', 'Was passiert, wenn ein Mieter nicht da ist?']},
   cio: {name: 'IT-Leitung (CIO)', short: 'CIO', layout: 'cio', nav: ['cockpit', 'arch', 'monitor', 'uebergang', 'abloesung', 'protokoll'],
@@ -35,7 +35,7 @@ const ROLE_CFG = {
   partner: {name: 'Servicepartner', short: 'SP', layout: 'partner', nav: ['cockpit', 'board'], app: true,
     hello: 'Servicepartner', focus: 'Mobile Auftragsabwicklung vor Ort', primary: ['mobile.html', 'App öffnen'],
     ask: ['Was steht heute an?', 'Was passiert bei der Endrückmeldung?', 'Was tun, wenn der Mieter nicht da ist?']},
-  tm: {name: 'Transformation', short: 'TM', layout: 'tm', nav: ['cockpit', 'abloesung', 'uebergang', 'zcode', 'business', 'protokoll'],
+  tm: {name: 'Transformation', short: 'TM', layout: 'tm', nav: ['cockpit', 'zwilling', 'abloesung', 'uebergang', 'zcode', 'business', 'protokoll'],
     hello: 'Transformation', focus: 'Migration, Fortschritt und Risiken', primary: ['#abloesung', 'Transformation Control Center'],
     ask: ['Welche Prozesse können als Nächstes aus SAP herausgelöst werden?', 'Wo fehlt noch SAP-Wissen?', 'Welche Z-Objekte entfallen?']},
 };
@@ -43,15 +43,16 @@ const VIEW = {
   cockpit: ['Übersicht', 'grid'], arbeitsplatz: ['Inbox', 'inbox'], board: ['Aufträge', 'board'], kunde: ['Kunde 360', 'user'], cases: ['Anfragen und Angebote', 'play'],
   finanzen: ['Rechnung und Zahlung', 'euro'], stamm: ['Stammdaten', 'stack'], ki: ['KI-Agenten und Wissen', 'spark'], monitor: ['IT-Betrieb und Sicherheit', 'pulse'],
   protokoll: ['Protokoll', 'list'], value: ['Business Value', 'value'], abloesung: ['Transformation Control Center', 'switch'], uebergang: ['SAP-Übergang und Daten', 'db'],
-  zcode: ['Z-Code-Analyse', 'code'], business: ['TCO 10 Jahre', 'chart'], arch: ['Architektur', 'arch'], start: ['STEGARC im Überblick', 'info'],
+  zwilling: ['Digitaler Zwilling', 'twin'], zcode: ['Z-Code-Analyse', 'code'], business: ['TCO 10 Jahre', 'chart'], arch: ['Architektur', 'arch'], start: ['STEGARC im Überblick', 'info'],
 };
 const GROUPS = [['Arbeitsplatz', ['cockpit', 'arbeitsplatz']], ['Geschäftsbetrieb', ['cases', 'board', 'kunde', 'finanzen', 'stamm', 'APP']],
-  ['Intelligence', ['ki', 'monitor', 'protokoll']], ['Strategie und Transformation', ['value', 'abloesung', 'uebergang', 'zcode', 'business', 'arch']]];
-const EXPLORE = ['start', 'arch', 'value', 'business', 'uebergang', 'cases'];
+  ['Intelligence', ['ki', 'monitor', 'protokoll']], ['Strategie und Transformation', ['zwilling', 'value', 'abloesung', 'uebergang', 'zcode', 'business', 'arch']]];
+const EXPLORE = ['start', 'zwilling', 'arch', 'value', 'business', 'uebergang', 'cases'];
 Object.assign(ICONS, {user: '<circle cx="12" cy="8" r="4"/><path d="M4 21c1.5-4 4.5-6 8-6s6.5 2 8 6"/>', value: '<path d="M3 17l6-6 4 4 8-8"/><path d="M15 7h6v6"/>',
   arch: '<rect x="3" y="3" width="7" height="6" rx="1.5"/><rect x="14" y="3" width="7" height="6" rx="1.5"/><rect x="8.5" y="15" width="7" height="6" rx="1.5"/><path d="M6.5 9v3h11V9M12 12v3"/>',
-  tour: '<path d="M5 4v16M5 5h11l-2 4 2 4H5"/>'});
-views.push('value', 'arch', 'kunde');
+  tour: '<path d="M5 4v16M5 5h11l-2 4 2 4H5"/>',
+  twin: '<rect x="2.5" y="5" width="8" height="14" rx="2"/><rect x="13.5" y="5" width="8" height="14" rx="2"/><path d="M10.5 9h3M10.5 15h3"/>'});
+views.push('value', 'arch', 'kunde', 'zwilling');
 const icon = k => `<svg viewBox="0 0 24 24" aria-hidden="true">${ICONS[k] || ''}</svg>`;
 const navLink = v => v === 'APP' ? `<a href="mobile.html" target="_blank" rel="noopener">${icon('phone')}Servicepartner-App ↗</a>` : `<a href="#${v}">${icon(VIEW[v][1])}${esc(VIEW[v][0])}</a>`;
 
@@ -443,6 +444,66 @@ async function loadValue() {
 loaders.value = loadValue;
 $('#vv_case').onclick = e => { const b = e.target.closest('button'); if (!b) return; VV_CASE = b.dataset.c; document.querySelectorAll('#vv_case button').forEach(x => x.setAttribute('aria-pressed', x === b)); loadValue(); };
 
+/* ---------- Digitaler Zwilling ---------- */
+const USP = [
+  ['Modell und Ausführung in einem', 'Werkzeuge für Prozessmodellierung und Process Mining zeigen, wie gearbeitet wird. STEGARC wickelt den Auftrag selbst ab: der Zwilling ist das System, nicht ein Bild davon.'],
+  ['SAP ablösen ohne Big Bang', 'STEGARC steuert SAP über freigegebene Schnittstellen, zieht das Wissen heraus und schaltet Prozess für Prozess um, nach Parallelbetrieb und mit Rückweg.'],
+  ['KI mit Regeln statt Blackbox', 'Acht Agenten mit klaren Rechten, Kennzahl vor dem Start, jede Aktion im Protokoll. Buchen nur nach Regel, kein Agent zahlt.'],
+  ['Eigene Minol-KI', 'Eigene Sprachmodelle aus Z-Programmen, Vorschriften und Außendienst-Erfahrung. Jede Antwort mit Quelle, alles in Ihrer Umgebung.'],
+  ['Kosten ohne Überraschung', 'Entwicklung und Implementierung einmalig. Keine Lizenz pro Nutzer, keine Abrechnung nach KI-Verbrauch. Open Source, Betrieb wo Minol will.']];
+const USP_CMP = [
+  ['Zeigt Prozesse, Varianten und Engpässe', 1, 1], ['Wickelt den Auftrag selbst ab (Angebot bis Zahlung)', 0, 1], ['Steuert SAP im Übergang und löst es schrittweise ab', 0, 1],
+  ['Agenten mit Regeln, Protokoll und Freigabe', '–', 1], ['Wissen aus Z-Programmen wird lesbare Regel', 0, 1], ['Preis ohne Nutzerlizenz und ohne KI-Verbrauch', '–', 1], ['Quellcode bei Minol, Betrieb im eigenen RZ möglich', '–', 1]];
+const MODE_L = {sap: 'Altsystem', parallel: 'Parallel', stegarc: 'STEGARC', app: 'STEGARC App'};
+let ZW_Q = {};
+async function loadZwilling() {
+  const [T, M, R] = await Promise.all([api('/api/twin'), api('/api/mining'), api('/api/rootcause')]);
+  $('#zw_usp').innerHTML = `<section class="usp"><div class="eb">Alleinstellungsmerkmal</div><h2>STEGARC ist der digitale Zwilling, der selbst arbeitet</h2>
+    <p>Andere Plattformen bilden Minol ab und überlassen die Ausführung SAP, Dynamics und Z-Programmen. STEGARC bildet ab und führt aus, in einer Engine. Was hier zu sehen ist, wird aus ${T.events} protokollierten Schritten von ${T.orders} Aufträgen berechnet.</p>
+    <div class="pts">${USP.map(([t, x]) => `<div class="pt"><b>${esc(t)}</b><span>${esc(x)}</span></div>`).join('')}</div></section>`
+    + card('Abgrenzung', `<div style="overflow-x:auto"><table class="cmpt"><tr><th></th><th>Modellierung und Process Mining (typisch)</th><th>STEGARC</th></tr>${USP_CMP.map(([l, a, b]) => `<tr><td>${esc(l)}</td><td class="${a === 1 ? 'y' : 'n'}">${a === 1 ? '✓ ja' : a === 0 ? '– nein' : 'je nach Anbieter'}</td><td class="y">✓ ja</td></tr>`).join('')}</table></div><p class="small muted" style="margin-top:8px">Einordnung nach Produktkategorie, nicht nach einzelnen Herstellern.</p>`, tagH('ann'));
+  const st = T.steps, cell = (v, c = '') => `<td class="${c}">${v}</td>`;
+  const rows = [['Rolle', s => cell(esc(s.role))], ['Führt', s => cell(esc(MODE_L[s.mode] || s.mode) + (s.mode === 'sap' ? `<div class="small">${esc(s.legacy)}</div>` : ''), 'm-' + s.mode)],
+    ['Agent', s => cell(s.agents.length ? s.agents.map(esc).join('<br>') : '–')], ['Offen', s => cell(`<b>${s.open}</b>`, s.open >= 2 ? 'hot' : '')],
+    ['Alarme', s => cell(s.alerts || '–', s.alerts ? 'hot' : '')], ['Ø Verweildauer', s => cell(s.dwell_h ? s.dwell_h + ' h' : '–')]];
+  $('#zw_twin').innerHTML = card('Der Zwilling: jeder Schritt mit Rolle, System, Agent und Lage', `<div class="twin"><table><tr><th></th>${st.map(s => `<th>${s.n}</th>`).join('')}</tr>
+    <tr><th>Schritt</th>${st.map(s => `<td class="hd">${esc(s.label)}</td>`).join('')}</tr>${rows.map(([l, f]) => `<tr><th>${esc(l)}</th>${st.map(f).join('')}</tr>`).join('')}</table></div>
+    <div class="row small" style="margin-top:10px;gap:18px;flex-wrap:wrap"><span>${T.partners.length} Servicepartner, ${T.partners.filter(p => p.util > 1).length} über 100 % ausgelastet</span><span>${T.systems.length} Systeme, ${T.systems.filter(x => x.status !== 'ok').length} mit Hinweis</span><span>${T.agents} Agenten</span><span>${T.open} offene Aufträge, ${T.alerts} Alarme</span></div>`, tagH('ber'));
+  const mx = Math.max(...M.objects.map(o => o.count), 1), sx = Math.max(...M.systems.map(o => o.events), 1);
+  $('#zw_mining').innerHTML = card('Process Mining nach Geschäftsobjekten', `<p class="small muted" style="margin-top:0">Aus dem Ereignisprotokoll der Engine: wie Aufträge tatsächlich gelaufen sind, nicht wie das Konzept es vorsieht.</p>
+    <b class="small">Objekte im Zwilling</b>${M.objects.map(o => `<div class="bar"><span class="l">${esc(o.type)} <span class="muted small">${esc(o.rel)}</span></span><span class="t"><i style="width:${Math.round(o.count / mx * 100)}%"></i></span><span class="n">${o.count}</span></div>`).join('')}
+    <b class="small" style="display:block;margin-top:12px">Varianten (${M.variants.length})</b>${M.variants.map(v => `<div class="variant"><b>${v.count} ×</b> ${esc(v.path)}</div>`).join('')}
+    <b class="small" style="display:block;margin-top:12px">Rücksprünge</b>${M.transitions.filter(t => t.back).map(t => `<div class="factor small">${esc(t.from_l)} → ${esc(t.to_l)}: ${t.count} × <span class="muted">Schleife, meist Folgetermin</span></div>`).join('') || '<p class="small muted">Keine</p>'}
+    <b class="small" style="display:block;margin-top:12px">Wer hat gearbeitet (${M.events} Schritte)</b>${M.systems.slice(0, 6).map(o => `<div class="bar"><span class="l">${esc(o.system)}</span><span class="t"><i style="width:${Math.round(o.events / sx * 100)}%"></i></span><span class="n">${o.events}</span></div>`).join('')}`, tagH('ber'));
+  const fm = Math.max(...R.factors.map(f => f.count), 1), bm = Math.max(...R.by_step.map(b => b.count), 1);
+  $('#zw_root').innerHTML = card('Ursachen am Engpass', `<p class="small muted" style="margin-top:0">Engpass: <b>Schritt ${R.step || '–'} ${esc(R.step_label || '')}</b> mit ${R.in_step} von ${R.open} offenen Aufträgen.</p>
+    ${R.by_step.filter(b => b.count).map(b => `<div class="bar"><span class="l">${b.n}. ${esc(b.label)}</span><span class="t"><i class="${b.n === R.step ? 'r' : ''}" style="width:${Math.round(b.count / bm * 100)}%"></i></span><span class="n">${b.count}</span></div>`).join('')}
+    <b class="small" style="display:block;margin-top:12px">Ursachen, nach betroffenen Aufträgen</b>
+    ${R.factors.filter(f => f.count).map(f => `<div class="factor"><div class="bar" style="margin:0"><span class="l"><b>${esc(f.label)}</b></span><span class="t"><i class="r" style="width:${Math.round(f.count / fm * 100)}%"></i></span><span class="n">${f.count}</span></div>
+      <div class="small muted">${f.orders.map(o => `<a href="#" data-open="${esc(o)}">${esc(o)}</a>`).join(', ')} · ${Math.round(f.share * 100)} % der offenen Aufträge</div><div class="fx">→ ${esc(f.fix)}</div></div>`).join('') || '<p class="small muted">Keine Ursache erkannt</p>'}`, tagH('ber'));
+  await loadWhatif();
+  bvInject && bvInject('zwilling');
+}
+async function loadWhatif() {
+  const q = new URLSearchParams(ZW_Q).toString(), W = await api('/api/whatif' + (q ? '?' + q : '')), I = W.inputs;
+  const v = (k, d) => ZW_Q[k] ?? d, nf = n => n == null ? '–' : (+n).toLocaleString(window.I18N && I18N.lang === 'en' ? 'en-GB' : 'de-DE', {maximumFractionDigits: 1});
+  const cs = (c, t) => `<div class="wc ${c.ok ? 'ok' : 'no'}"><h3>${t}</h3><div class="big">${c.ok ? 'schaffbar' : 'nicht schaffbar'}</div>
+    <div class="small">${nf(c.jobs)} Einsätze nötig, ${nf(c.capacity)} möglich bis zur Frist · Puffer ${nf(c.buffer)}</div>
+    <div class="small muted">Nichtantreffen ${Math.round(c.not_home * 100)} %, Kapazität ${Math.round(c.factor * 100)} % · ${nf(c.weeks_needed)} Wochen nötig</div></div>`;
+  $('#zw_whatif').innerHTML = card(`Was wäre wenn: Funkpflicht bis ${fdate(W.deadline)}`, `<div class="wif"><div>
+      <p class="small muted" style="margin-top:0">Noch ${W.weeks} Wochen ab Demo-Datum. Vorbelegt mit den Daten der Demo; für eine echte Rechnung die Zahl der Wohnungen eintragen.</p>
+      <label>Wohnungen ohne Funk bis zur Frist <input type="number" min="0" data-w="units" value="${v('units', I.units)}"></label>
+      <label>Wohnungen je Einsatz <input type="number" min="1" step="0.5" data-w="per_job" value="${v('per_job', I.per_job)}"></label>
+      <label>Einsätze je Woche, alle Partner <input type="number" min="0" data-w="cap" value="${v('cap', I.cap)}"></label>
+      <label>Nichtantreffen Best / Worst <span><input type="number" min="0" max="1" step="0.05" data-w="nh_best" value="${v('nh_best', W.best.not_home)}" style="width:70px"> <input type="number" min="0" max="1" step="0.05" data-w="nh_worst" value="${v('nh_worst', W.worst.not_home)}" style="width:70px"></span></label>
+      <label>Kapazität Best / Worst <span><input type="number" min="0" max="1.5" step="0.05" data-w="cap_best" value="${v('cap_best', W.best.factor)}" style="width:70px"> <input type="number" min="0" max="1.5" step="0.05" data-w="cap_worst" value="${v('cap_worst', W.worst.factor)}" style="width:70px"></span></label>
+      <p class="small muted">Demo-Werte: ${I.demo_units} Wohnungen offen, ${I.demo_per_job} Wohnungen je Auftrag, ${I.demo_cap} Einsätze je Woche (Partnerstamm).</p></div>
+    <div><div class="wcase">${cs(W.best, 'Best Case')}${cs(W.worst, 'Worst Case')}</div>
+      <p class="small muted" style="margin-top:10px">Einsätze nötig = Wohnungen ÷ Wohnungen je Einsatz × (1 + Nichtantreffen). Möglich = Einsätze je Woche × Kapazität × Wochen bis zur Frist.</p></div></div>`, tagH('ann'));
+}
+loaders.zwilling = loadZwilling;
+document.addEventListener('change', e => { const k = e.target.dataset && e.target.dataset.w; if (!k) return; ZW_Q[k] = e.target.value; loadWhatif(); });
+
 /* ---------- Architektur ---------- */
 let AR_V = 'layer', AR_SEL = 'stegarc';
 const ARCH = {
@@ -642,6 +703,7 @@ const TOUR = [
   {r: 'cfo', v: 'cockpit', t: 'Finanzen: was es kostet und bringt', b: 'Offene Posten bis zum Auftrag, erbrachte Leistung ohne Rechnung und die Kosten über zehn Jahre.'},
   {r: 'coo', v: 'cockpit', t: 'Betrieb: die Kette', b: 'Wo die Vorgänge stehen und wo es staut. Ein Klick auf einen Schritt zeigt die betroffenen Aufträge.'},
   {r: 'ceo', v: 'cockpit', t: 'Geschäftsführung: Lage und Entscheidungen', b: 'Lagebild aus den aktuellen Daten, Entscheidungsbedarf und der Business Value, getrennt nach nachgewiesen, erwartet und angenommen.'},
+  {r: 'ceo', v: 'zwilling', t: 'Der digitale Zwilling, der selbst arbeitet', b: 'Prozesse, Rollen, Systeme und Agenten in einem Bild, Process Mining nach Objekten, Ursachen am Engpass und die Rechnung zur Funkpflicht. Alles aus denselben Vorgängen, die STEGARC abwickelt.'},
   {r: 'cio', v: 'arch', t: 'IT: beteiligte Systeme', b: 'Welche Systeme den Vorgang tragen, wer führt und wie sich das im Zielbild ändert.'},
   {r: 'tm', v: 'cockpit', t: 'Transformation: der Weg', b: 'Status je Prozess von Legacy bis Abgeschaltet, mit Abhängigkeiten und nächstem Schritt.'},
 ];
