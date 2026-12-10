@@ -195,3 +195,4 @@ Technikraum: noch nicht erfasst|Plant room: not yet recorded
 Nicht gefunden|Not found
 Engine konnte nicht starten|Engine could not start
 Quellen|Sources
+noch nicht erfasst|not yet recorded
