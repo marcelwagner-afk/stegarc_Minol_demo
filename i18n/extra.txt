@@ -1,0 +1,118 @@
+# segments and composite pieces
+{n} Einheiten|{n} units
+Kunde {n}|Customer {n}
+Kunde {n} öffnen|Open Customer {n}
+Heute|Today
+Mehr|More
+Deutsch|German
+Englisch|English
+Sprache|Language
+Betrieb|Operations
+Geschäftsführung|Management
+IT-Leitung|IT
+Alle in der Inbox|All in the inbox
+Beispieltag laden|Load sample day
+Beispieltag wird geladen …|Loading sample day …
+Ihr Mehrwert mit STEGARC|Your value with STEGARC
+Datenbank wird geladen …|Loading database …
+STEGARC-Engine wird im Browser gestartet …|Starting the STEGARC engine in the browser …
+Wird ausgewertet …|Evaluating …
+Keine LoRaWAN-Abdeckung und kein Gateway|No LoRaWAN coverage and no gateway
+Minol Connect Gateway ergänzen|Add a Minol Connect gateway
+Technikprüfung Altprozess ohne Befund|Technical check legacy process without findings
+Z-Programm|Z program
+keiner|none
+Qualität {n} %|Quality {n} %
+Termin {n}, {n}:{n}|Appointment {n}, {n}:{n}
+Minol Servicepartner|Minol service partner
+PLZ|Postcode
+Systemstatus|System status
+Messtechnik Service Süd (Score {n})|Messtechnik Service Süd (score {n})
+Auf Deutsch umschalten|Auf Deutsch umschalten
+# service partner app
+Alle Aufträge|All orders
+Alle Einheiten|All units
+Alle geplanten Geräte erfassen (Demo)|Record all planned devices (demo)
+Auftrag annehmen|Accept order
+Benutzer wechseln|Switch user
+Bereits erfasst|Already recorded
+Besuch abgeschlossen, wird übertragen.|Visit completed, being transmitted.
+Besuch abschließen|Complete visit
+Bitte einmal online öffnen.|Please open once while online.
+Einheit W{n}|Unit W{n}
+{n} Versuch(e)|{n} attempt(s)
+Erfassen|Record
+Erfasste Geräte|Recorded devices
+Ergebnis|Result
+Erledigt|Done
+Erst nach erfolglosem Termin oder Verweigerung|Only after an unsuccessful appointment or refusal
+Fernfühler|Remote sensor
+Folgetermin senden|Send follow-up appointment
+Foto aufnehmen|Take photo
+Fotos|Photos
+Für jede Einheit ein Ergebnis erfassen|Record a result for every unit
+Gateway|Gateway
+Gerätenummer scannen oder tippen|Scan or type device number
+Gerätenummer zu kurz|Device number too short
+Grund angeben|Give a reason
+Grund bei Mehrmenge oder Fernfühler|Reason for extra quantity or remote sensor
+Heizkostenverteiler|Heat cost allocator
+Jede Einheit braucht ein Ergebnis. Nicht angetroffene Einheiten erzeugen einen Folgetermin.|Every unit needs a result. Units where nobody was at home create a follow-up appointment.
+Keine offenen Aufträge|No open orders
+Montage {n}, {n}:{n}|Installation {n}, {n}:{n}
+Name Verwaltung oder Hausmeister|Name of property manager or caretaker
+Neuer Auftrag: annehmen|New order: accept
+Nicht angetroffen|Not at home
+Nicht montierbar|Cannot be installed
+nicht montierbar|cannot be installed
+verweigert|refused
+Noch nicht alle geplanten Geräte erfasst|Not all planned devices recorded yet
+Offen|Open
+Offline|Offline
+Plan erfüllt. Zusätzliches Gerät als Mehrmenge erfassen|Plan fulfilled. Record an additional device as extra quantity
+Rauchwarnmelder|Smoke alarm
+Unterschrift und Name fehlen|Signature and name missing
+Wartet auf Terminbestätigung|Awaiting appointment confirmation
+Wartet auf Terminbestätigung durch die Verwaltung.|Awaiting appointment confirmation by property management.
+Wasserzähler kalt|Cold water meter
+Wasserzähler warm|Hot water meter
+Wärmezähler|Heat meter
+Zugang verweigert|Access refused
+Unterschrift|Signature
+{n} × Heizkostenverteiler|{n} × heat cost allocator
+{n} × Rauchwarnmelder|{n} × smoke alarm
+{n} × Wasserzähler kalt|{n} × cold water meter
+{n} × Wasserzähler warm|{n} × hot water meter
+{n} × Wärmezähler|{n} × heat meter
+{n} × Fernfühler|{n} × remote sensor
+{n} × Gateway|{n} × gateway
+# customer pages
+Persönliches Angebot|Personal quote
+Prototyp mit Testdaten|Prototype with test data
+Prototyp mit Testdaten.|Prototype with test data.
+Angebot wird geladen …|Loading quote …
+Ihr Angebot|Your quote
+Nicht gefunden|Not found
+Montagetermin bestätigen|Confirm installation appointment
+Termin bestätigen|Confirm appointment
+Montagetermin|Installation appointment
+Auftrag {id}: Bitte bestätigen Sie den vorgeschlagenen Termin. Die Mieter werden per Aushang informiert.|Order {id}: please confirm the proposed appointment. Tenants will be informed by a notice.
+Angebot {id}|Quote {id}
+Beispielpreise netto zzgl. {n} % USt.|Example prices net plus {n} % VAT.
+Einmalig|One-off
+Jährlich|Annual
+Position|Item
+Menge|Quantity
+Preis|Price
+Summe|Total
+Einmalig {n} € netto|One-off {n} € net
+jährlich {n} € netto|annual {n} € net
+Angebot verbindlich annehmen|Accept quote (binding)
+Angebot angenommen.|Quote accepted.
+Angebot offen.|Quote open.
+{n} Nutzeinheiten|{n} units
+Vielen Dank. Auftrag {id} ist angelegt, wir melden uns mit einem Montagetermin.|Thank you. Order {id} has been created; we will get back to you with an installation appointment.
+Annahme buchen|Post acceptance
+warten auf Annahme per Link|awaiting acceptance by link
+ab {n}–{n}|from {n}–{n}
+ab {n}|from {n}

@@ -1,0 +1,501 @@
+520|Infrastructure and operations on-prem p. a. (€)
+521|Back office
+522|Back office
+523|Back office, dispatch and customer service work in one interface instead of up to seven systems.
+524|Back office: checks
+525|Intelligence
+526|Investment
+527|One-off investment (assumption)
+528|Investment and risks
+529|Once a process has been switched, the legacy system stays read-only for it and can be shut down.
+530|Actual {n} × HCA, {n} × CWM, {n} × HWM, {n} × RS, {n} × GW
+531|Per agent:
+532|Every action with agent, transaction, time, system and approving person.
+533|Every action with system, route and cost
+534|Every figure shows whether it is simulated, calculated or assumed. Assumptions can be changed under “TCO {n} years”.
+535|Each row is an area at Minol, each box a step. The colour shows which system leads the step. Dashed boxes are the variants that occur in practice. Choose a scenario or play an order.
+536|Every order sits in the step the engine knows. The question “Where is the order?” to the back office disappears.
+537|Every entry with source and business owner, versioned. When a Z program is phased out, its rule moves here instead of getting lost.
+538|Each process switches individually, only after a parallel run without discrepancies, with a fallback until switchover.
+539|Every phased-out Z object no longer has to be adapted during an upgrade.
+540|Export to Snowflake now
+543|Journal Entry API (stays SAP)
+544|AI and agents
+545|AI agents in the process: agents prepare, people approve
+546|AI agents and knowledge
+548|Ch.
+549|Service partner capacities, scheduling parameters and the transfer rule from Z_MAT_UMLAGERUNG. SAP keeps posting the goods movement itself as long as stock is managed there.
+550|Capacities and appointments
+551|Capacities, appointments and service partners
+552|Capacities, appointments and service partners · {n} item waiting for you · Role view for demonstration, no access control
+553|Purchase
+554|Purchase of the devices, one-off installation, annual maintenance contract
+555|Purchase with maintenance
+556|No order in confirmation or acceptance without an invoice.
+557|No answer in the knowledge base
+558|No invoices.
+559|Metric
+560|Metrics come from the same transactions that are being worked on; no export, no spreadsheet reconciliation.
+561|Clean core for the SAP upgrade while SAP is running
+562|Resolve
+563|Conditions (PRCD_ELEMENTS)
+564|Condition records with validity, procedure and access sequences become pricing rules in STEGARC. The installation surcharges from Z_SD_PREISFINDUNG_MONT become a readable rule.
+565|Configuration
+566|Configuration as data
+567|Configurable assumption, not an actual figure
+568|Chart of accounts and account determination
+569|Close context
+570|Contracts and terms (VEDA)
+571|Copy rules and mandatory fields become transition rules in STEGARC. Document flow is adopted as a graph so old transactions remain fully traceable.
+572|Copy control quote → order
+573|Copy control sales order → service order
+574|Costs {n} years
+575|Costs {n} years →
+576|Costs over ten years
+577|Free of charge under the maintenance contract
+578|Cost model, best to worst case
+579|Decide the cost path: RISE or STEGARC
+580|Credit limit and score (UKMBP_CMS)
+581|Credit management API, stock query via CDS
+582|Credit management rules and risk classes
+583|Vendor credit note
+584|Customer
+585|Customer and property
+586|Customer and property management
+587|Customer {n}
+588|Open Customer {n}
+589|Customer {n} →
+590|Customers
+591|Customers without e-invoice
+592|Customers and properties
+593|Customers, quotes and orders
+594|Customers, quotes and orders · {n} items waiting for you · Role view for demonstration, no access control
+595|Customers, properties, service partners, stock
+596|Customer cases and escalations
+597|Customer cases and escalations · {n} items waiting for you · Role view for demonstration, no access control
+598|Customer type
+599|Sales order and contract
+600|Sales order and contract: Experience Layer
+601|Sales order {n}
+602|Sales order {n} created in SAP (Z_AUFTRAG_ANLAGE)
+603|Sales order, material, FI
+604|Sales orders (VBAK/VBAP)
+605|Customer portal
+606|Customer service
+607|Customer service tickets
+608|Customer service: Customer {n}
+609|Situation overview from current data, decisions needed and business value, split into proven, expected and assumed.
+610|Warehouse
+611|Warehouse Centre (Frankfurt)
+612|Warehouse South (Leinfelden)
+613|Warehouse West (Cologne)
+614|Warehouse stock
+615|Stock in all warehouses
+616|Direct debit
+617|Direct debit: collected on the due date, returned debit possible
+619|Read
+620|Reading and proposing is the rule, posting only under an approved rule, paying never. Every action is in the log.
+621|Recent exports
+622|Reads requests from portal, email and Minol direct, creates the prospect, drafts the quote from property data and prepares order and contract.
+625|Liquidity, profitability and TCO
+626|Liquidity, profitability and TCO · {n} items waiting for you · Role view for demonstration, no access control
+627|Licence per user
+628|Licence dependency
+629|LoRaWAN, simulated
+630|LoRaWAN gateways, device telegrams
+631|Complete log: who, what, in which system, by which route
+632|Apartment building · Radiators
+633|Apartment building, {n} units, radiators, no radio · Caretaker from {n}:{n}
+634|Apartment building, {n} units, radiators, radio available ·
+635|Dunning and reporting agent
+636|Dunning
+637|Dunning procedure
+642|Material
+643|Material (MM)
+644|Value
+645|Show value
+646|Value in daily work
+647|Show value in the interface
+648|Value: phase-out without a big bang
+649|Value: agents prepare, people decide
+650|Value: answer at first contact
+651|Value: one view of systems and processes
+652|Value: one cockpit instead of reports from several systems
+653|Value: one transaction, all systems
+654|Value: transparent costs
+655|Value: invoices without rework
+656|Value: status without asking
+657|Value: from quote to cash in one flow
+658|Value: fewer systems in daily work
+659|Value: knowledge stays in the company
+660|Notifications (QMEL)
+661|People
+662|Menu
+663|Measuring points and meter readings (IMPTT, IMRG)
+665|Messtechnik Service Süd: {n} % utilisation
+666|Rent per device and year incl. maintenance and calibration exchange, installation included in rental service, SEPA direct debit
+667|Rent/year
+668|Tenant of flat {n} is away on the appointment date.
+669|Tenant not at home
+670|Tenant not at home: follow-up appointment, chargeable
+671|Tenant away: reschedule appointment
+672|Rental contract {id} created, starts with acceptance
+673|Migration, progress and risks
+674|Migration, progress and risks · {n} items waiting for you · Role view for demonstration, no access control
+675|Minol Connect
+676|Minol Connect (LoRaWAN) via connector
+677|Minol Connect gateway (LoRaWAN)
+678|Minol Connect gateway (LoRaWAN) GW-{n}-TECHNIKRAUM-{n}-{n} in plant room
+679|Minol Connect gateway added as a supplement
+680|Minol Connect and direct
+681|Minol direct
+682|Minol direct customer portal
+683|Minol is here
+684|Minol assistant
+685|Open Minol assistant
+686|Minol AI and agents
+687|Minol AI →
+688|Minol knowledge base
+689|Minol knowledge model
+690|€ m, cumulative
+691|Mobile order handling on site
+692|Mobile order handling on site · {n} item waiting for you · Role view for demonstration, no access control
+693|Model
+694|Model over {n} years: €{n}m to €{n}m versus €{n}m to €{n}m. Break-even {n} to {n}.
+695|Model “Costs {n} years” without maintenance contract, best to worst case.
+696|Model “Costs {n} years”, without maintenance contract.
+697|Model: STEGARC {n} % to {n} % below RISE over {n} years, without maintenance contract
+698|Mode
+699|Monitoring
+700|Monitoring →
+701|Installation
+702|Installation completed after {n} visit(s), signed by property management (demo)
+703|Installation in progress
+704|Installation on site
+705|Installation
+706|Installation order
+707|Installation order (service order)
+708|Installation order (service order): Experience Layer
+709|Installation order and invoice depend on the sales order
+711|Musterweg {n}, Esslingen · Follow-up appointment needed
+712|Musterweg {n}, Esslingen · {n} units
+714|Proven in the demo
+715|Output determination (output management)
+716|Restart
+717|New build rental service
+718|New build rental service · Frankfurt
+719|New build rental service · Step {n}: awaiting acceptance by service partner
+720|New build with underfloor heating
+721|New request for this case
+722|New request via Minol direct (new customer)
+723|New requests
+724|New calibration deadline in the device master
+725|New functions without the vendor's licence and release cycle
+726|New customers below the credit threshold, changed bank details, discrepancies above the threshold.
+727|New appointments there delay installation and billing
+728|New customer, new build with underfloor heating: heat meters instead of heat cost allocators, devices in rental service, chargeable to tenants.
+729|New customer: credit check
+730|Devices that cannot be read remotely must be retrofitted to radio by {n}. Without a gateway the radio check on site fails; rework is then needed.
+731|No export yet
+732|Normally in the service partner app. For the demo, record here:
+733|Number ranges
+734|Units
+735|Users in RISE (FUE)
+736|Next calibration deadline
+737|Next step
+738|Property
+739|Property data from Minol direct
+740|Properties and devices
+741|Property name (optional)
+742|Open discrepancies
+743|Open quotes
+744|Open cases
+745|Open smoke alarm service orders up to installation.
+746|Open orders divided by weekly capacity, average over all partners.
+747|Open units: W{n}. Normally in the service partner app. For the demo, record here:
+748|Open receivables
+749|Open items
+750|Open items down to the order
+751|Open items down to the order, work delivered without an invoice and the costs over ten years.
+752|Open invoices due before the demo date.
+753|Service partner offline queue
+754|Online
+755|Open source, maintenance optional
+756|Open source, secure, anywhere
+757|Open source code, auditable by Minol or third parties
+758|Operational performance and process control
+759|Operational performance and process control · {n} item waiting for you · Role view for demonstration, no access control
+760|Matches incoming payments, partial payments and returned debits to open items. Posts only when the match is unambiguous.
+761|City
+762|Parallel
+763|Parallel run
+764|Start parallel run
+765|Parallel run: legacy system and STEGARC reach different results.
+766|Partner
+767|Swap partner
+768|Partners and qualifications (vendor master)
+769|Partner utilisation
+770|Partner credit note to SAP FI
+771|Partner management, bank details always a person
+772|Person
+773|Person, role, route, cost
+774|Plan {n} × HCA, {n} × CWM, {n} × HWM, {n} × GW
+775|Plan {n} × CWM, {n} × HWM
+776|Plans material and transfers, proposes the service partner by quality, capacity and region and drafts the appointment.
+777|Potential
+778|Prices come from the condition technique: a pricing procedure defines which condition types (price, surcharge, discount) apply in which order. Access sequences search for the valid condition record from specific to general, e.g. first customer-specific, then by price list. Output determination decides whether and how a quote is issued.
+779|Prices, cost per call, latencies
+780|Pricing procedure and condition types
+781|Prioritises the dunning list (amount times days overdue), drafts reminders and reports liquidity and follow-on business.
+782|Private · {n} property
+783|Private landlord test
+784|Process mining
+785|Process mining from
+786|Product
+787|Product catalogue (example prices, net)
+788|Log
+789|Logged calls to SAP or Dynamics divided by orders.
+790|Prototype for Brunata Minol, built by STEGARC. Customers, properties, service partners, stock and prices are test data and example values. Logo and product names: Brunata Minol, source minol.de.
+791|Process
+792|Process board
+793|Process board →
+794|Process board: all orders in {n} steps
+795|Processes
+796|Processes on STEGARC
+797|Processes led by STEGARC
+798|Processes run in the STEGARC engine, first in parallel with reconciliation. Switchover only with a difference of {n}.
+799|Processes with open SAP knowledge
+800|Processes with fully extracted knowledge (documents, configuration, code, flows).
+801|Processes and variants
+802|Processes, rules and documents from request to invoice
+803|Processes, rules, documents
+804|Processes in which STEGARC still steers SAP
+805|processes fully mapped
+806|Process flow in swimlanes
+807|Process integration
+808|Process rule
+809|Check agent
+810|Checks credit rating, property data and radio coverage before the order and proposes the decision.
+811|Checks every confirmation from the service partner: devices scanned, photos, signature, radio check. Anything incomplete goes back before billing.
+812|Technical feasibility and radio check: no LoRaWAN coverage and no gateway: add a Minol Connect gateway
+813|Check from {n}
+814|Checks, dispatch, incoming payments
+815|Checks
+816|Checks (credit, property, technical, material)
+817|Checks (credit, property, technical, material), dispatch and scheduling
+818|Checks (credit, property, technical, material): parallel run
+819|Checks (credit, property, technical, material): technical check legacy process without findings · STEGARC: no LoRaWAN coverage and no gateway: add a Minol Connect gateway
+820|Checks open
+821|Checks and dispatch first, because that is where most of the logic sits in Z programs.
+822|STEGARC leads checks, dispatch and follow-up processes. Sales and confirmation run in parallel.
+823|Qual.
+824|Qualifications
+825|Quality
+826|Quality {n} % · with DIN {n} specialist · Commercial · Regions {raw}
+827|Quality {n} % · with DIN {n} specialist · Residential only · Regions {raw}
+828|Source
+829|Source, not connected
+830|Sources: dispatch interview (example) · SAP S/{n}HANA standard · field service interview (example)
+831|Sources: Heating Costs Ordinance · SAP S/{n}HANA standard · Growth Opportunities Act
+832|Sources: SAP S/{n}HANA standard
+833|Sources: SAP S/{n}HANA standard · SAP S/{n}HANA standard
+834|Sources: SAP S/{n}HANA standard · SAP S/{n}HANA standard · SAP S/{n}HANA standard
+835|Sources: Z_MONT_PARTNER_SEL · Z_PARTNER_GUTSCHRIFT · DIN {n}-{n}
+836|Sources: Z_PRUEF_OBJEKTDATEN
+837|Sources: Z_SD_KREDITPRUEF · Drinking Water Ordinance · DIN {n}-{n}
+838|Sources: Z_SVO_STATUS
+839|Source code
+840|Paste source code and analyse it. Complements Conduct: Conduct explains the code for developers, STEGARC turns it into a business rule and a clean-core decision. Object lists from Conduct can serve as a starting point.
+841|REST API, events, router to SAP and Dynamics
+842|RISE per FUE and month (€)
+843|RISE {n} years
+844|RISE, {n} years
+845|RISE escalator p. a. (%)
+846|RISE: €{n}–{n}m
+847|Only DIN {n}-{n} specialists may install smoke alarms
+848|Smoke alarms per unit
+849|Smoke alarms open
+850|Smoke alarms: DIN {n} specialist mandatory
+851|Smoke alarms: service partner with DIN {n} qualification
+852|Smoke alarm service
+853|Smoke alarm service · Step {n}: payment open
+854|Smoke alarm service · Stuttgart
+855|Data centre, cloud or hybrid, security, systems, process alerts, export to Snowflake.
+856|Calculates partner remuneration from recorded devices and visits, checks it against the framework agreement and stops changed bank details.
+857|Invoice
+858|Invoice and e-invoice
+859|Invoice and e-invoice: Experience Layer
+860|Invoice and XRechnung are created from acceptance, extra quantity and follow-up appointment. The partner credit note is posted at the same time; from {n} the e-invoice is mandatory.
+861|Invoice and payment
+862|Invoice and payment:
+863|Invoice {id} for {n} € gross to Immobilien Muster AG, due {n}-{n}-{n}, bank transfer. Open item {n} in SAP FI
+864|Invoice, incoming payments and dunning
+865|Invoices
+866|Invoices are created from acceptance, in SAP SD or STEGARC depending on the system, as XRechnung. SAP FI handles open items, incoming payments and dunning. With the demo clock, due dates, direct debit collection and dunning levels play out.
+867|Invoice pipeline
+868|Reference
+869|Rule from Z program
+870|Rule-based from this demo's data and knowledge base; no language model connected. Context: Operations (COO) · Overview
+871|Rule-based from this demo's data and knowledge base; no language model connected. Context: Dispatch · Overview
+872|Rule-based from this demo's data and knowledge base; no language model connected. Context: Finance (CFO) · Overview
+873|Rule-based from this demo's data and knowledge base; no language model connected. Context: Management (CEO) · Overview
+874|Rule-based from this demo's data and knowledge base; no language model connected. Context: IT (CIO) · Overview
+875|Rule-based from this demo's data and knowledge base; no language model connected. Context: Back office · Overview
+876|Rule-based from this demo's data and knowledge base; no language model connected. Context: Customer service · Overview
+877|Rule-based from this demo's data and knowledge base; no language model connected. Context: Service partner · Overview
+878|Rule-based from this demo's data and knowledge base; no language model connected. Context: Transformation · Overview
+879|Rule-based from this demo's data and knowledge base; no language model connected. Context: Sales · Overview
+880|Rules from configuration and code
+881|Rules from configuration and Z programs are read and adopted instead of being adapted or forgotten during an upgrade.
+882|Regions {raw}
+884|Rhein-Main Montage GmbH: {n} % utilisation
+885|Rhein-Main Montage GmbH: {n} % utilisation, quality {n} %
+886|Risks
+887|Risk
+888|Risk classes, limits and check criteria. The score threshold from Z_SD_KREDITPRUEF and the block become one rule with approval by the back office; the periodic re-check run becomes an agent.
+889|Roadmap
+890|Role
+891|Role (demo, no access control)
+892|Roles and permissions per action, four-eyes approvals
+893|Router, log, monitoring
+894|Around {n} % cheaper
+895|Removal and disposal of the old device
+896|Confirmation agent
+897|Confirmation parameters
+898|Confirmation parameters per order type, serial number profiles, measuring points and counters. This way STEGARC knows every device with its location, meter reading and history.
+899|Confirmation
+900|Confirmation with {n} devices posted to SV-{n} (Z_RM_GERAETE_UPLOAD)
+901|Confirmation and billing
+902|Confirmation for the service order, create equipment
+903|Confirmation, acceptance, credit note
+904|Confirmation, acceptance, credit note: Experience Layer
+905|Confirmations (AFRU)
+906|Fallback
+907|S/{n}HANA Service
+908|SAP + STEGARC
+909|SAP FI remains the system of record
+910|SAP S/{n}HANA
+911|SAP S/{n}HANA (simulated) · Engine in the browser
+912|SAP S/{n}HANA and S/{n}HANA Service
+913|SAP S/{n}HANA, S/{n}HANA Service, SAP FI
+914|SAP today: sales order and contract
+915|SAP today: checks (credit, property, technical, material)
+916|SAP today: invoice and e-invoice
+917|SAP today: confirmation, acceptance, credit note
+918|Steer SAP during the transition and extract the knowledge step by step
+919|SAP on-premise (maintenance)
+920|SAP on-premise (maintenance only)
+921|SAP and Dynamics per user
+922|SAP via approved interface (OData)
+923|SAP documents from third-party systems: check Digital Access
+924|SAP objects are standard in S/{n}HANA; Z objects are example names. Extraction is simulated in the demo: “Next step” shows the path from “not started” via “structure read” and “data in the data lake” to “process knowledge mapped”. The documents of the demo orders are available as a Snowflake export under Operations and security.
+925|SAP residual after phase-out (% of maintenance)
+926|SAP standard
+927|SAP maintenance today per year (€)
+928|SAP knowledge
+929|SAP knowledge mapped
+930|Complete the SAP knowledge before switching over
+931|SAP calls per order
+932|SAP transition
+933|SAP transition and data
+938|SLT replication
+939|STEGARC App
+940|STEGARC App → Engine
+941|STEGARC app sync
+942|STEGARC ERP (target picture)
+943|STEGARC Engine
+944|STEGARC development and implementation (€)
+945|STEGARC Experience Layer
+946|STEGARC builds Minol's own language models. They learn from what makes Minol what it is: rules in the Z programs, product and regulatory knowledge and the experience of back office, dispatch and service partners. The models run in your environment, in your own data centre or in the cloud. Your data does not train anyone else's model.
+947|STEGARC charges development and implementation once, after that no licence per user. Service and maintenance are optional and only included when the switch is on. Not like for like: RISE includes hosting, database and basis operations, which come on top of maintenance on-premise. Not included, all in favour of RISE: the conversion project on the RISE path, internal teams and operating the SAP residual. SAP residual during the phase-out: best {n} → {n} → {n} → {n} %, worst {n} → {n} → {n} → {n} %. The EU commitments since July {n} (landscape split, partial termination) are the contractual basis for reducing SAP maintenance step by step; they do not apply to RISE contracts.
+948|STEGARC covers the entire Minol process, from request via installation and service partners to incoming payment, with all variants. Open source, without a licence per user, operated in a high-security environment in your own data centre or in the cloud. Plus Minol's own language models that keep decades of knowledge in the company. This makes Minol more efficient and more profitable without losing the experience of its people.
+949|STEGARC recommends Messtechnik Service Süd, Z program picks Haustechnik Beispiel GmbH: discrepancy to resolve
+950|STEGARC recommends Rhein-Main Montage GmbH, Z program picks Rhein-Main Montage GmbH: difference {n}
+951|STEGARC leads
+952|STEGARC for Brunata Minol
+953|STEGARC at a glance
+954|STEGARC incl. operations and SAP residual
+955|STEGARC cumulatively cheaper from
+956|STEGARC runs on Minol servers next to today's SAP. No data leaves the company, operated by Minol IT or a partner. A fit if the data centre stays anyway.
+957|STEGARC steers SAP during the transition: create orders, post confirmations, trigger invoices (OData APIs, BAPI, IDoc)
+958|STEGARC steers SAP via
+959|STEGARC below RISE
+960|STEGARC {n} % to {n} % below RISE
+961|STEGARC monitors the connected systems and the processes across all systems and writes the data to Snowflake. Engine values are real; the state and latency of third-party systems are simulated.
+962|STEGARC, {n} years
+963|STEGARC assistant: next step
+964|STEGARC assistant: summarise
+965|STEGARC engine
+966|STEGARC engine: {n} process steps, rules, documents, contracts, invoices, log
+967|Confirm STEGARC rule
+968|Close
+969|Interfaces
+970|Step
+971|Step {n}
+972|Step {n} Dispatch and scheduling: {n} items
+973|Step {n} Installation on site: {n} items
+974|Step {n} of {n}: Dispatch and scheduling · Awaiting acceptance by service partner
+975|Step {n} of {n}: Installation on site · Follow-up appointment needed
+976|Step {n} · SAP today
+977|Step {n}, {n}
+978|Step {n}, {n} · Dynamics {n} today
+979|Step {n}, {n} · SAP today
+980|Step {n}, {n}, {n}
+981|Step {n}: Dispatch and scheduling
+982|Step {n}: Follow-up appointment needed
+983|Step {n}: Installation on site
+984|Step {n}: Awaiting acceptance by service partner
+985|Steps without legacy system
+986|A score from {n} is approved, for existing customers from {n}. New customers with a score of {n} to {n} are only approved with SEPA direct debit. Below that the back office decides: approval with a direct-debit condition or rejection.
+987|Score from the credit check; threshold {n}, existing customers {n}.
+988|Six rules STEGARC enforces
+989|Device serial numbers (OBJK)
+990|Serial number profiles
+991|Service and maintenance
+992|Service and maintenance (% of investment p. a.)
+993|Service and maintenance agreed after implementation (optional)
+994|Service/year
+995|Service order SV-{n}
+996|Service order SV-{n} created in S/{n}HANA Service
+997|Change service order, post goods movement
+998|Service order, confirmation
+999|Service order types and status profile
+1000|Service orders S/{n}HANA Service
+1001|Service partner
+1002|Service partner Haustechnik Beispiel GmbH assigned (automatically, without checking capacity and qualification)
+1003|Service partner Rhein-Main Montage GmbH assigned (automatically, without checking capacity and qualification)
+1004|Service partner on site
+1005|Service partner app
+1006|Service partner app with offline mode
+1007|Open service partner app
+1008|Service partner app ↗
+1009|Service partner app, offline
+1010|Service partner app:
+1011|Service partner: on site
+1012|Service fee per alarm and year (rent and remote inspection), bank transfer
+1013|Service contract
+1014|Security in every variant
+1015|Views for analytics
+1016|Simplification List
+1017|Snowflake
+1018|Snowflake connector (simulated): schema STEGARC.MINOL, role STEGARC_LOADER, warehouse WH_STEGARC_XS
+1019|Snowflake connection
+1020|How STEGARC works at Minol
+1021|How a Minol order runs, from request to cash
+1022|How a new order runs
+1023|How SAP does it today
+1024|How SAP does it today, and what STEGARC takes over
+1025|As long as SAP leads a process, STEGARC steers SAP through its interfaces: create orders, post confirmations, trigger invoices. In parallel, extractors pull the knowledge from SAP into a data lake: documents, master data, configuration, Z programs and the actual flows. This produces the Minol knowledge model on which STEGARC and the Minol AI work. A process should only switch once its knowledge is fully mapped; otherwise the overview warns.
+1026|Master data
+1027|Status
+1028|Status: not started
+1029|Starts only once wave {n} is running stably.
+1030|Status
+1031|Status derived from mode, reconciliation and knowledge level. “Validated” means: ran in parallel and has no open discrepancy.
+1032|Status of the connected systems; SAP and third-party systems are simulated in the demo.
+1033|Status per process from legacy to shut down, with dependencies and next step.
+1034|Strategy and transformation
+1035|Strategic benefit
+1036|Street
+1037|Ctrl K
+1039|Search term

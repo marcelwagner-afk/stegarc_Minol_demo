@@ -6,6 +6,7 @@
 <style>body{max-width:640px;margin:0 auto;padding:20px 16px}header{border-bottom:4px solid var(--mag);padding-bottom:12px;margin-bottom:18px}header img{height:40px}</style></head>
 <body><header><img src="logo.svg" alt="Brunata Minol"></header><div id="engine-status" class="panel" hidden></div>
 <h1>Montagetermin bestätigen</h1><p class="muted small">Prototyp mit Testdaten.</p><p id="txt"></p><button class="pri" id="ok">Termin bestätigen</button><p class="msg" id="msg"></p>
+<script src="i18n.js"></script>
 <script src="engine.js"></script>
 <script>
 {
@@ -14,7 +15,7 @@ document.getElementById('txt').textContent = `Auftrag ${o}: Bitte bestätigen Si
 document.getElementById('ok').onclick = async () => {
   const r = await STEGARC.call('POST', '/api/confirm', {order: o, token: t});
   const m = document.getElementById('msg'); m.className = 'msg ' + (r.status === 200 ? 'ok' : 'err');
-  m.textContent = r.status === 200 ? `Danke. Der Termin am ${new Date(r.data.appointment).toLocaleString('de-DE', {dateStyle: 'full', timeStyle: 'short'})} ist bestätigt.` : r.data.error;
+  m.textContent = r.status === 200 ? (window.I18N && I18N.lang === 'en' ? `Thank you. The appointment on ${new Date(r.data.appointment).toLocaleString('en-GB', {dateStyle: 'full', timeStyle: 'short'})} is confirmed.` : `Danke. Der Termin am ${new Date(r.data.appointment).toLocaleString('de-DE', {dateStyle: 'full', timeStyle: 'short'})} ist bestätigt.`) : r.data.error;
 };
 }
 </script></body></html>

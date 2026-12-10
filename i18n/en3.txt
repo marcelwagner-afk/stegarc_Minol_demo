@@ -1,0 +1,468 @@
+1040|Search or command …
+1041|Search and commands
+1042|Search and commands (Ctrl+K)
+1043|Sum of all invoices, gross, from SAP SD or STEGARC.
+1044|Sum of quotes: one-off installation plus annual rent, service or maintenance.
+1045|Sum of the gross amounts of all invoices.
+1047|Syncs as soon as there is a network
+1048|Synchronisations
+1049|System
+1050|System of record
+1051|System of record per process
+1052|Systems and interfaces
+1053|Systems available
+1054|System notice
+1055|System landscape today and with STEGARC. Click a component for its task, status, interfaces and data ownership.
+1056|System message
+1057|Scenarios compared
+1058|Scenario
+1059|Experience Layer scenario
+1060|Phase-out scenario
+1061|“Experience Layer” scenario, smoke alarm service: STEGARC checks in parallel and reports that the Z program picks a partner without a DIN {n} specialist.
+1062|Load the “Today” scenario, radio retrofit Musterweg {n}: quote, acceptance. The Z program assigns the service partner, the radio check on site fails because the gateway is missing.
+1063|Scenario: Experience Layer. Switch in the Transformation Control Center.
+1064|TCO STEGARC {n} years
+1065|TCO {n} years
+1066|TCO {n} years STEGARC
+1067|TCO potential
+1068|Table
+1069|Tables in the export
+1070|Days
+1071|Days sales outstanding (DSO)
+1072|Days from invoice date to due date, average over open invoices. DSO follows once payments with dates are available.
+1073|Days from acceptance to invoice
+1074|Days from request to quote
+1075|Technician (demo)
+1076|Technical check legacy process without findings · STEGARC: no LoRaWAN coverage and no gateway: add a Minol Connect gateway
+1077|Technical check legacy process without findings · STEGARC: without findings
+1078|Plant room
+1079|Plant room done
+1080|Technical feasibility and radio: accept the proposal (adjust items, supplement)
+1081|Functional locations and equipments (IFLOT, EQUI)
+1082|Technology, integration and transformation
+1083|Technology, integration and transformation · {n} items waiting for you · Role view for demonstration, no access control
+1084|Part
+1085|Part of the implementation
+1086|Appointment
+1087|Reschedule meter exchange appointment
+1088|Early-evening appointment, notice two weeks ahead (experience knowledge)
+1089|Appointment confirmed by phone
+1090|Appointment maintained in the service order, Z_TERMIN_MAIL generates a letter to property management
+1091|Appointment or installation
+1092|Appointments in residential complexes
+1093|Scheduling parameters
+1094|Scheduling parameters maintenance plan
+1095|Schedule reliability drops, radio-mandate orders slip
+1096|Test data
+1097|Test access. Later sign-in via the partner account.
+1098|Ticket
+1099|Tickets from Zendesk in the workspace.
+1100|Tickets in the inbox
+1101|Transformation
+1102|Transformation Control Center
+1103|Transformation map
+1104|Transformation →
+1105|Transformation: the path
+1106|Transformation progress
+1107|Transformation risk
+1108|€ k per year
+1111|Transfers (MATDOC)
+1112|Revenue invoiced
+1113|Revenue by contract type
+1114|Switch to STEGARC only from parallel run and without open discrepancies. Fallback at any time. Scenarios set all processes directly.
+1115|Vendor-independent: open source, operated where Minol wants
+1116|Independence and clean core: what it costs Minol over ten years
+1117|Universal Journal (ACDOCA)
+1118|Corporate development and strategic value
+1119|Corporate development and strategic value · {n} items waiting for you · Role view for demonstration, no access control
+1120|Signature by property management, completion only when complete
+1121|Incompletion procedure
+1122|Upgrade with all Z objects
+1123|Variant
+1124|Variants in this case
+1125|Consumption anomalies from Snowflake create tasks in customer service (example: {id})
+1126|Availability check
+1127|Covered radiator: remote sensor
+1128|History ({n})
+1129|History across all systems
+1130|Encryption in transit and at rest
+1131|Spread over years from {n}
+1132|Contract
+1133|Sales
+1134|Sales (SD)
+1135|Sales and back office
+1136|Sales, dunning, reporting
+1137|Sales, installation and confirmation in STEGARC. SAP close to standard, invoicing runs in parallel.
+1138|Sales: from request to order
+1139|Property management
+1140|Property management and tenants (links)
+1141|Property management · {n} property
+1142|Four business cases, end to end from request to cash
+1143|Full ERP functionality for Minol, at around half the operating costs.
+1144|Full functionality
+1145|Complete confirmations first time
+1146|From lead to order
+1147|Transaction
+1148|Select a transaction on the left
+1149|Open transaction
+1150|Transaction processing and data quality
+1151|Transaction processing and data quality · {n} item waiting for you · Role view for demonstration, no access control
+1152|Proposed action
+1153|Transactions
+1154|Propose
+1155|Regulation
+1157|WEG Lindenhof · Existing customer · Direct debit
+1158|WEG Lindenhof · Step {n}: awaiting acceptance by service partner
+1159|Owners' association · {n} property
+1160|When is the radio retrofit due?
+1161|When is an order blocked because of the credit limit?
+1162|Warning
+1163|High-priority warnings
+1164|High-priority warnings from process monitoring.
+1165|Awaiting acceptance by Haustechnik Beispiel GmbH
+1166|Awaiting acceptance by service partner
+1167|Maintenance index on-premise p. a. (%)
+1168|Schedule maintenance plan, create service order
+1169|Maintenance plans (MPLA/MPOS)
+1170|Maintenance plans with cycles and completion dates become deadlines in STEGARC: calibration exchange, smoke alarm inspection, legionella testing.
+1171|Maintenance strategies and cycles
+1172|Maintenance contract (automatic)
+1173|Maintenance contract with maintenance
+1174|Maintenance contract {id} (created)
+1175|Maintenance contract {id} created, starts with acceptance
+1176|Why metrics before go-live: only {n} % of the CFOs of large German companies surveyed report demonstrable AI benefits (Deloitte CFO Survey autumn {n}). Gartner expects that over {n} % of agentic AI projects will be cancelled by the end of {n}.
+1177|Why STEGARC for Brunata Minol: costs, operations and strategy, per scenario. Every figure is marked as simulated, calculated or assumption.
+1178|Why it matters
+1179|What SAP already brings for the transition
+1180|What does STEGARC offer compared with RISE?
+1181|What is real and what is simulated
+1182|What happened
+1183|What happens at final confirmation?
+1184|What happens if a tenant is not at home?
+1185|What's on today?
+1186|What to do if the tenant is not at home?
+1187|Cold water meters per unit
+1188|Hot water meters per unit
+1189|Route
+1190|Next
+1191|Continue extraction
+1192|Which quotes should I prioritise today?
+1193|Which cases are open?
+1194|Which orders put schedule reliability at risk?
+1195|Which receivables are critical?
+1196|Which services have been delivered but not yet invoiced?
+1197|Which processes can be extracted from SAP next?
+1198|Which systems carry the transaction, who leads and how that changes in the target picture.
+1199|Which appointments are scheduled this week?
+1200|Which transactions need a check?
+1201|Which Z objects are no longer needed?
+1202|What economic potential exists in the current scenario?
+1203|Which partner may install smoke alarms?
+1204|Which qualified service partner is available?
+1205|Wave
+1206|Wave {n} · days {n}–{n}
+1207|Who are you?
+1208|Who leads which process
+1209|Who, in which system, by which route. For each order you can see how many legacy system calls were needed and how they decrease with every process phased out.
+1210|Value chain
+1211|Value chain: click a step for its transactions
+1213|Westmontage Beispiel: {n} % utilisation
+1214|How is the revenue account determined?
+1215|How does copy control work?
+1216|What is the status for the selected customer?
+1217|How are operations running?
+1218|How often do we still call SAP?
+1219|If a tenant is not at home, a follow-up appointment is created and charged as item FT. If the tenant refuses or installation is not possible, a request for access goes to property management; consumption is estimated according to the HKVO.
+1220|Knowledge from Z programs and experience is preserved as rules
+1221|Knowledge per process: what is in SAP and how it comes out
+1222|Knowledge mapped
+1223|Knowledge: not started
+1224|Knowledge flow from SAP via extractors and data lake to STEGARC
+1225|Knowledge level
+1226|Where transactions stand and where they pile up. Click a step to see the affected orders.
+1227|Where it helps
+1228|Where is SAP knowledge still missing?
+1229|Where is the business stuck right now?
+1230|Where is the bottleneck in the chain?
+1231|Where the knowledge comes from
+1233|Wohnbau Muster eG · Step {n}: awaiting acceptance by service partner
+1235|Flat by flat: scan devices, photos, extra quantity with reason
+1236|Housing company · {n} property
+1237|Worst case
+1238|Worst case: {n} %
+1239|W{n} done
+1240|W{n}: tenant not at home, follow-up appointment needed (notice had been posted)
+1241|Heat meters per unit
+1242|XRechnung (UBL {n})
+1243|Z code
+1244|Explain and phase out Z code
+1245|Z code analysis
+1246|Z objects
+1247|Z objects phased out
+1248|Z objects no longer needed
+1249|Z objects under analysis
+1250|Z objects still to phase out
+1251|Z program: Haustechnik Beispiel GmbH · STEGARC: Messtechnik Service Süd (score {n})
+1252|Z program: Haustechnik Beispiel GmbH · STEGARC: none
+1253|Z program: Rhein-Main Montage GmbH · STEGARC: Rhein-Main Montage GmbH (score {n})
+1254|Z programs
+1255|Payment and dunning run
+1256|Pay
+1257|Payment program
+1258|Payment
+1259|Post payment
+1260|Payment open
+1261|Payments and dunning
+1262|Payment
+1263|Payment matching agent
+1264|Incoming payment
+1265|Avg. payment term
+1266|Payment method
+1267|Show how transactions actually ran, with timestamp and person. This reveals the real variants and lead times, not the ones from the concept.
+1268|Shows which Z programs would have to be adapted to the new data structures. Every Z object there is a candidate that is not adapted but adopted into STEGARC as a rule.
+1269|Rows
+1270|Time
+1271|Zendesk
+1272|Target
+1273|Target picture
+1274|To plan
+1275|Switch to “Explore”
+1276|Access to SAP and legacy systems only via the router and the permitted routes
+1277|Legacy system calls
+1278|Calls per order
+1279|Access routes
+1280|Acquisition with cutover
+1281|Finally, steering by metrics.
+1282|For example: what to do if the tenant is not at home?
+1283|To the cockpit
+1284|To the SAP transition
+1285|To the inbox
+1286|Back
+1287|Responsible
+1288|Additional radiator on site: extra quantity
+1289|Additional potential
+1290|cheaper than RISE from {n}
+1291|completed
+1292|current
+1293|shown as source
+1294|on STEGARC
+1295|order
+1296|from current data
+1297|calculated
+1298|paid
+1299|up to {n} (first meeting)
+1300|stays SAP FI
+1301|of processes led by STEGARC · {n} of {n} Z objects no longer needed
+1302|urgent
+1303|end to end in one engine
+1304|consistent interface, reconciliation in parallel
+1305|own ERP
+1306|incoming
+1307|one-off plus first year
+1308|one-off {n} €
+1309|delivered, not yet invoiced
+1310|receives all data
+1311|done
+1312|free
+1313|due
+1314|system of record for all processes set to STEGARC in the phase-out cockpit
+1315|leads step {n}
+1316|leads steps {n}, {n}
+1317|leads steps {n}, {n}, {n}, {n}, {n}, {n}, {n}, {n}, {n}
+1318|leads during the transition
+1319|owned by Minol
+1320|low: read-only, fallback at any time
+1321|depends on: sales order and contract
+1322|depends on: installation order (service order)
+1323|in dunning
+1324|in STEGARC
+1325|in Teams and Outlook
+1326|incl. operations and SAP residual
+1327|yes (XRechnung)
+1328|assessed per process, fallback until switchover
+1329|every step reversible until switchover
+1330|annual {n} €
+1331|no user licence, SAP for FI only
+1332|no process
+1333|cumulatively cheaper
+1334|cumulatively cheaper than RISE
+1335|empty
+1336|read only, change nothing
+1337|live
+1338|live in this demo
+1339|running
+1340|with history
+1341|medium
+1342|by rule
+1343|no
+1344|new
+1345|not at home
+1346|not started
+1347|not due
+1348|not completed yet
+1349|none yet
+1350|not yet synchronised
+1351|specialist only
+1352|open
+1353|open discrepancies
+1354|open discrepancies in parallel run
+1355|open orders
+1356|open items
+1357|open invoices
+1358|optional
+1359|processes
+1360|qualitative
+1361|simulated
+1362|simulated, connection via standard APIs prepared
+1363|and appointment
+1364|below RISE, {n} years
+1365|unchanged, usage decreases
+1366|available · {n} ms
+1368|on site
+1369|lower costs than RISE in {n} years
+1370|read from REPORT/FUNCTION
+1371|permitted route per call
+1372|awaiting approval
+1373|two weeks of shadow mode (the agent only proposes, people work as before), then proposals with approval (the approval rate is measured), finally posting by rule, only for credit notes and payment matching and only with a stable rule. A wave only starts once the previous one is running stably.
+1374|{id} (Zendesk)
+1396|{id} is in step {n} (installation on site), {n} days left
+1399|{id} · done
+1400|{id} · awaiting approval
+1401|{id} · {n} orders
+1402|Open {id}
+1403|{id}: units open, arrange appointment
+1404|{id}: tenant not at home
+1405|{id}: {n} € open
+1406|{n} % of processes led by STEGARC
+1407|{n} actions in {n} min.
+1408|{n} calls in {n} min., route: approved OData interface
+1409|{n} orders are in progress, {n} of them urgent because of the radio mandate on {n}. {n} € are open, none of it overdue. {n} discrepancies from the parallel run need a decision before processes switch over. In the Experience Layer scenario STEGARC leads {n} of {n} processes.
+1410|{n} entries
+1411|{n} engine, SAP FI for finance
+1412|{n} cases, {n} disc.,
+1413|{n} gateways, {n} new devices checked, {n} without telegram
+1414|€{n}m
+1415|€{n}m incl. operations
+1416|€{n}m SAP maintenance only, without operations
+1417|{n} interface, legacy systems behind it
+1418|{n} invoices
+1419|{n} Z objects have not been phased out yet
+1420|{n} legacy system calls per order
+1421|{n} completed
+1422|{n} blocked
+1423|{n} urgent
+1424|{n} for transformation
+1425|{n} in parallel run
+1426|{n} open
+1427|{n} open discrepancies
+1428|{n} of {n}
+1429|{n} of {n} no longer needed
+1430|{n} of {n} logged steps.
+1431|{n} of {n}, {n} parallel
+1432|{n} · System · owner: IT
+1433|{n} · System · owner: Transformation
+1434|{n} · {id} · owner: Dispatch
+1435|{n} · {id} · owner: Finance
+1436|{n} · {id} · owner: Service partner
+1437|{n} · {id} · owner: Transformation
+1438|{n} actions transferred, {n} rejected on business grounds
+1439|{n}, {n}:{n} · Setup · Request and quote: – → Legacy system leads · Experience Layer scenario
+1440|{n}, {n}:{n} · Setup · Dispatch and scheduling: – → Parallel run · Experience Layer scenario
+1441|{n}, {n}:{n} · Setup · Follow-up processes (calibration deadlines, remote inspection, billing): – → Legacy system leads · Experience Layer scenario
+1442|{n}, {n}:{n} · Setup · Sales order and contract: – → Legacy system leads · Experience Layer scenario
+1443|{n}, {n}:{n} · Setup · Installation order (service order): – → Legacy system leads · Experience Layer scenario
+1444|{n}, {n}:{n} · Setup · Checks (credit, property, technical, material): – → Parallel run · Experience Layer scenario
+1445|{n}, {n}:{n} · Setup · Invoice and e-invoice: – → Legacy system leads · Experience Layer scenario
+1446|{n}, {n}:{n} · Setup · Confirmation, acceptance, credit note: – → Legacy system leads · Experience Layer scenario
+1454|{n}. Acceptance and radio check
+1455|{n}. Acceptance and radio check: open
+1456|{n}. Acceptance and radio check: {n} items
+1457|{n}. Everything is logged
+1458|{n}. Request
+1459|{n}. Request: legacy system leads
+1460|{n}. Request: STEGARC
+1461|{n}. Request: {n} items
+1462|{n}. Quote
+1463|{n}. Quote: legacy system leads
+1464|{n}. Quote: STEGARC
+1465|{n}. Quote: {n} items
+1466|{n}. Order and contract
+1467|{n}. Order and contract: legacy system leads
+1468|{n}. Order and contract: {n} items
+1469|{n}. Posting only by rule
+1470|{n}. Dispatch and scheduling
+1471|{n}. Dispatch and scheduling: parallel run
+1472|{n}. Dispatch and scheduling: {n} items
+1473|{n}. Follow-up processes
+1474|{n}. Follow-up processes: open
+1475|{n}. Follow-up processes: {n} items
+1476|{n}. No agent pays
+1477|{n}. Installation on site
+1478|{n}. Installation on site: STEGARC App
+1479|{n}. Installation on site: open
+1480|{n}. Installation on site: {n} items
+1481|{n}. Installation order
+1482|{n}. Installation order: legacy system leads
+1483|{n}. Installation order: {n} items
+1484|{n}. Checks
+1485|{n}. Checks: parallel run
+1486|{n}. Checks: {n} items
+1487|{n}. Invoice
+1488|{n}. Invoice: open
+1489|{n}. Invoice: {n} items
+1490|{n}. Rules have owners
+1491|{n}. Risk cases go to a person
+1492|{n}. Confirmation
+1493|{n}. Confirmation: open
+1494|{n}. Confirmation: {n} items
+1495|{n}. Texts are not commands
+1496|{n}. Incoming payment
+1497|{n}. Incoming payment: open
+1498|{n}. Incoming payment: {n} items
+1499|{n}/{n} Experience Layer
+1500|{n}/{n} HCA · {n}/{n} CWM · {n}/{n} HWM
+1501|{n}/{n} legacy
+1502|{n}/{n} parallel run
+1503|€{n}–{n}m
+1504|{n}–{n} days
+1505|· Reconciliation ·
+1506|· Sample day ·
+1507|· Device master ·
+1508|· Your own ERP
+1509|· System ·
+1510|· Technician (demo) ·
+1511|· Maintenance contract (automatic) ·
+1512|· done
+1513|· {id} · Discrepancy
+1514|· {id} · Difference {n}
+1515|Changes only by named persons, versioned in the Minol knowledge base.
+1516|Change documents
+1517|change documents
+1518|Change log
+1519|Open
+1520|Open →
+1522|Avg. lead time (days)
+1523|Overdue
+1524|Handovers by hand and Z program
+1525|Transition
+1526|Overlay
+1527|Overlay:
+1528|Overview
+1529|Monitoring of systems and processes
+1530|Monitoring of systems and processes with alerts (below)
+1531|Bank transfer
+1532|Bank transfer does not arrive: dunning level {n} and {n}
+1533|open
+1534|– no
+1535|“Not at home” and “refused” with a follow-up step
+1536|↑↓ select · Enter open · Esc close
+1537|↺ Credit tight: approval
+1538|↺ Radio missing: rework
+1539|↺ Returned debit, dunning
+1540|↺ not at home: follow-up appointment
+1541|▲ warning · simulated
+1542|▲ warning · {n} ms · simulated
+1543|● available
+1544|● available · simulated
+1545|● available · {n} ms
+1546|● available · {n} ms · simulated

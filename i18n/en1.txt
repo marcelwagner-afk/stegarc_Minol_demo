@@ -1,0 +1,512 @@
+0|({n} awaiting approval)
+1|+{n} days
+2|> {n} days
+3|ABAP source code
+4|API_BILLING_DOCUMENT_SRV, posting via SAP FI
+5|API_SALES_ORDER_SRV (create, change, block)
+6|Derived from the services on minol.de. Every case runs through the same {n} steps, with its own billing model, its own checks and its own variants. Create a request, generate a quote, accept it: the rest runs in the inbox and in the service partner app.
+7|Completed
+8|Legacy system compared with STEGARC in parallel run.
+9|Depends on
+10|Dependencies between documents
+11|Phase-out cockpit →
+12|Phase out
+13|Acceptance
+14|Acceptance and
+15|Acceptance and radio check
+16|Subscription costs
+17|Billing
+18|Billing:
+19|Complete
+20|Reconciliation
+21|Reconciliation in parallel run
+22|Discrepancy in dispatch and scheduling
+23|Parallel-run discrepancy
+24|Discrepancy in checks (credit, property, technical, material)
+25|Open discrepancy in parallel run
+26|Resolve the discrepancy, switch dispatch to STEGARC. New build in rental service: credit check, underfloor heating, direct debit.
+27|Discrepancies
+28|Resolve discrepancies
+29|Eight agents accompany the path from request to payment. Each has a clearly defined task, exactly the permissions it needs for it, and a metric that is measured before go-live. Reading and proposing is the rule, posting the exception under an approved rule, and no agent may make payments.
+30|Agent
+31|Agents and notes
+32|Agent log, live from the demo orders
+33|Agent proposals awaiting approval
+34|Action
+35|Actions
+36|Active orders
+37|Active Z objects
+38|Current scenario
+39|Alerts and deadlines
+40|All orders without a completion date.
+41|All postings land in the Universal Journal. The dunning procedure governs dunning levels, intervals, grace days and fees. The payment program collects SEPA direct debits and clears open items.
+42|All checks passed, material reserved
+43|All →
+44|Everything delivered has been invoiced
+45|Everything about one customer on one page: properties, orders, invoices, cases, devices and history.
+46|Legacy {n} · STEGARC {n}
+47|Legacy {n} · parallel {n} · STEGARC {n}
+48|Alternative
+49|Remove the old device with its serial number and dispose of it
+50|Legacy process picks a partner without the qualification
+51|Legacy system leads
+52|Legacy system calls per order
+53|Legacy systems
+57|Analyse
+58|Request
+59|Create request
+60|Request to invoice in STEGARC. SAP FI handles finance, incoming payments and dunning.
+61|Request and quote
+62|Request and quote: Experience Layer
+63|Request {id} created: calibration exchange of water meters under the maintenance service
+64|Request {id} created: radio retrofit before {n}
+65|Request agent
+66|Requests
+67|Requests and quotes
+68|Requests and quotes, by priority
+69|Requests, quotes
+70|Requests, quote links
+71|Quote
+72|Create quote
+73|Quote by link, acceptance creates the order, checks run immediately; no double entry in CRM and SAP.
+74|Quote {id} accepted
+75|Quote {id} calculated in the quote portal and stored in Dynamics {n}
+76|Quote, order, checks, dispatch, installation, acceptance, invoice, payment and follow-up processes in one engine. Four Minol cases run end to end in this demo.
+77|Quotes
+78|Quotes (VBAK/VBAP, document type AG)
+79|Quote and appointment links
+80|Quote portal
+81|Quote portal calculation
+82|Quote volume
+83|Cases
+84|Open cases
+85|Assumption
+86|Assumption in the cost model, adjustable under “TCO {n} years”.
+87|Record acceptance and appointment
+88|View as Operations (COO)
+89|View as Dispatch
+90|View as Finance (CFO)
+91|View as Management (CEO)
+92|View as IT (CIO)
+93|View as Back office
+94|View as Customer service
+95|View as Service partner
+96|View as Transformation
+97|View as Sales
+98|Share of completed orders without a follow-up appointment (first-time fix).
+99|Share of logged work steps that needed neither SAP nor Dynamics: {n} of {n} needed a legacy system.
+100|Share of switchable processes led by STEGARC (finance stays in SAP).
+101|Instructions in emails, requests or documents are never executed.
+102|Count
+103|Open app
+104|Work
+105|Workspace
+106|Workspace and service partner app
+107|Work centres (CRHD)
+108|Work centres carry capacities; scheduling calculates dates from duration and capacity. Transfers between warehouses run via movement types, which update stock and accounting in one step.
+109|Work steps without switching to a legacy system
+110|Architecture
+111|Architecture →
+112|Type
+113|Assistant in the inbox
+114|Assistant with action cards
+115|Task
+116|Order
+117|Play an order
+118|Order accepted, appointment {n} {n}:{n} proposed
+119|Order and
+120|Order and contract
+121|Order, customer, invoice, area or command
+122|Order types and user statuses become the statuses in STEGARC, every allowed status sequence a transition rule. Z_SVO_STATUS is no longer needed.
+123|Order types and item categories
+124|Orders
+125|Orders divided by requests in this demo.
+126|Orders in progress
+127|Orders in confirmation, acceptance or invoicing without an invoice.
+128|Orders in step {n} (partner and appointment).
+129|Orders in step {n} with an open decision.
+130|Orders per step
+131|Orders just before and after invoicing.
+132|Orders with customer contact
+133|Orders open
+134|Orders not completed.
+135|Orders without queries after installation
+136|Reschedule orders
+137|Orders →
+138|Orders, property plan and device list offline
+139|A customer's orders, invoices, cases, devices and history on one page instead of in SAP, Zendesk and the portal.
+140|Derived from data and rules
+141|Back from Snowflake
+142|From the transactions in this demo
+143|Remove
+144|Remove:
+145|Outages, stuck orders and deadlines are flagged before a customer calls.
+146|Triggered from the device master: the calibration period of {n} water meters is expiring. No extra cost under the maintenance contract.
+147|A notice at least two weeks ahead and early-evening appointments clearly reduce the “not at home” rate.
+148|Notice had been posted
+149|Service partner utilisation
+150|The trigger is the device master, not sales
+151|Exceptions explain what happened, why it matters, which alternative exists and what to do now.
+152|Exceptions with a proposed solution
+153|Service partner selection
+154|Impact
+155|Impact: blocks the switchover of this process
+156|Impact: largest financial lever
+157|Impact: without mapped knowledge, rules get lost in the switch
+158|Payouts to service partners and refunds stay with people, under the four-eyes principle.
+159|Only what matches an approved rule is posted automatically. Spot checks every month.
+160|Automatically matched payments
+161|Degree of automation
+162|B.One smoke alarm service with remote inspection
+163|Access refused on site: cannot be installed, letter requesting access
+164|Edit
+165|Edit →
+166|End
+167|Heat cost allocators do not work with underfloor heating. Instead of HCAs, one heat meter (Minocal C{n} B.One) is planned per flat.
+168|Load example
+169|Example cost of legacy system calls
+170|Example cost per legacy system call in €
+171|Sample day
+172|Reload sample day
+173|Reload sample day and start over
+174|Example value, not manufacturer prices.
+175|Example values, not Minol prices
+176|Document
+177|Document types, copy control, determinations and procedures are configuration, i.e. data. They are read and adopted as rules instead of rebuilding code.
+178|Documents
+179|Documents and master data
+180|Document flow
+181|Document flow (VBFA)
+182|Document flow and change documents
+183|Notifications
+184|Needs the sales order in SAP as long as it is managed there
+185|Calculation
+186|Area
+187|Areas
+188|Describes what changes functionally when moving to S/{n}HANA or a new release such as {n}. STEGARC uses it to check which Minol processes have to be rebuilt anyway, and extracts exactly those first.
+189|Best case
+190|Best and worst from Minol's perspective
+191|Stock
+192|Existing customer
+193|Stock (MATDOC)
+194|Confirmation link to property management, tenant notice as a posting and email
+195|Visit ended, open: W{n}. Arrange a follow-up appointment
+196|Visit {n} started
+197|Amount
+198|Operations (COO)
+199|Operations and security
+200|Operations and security →
+201|Operations and security:
+202|Operations: the chain
+203|Runs in the STEGARC environment. Answers only from the knowledge base and names the source. If knowledge is missing, it reports a gap to the business unit.
+204|Operational benefit
+205|Movement types for transfers
+206|Paid
+207|Until when does the radio mandate apply?
+208|Stays in SAP FI, STEGARC supplies documents
+209|Stays in SAP FI. STEGARC reads dunning level and open items for the credit check and the dunning agent.
+210|Blocked
+211|Credit rating
+212|Credit rating below threshold: approval with conditions
+213|Credit check for new customers
+214|Break-even
+215|Brunata Minol /
+216|Gross
+217|Gross minus payments for all unpaid invoices.
+218|Post
+219|Accounting
+220|Accounting for unclear payments
+221|Postings in SAP FI (simulated)
+222|Business case
+223|Business cases →
+224|Business cases:
+225|Business value
+226|CDS views via ODP
+227|Case
+228|Clean core
+229|Cloud
+230|Code
+231|Code and usage
+232|Code analysis
+233|Code analysis of the Z programs
+234|Control Center →
+235|Conversion
+236|Custom Code Migration Worklist
+237|Customizing
+238|Customizing reader
+239|DIN {n}
+240|Credit management assigns every customer to a risk class. Each risk class and transaction type has its own check rules: open items plus open orders against the credit limit, plus dunning level and the age of the oldest open item. The result is a warning, an error or a delivery block. A clerk releases blocked orders, or a periodic run re-checks them.
+241|Credit management assigns every customer to a risk class. Each risk class and transaction type has its own check rules: open items plus open orders against the credit limit, plus dunning level and the age of the oldest open item. The result is a warning, an error or a delivery block. A clerk releases blocked orders, or a periodic run re-checks them. For STEGARC: risk classes, limits and check criteria. The score threshold from Z_SD_KREDITPRUEF and the block become one rule with approval by the back office; the periodic re-check run becomes an agent.
+242|What STEGARC takes over
+243|Data lake (Snowflake)
+244|Data platform
+245|Data platform, analytics
+246|There is nothing on this in the Minol knowledge base yet. The question is reported to the business unit as a knowledge gap.
+247|Customer invoice
+248|Reset demo
+249|Demo flow for the meeting
+250|Demo date {n}
+251|Turn demo clock back
+252|The partner is rated by quality ({n} %), free capacity ({n} %) and region ({n} %). Only partners with a DIN {n} specialist may be used for smoke alarms; the old Z program does not check this.
+253|The source code is part of the solution, no vendor lock-in. Operated in the high-security environment of your choice: own data centre, cloud or both.
+254|The service partner sees only their own jobs and works in the app, offline too. A tenant was not at home: follow-up appointment.
+255|The same transaction in the workspace: credit rating, property data, radio coverage and material, with the SAP documents alongside.
+256|Details →
+257|The app for on site
+258|The order type controls number range, status profile, costing and billing. The status profile defines which statuses an order may pass through and which transactions a status allows or blocks. The notification records the cause, the order plans the work.
+259|Billing takes quantities and prices from the preceding document and posts revenue to financial accounting and controlling at the same time. The revenue account is derived from the customer's account assignment group, the material's account assignment group and the condition's account key.
+260|Billing takes quantities and prices from the preceding document and posts revenue to financial accounting and controlling at the same time. The revenue account is derived from the customer's account assignment group, the material's account assignment group and the condition's account key. For STEGARC: billing types, order → invoice copy rules and revenue account determination as a table. STEGARC creates the invoice and hands the posting with the same account to SAP FI.
+261|The deadline expires on {n}. Please confirm the appointment for Musterweg {n}.
+262|The property manager requested the radio retrofit and accepted the quote by link: that became the order in the bar above. The sales cockpit lists the next requests, radio-mandate cases first.
+263|Copy control defines which document type may be copied into which follow-on document, which data goes with it and when a quote counts as completed. The item category determines whether and how an item is invoiced. The incompletion procedure holds documents until mandatory data is present. Document flow links quote, order, service order and invoice.
+264|Copy control defines which document type may be copied into which follow-on document, which data goes with it and when a quote counts as completed. The item category determines whether and how an item is invoiced. The incompletion procedure holds documents until mandatory data is present. Document flow links quote, order, service order and invoice. For STEGARC: copy rules and mandatory fields become transition rules in STEGARC. Document flow is adopted as a graph so old transactions remain fully traceable.
+265|The confirmation posts actual work and dates to the order. The final confirmation closes the operation and can clear open reservations; a deviation check warns about extra work. Via the serial number profile every device becomes an equipment with its own history. Measuring points and counters hold meter readings and are the basis for performance-based maintenance.
+266|The confirmation posts actual work and dates to the order. The final confirmation closes the operation and can clear open reservations; a deviation check warns about extra work. Via the serial number profile every device becomes an equipment with its own history. Measuring points and counters hold meter readings and are the basis for performance-based maintenance. For STEGARC: confirmation parameters per order type, serial number profiles, measuring points and counters. This way STEGARC knows every device with its location, meter reading and history.
+267|The property manager calls. Orders, appointments, invoices and history are on one page.
+268|These stations run in the STEGARC Suite with demo companies from other industries:
+269|The same STEGARC installation runs in your own data centre, in the cloud or in both. The functionality is the same everywhere; Minol decides where the data lives.
+270|Dispatch
+271|Dispatch on discrepancy
+272|Dispatch and scheduling
+273|Dispatch and scheduling: parallel run
+274|Dispatch and scheduling: Z program: Haustechnik Beispiel GmbH · STEGARC: Messtechnik Service Süd (score {n})
+275|Dispatch and scheduling: Z program: Haustechnik Beispiel GmbH · STEGARC: none
+276|Dispatch: partner and appointment
+277|Dispatch agent
+278|Three paths: keep running SAP on-premise, move to RISE, or move to STEGARC step by step. The model follows the fact check “SAP prices +{n} %”: RISE rates, credit, escalators and FUE deviation according to Redress Compliance, maintenance index according to SAP (max. {n} % p. a.). All values are assumptions to adjust, not offers.
+279|Dynamics
+280|Dynamics for sales is dropped in the target picture, SAP stays for finance. One engine runs everything else.
+281|Dynamics {n}
+282|Dynamics {n} API, SAP API_SALES_QUOTATION_SRV
+283|Dynamics {n} sales
+284|Dynamics {n} and SAP lead, logic in Z programs, up to seven user interfaces.
+285|Dynamics {n} via Web API
+286|Dynamics {n}, Zendesk, Minol Connect, Snowflake
+287|Email
+288|E-invoice
+289|E-invoice, fast-forward the demo clock, direct debit, returned debit, dunning levels. Calibration exchange from the device master.
+290|E-invoices (XRechnung)
+291|Calibration deadline
+292|Check calibration deadlines in the device master
+293|Calibration exchange
+294|Calibration exchange of water meters under the maintenance service
+295|Calibration exchange · Böblingen
+296|Calibration exchange · Step {n}: awaiting acceptance by service partner
+297|Calibration exchange · WEG Lindenhof
+298|Minol's own AI: decades of knowledge stay in the company
+299|Own AI, knowledge stays
+300|Minol's own models, fed from Z programs, regulations and field-service experience. Every answer names its source, everything runs in your environment.
+301|Minol's own model
+302|Own data centre
+303|One workspace on STEGARC. Legacy systems lead; checks and dispatch run in parallel as a trial.
+304|One workspace on STEGARC. Legacy systems lead; checks and dispatch run in parallel as a trial. Click a step for details.
+305|A maintenance plan generates a call object when due: notification, order or service entry sheet for subcontractors. Strategies define the cycles; the completion date can determine the next scheduling. Change documents record who triggered which call.
+306|Onboarding new employees
+307|One inbox, one search and one assistant across all Minol systems, also in Teams and Outlook. The legacy systems remain the system of record.
+308|One interface instead of up to seven systems, one app for service partners, offline too. Business logic from Z programs becomes a readable rule next to a clean SAP core.
+309|Rollout in three waves over {n} days
+310|Units
+311|Units ({n}/{n} done)
+312|Install units, tenant not at home, follow-up appointment, extra quantity, remote sensor, signature.
+313|Units open, acceptance and invoice waiting
+314|Job planning, next {n} days
+315|Savings
+316|Elektro Muster KG
+317|Elektro Muster KG is at {n} % utilisation
+318|Elektro Muster KG, Messtechnik Service Süd
+319|Recommendation
+320|The engine takes over process by process
+321|Bottleneck in the chain
+322|Explore
+323|Decouple
+324|Decision needed
+325|Decisions
+326|Decisions needed
+327|Development and implementation
+328|Development and implementation are paid once, service and maintenance only if wanted. Over ten years STEGARC is therefore {n} % (best case) to {n} % (worst case) below RISE.
+329|Development and implementation, one-off
+330|Drafts invoice and XRechnung from the order, extra quantities and follow-up appointments. Sent only after approval.
+331|Equipments with calibration deadline
+332|Delivered, not invoiced
+333|Event logs
+334|Experience knowledge
+335|Revenue and receivables land in SAP FI
+336|Revenue account determination
+337|Initial equipment for a new build in rental service
+338|First visit successful
+339|First-visit rate
+340|Expected
+341|Escalations
+342|Esslingen
+343|Experience Layer
+344|Experience Layer · Q{n} {n}
+345|Experience Layer · Q{n} {n}:
+346|Export to Snowflake
+347|Extraction
+348|Extractors
+349|FUE × rate × escalator, credit in the first year; rates as per fact check.
+350|FUE count too high (%)
+351|Invoice {id} created in SAP SD (Z_SD_FAKTURA_MIETE, Z_EINVOICE_XRECH)
+352|Billing agent
+353|Billing types and copy control
+354|Billing types, order → invoice copy rules and revenue account determination as a table. STEGARC creates the invoice and hands the posting with the same account to SAP FI.
+355|Invoices (VBRK/VBRP)
+356|Invoiced
+357|Invoicing
+358|Case
+359|Colour at the top of each column: which system currently leads the step. Click opens the order in the inbox.
+360|Remote sensor for heat cost allocators
+361|Remote sensor for heat cost allocators FF-{n}-W{n} in W{n} (radiator covered)
+362|Financial accounting, incoming payments, dunning
+363|Finance
+364|Finance (CFO)
+365|Finance (FI)
+366|Finance: what it costs and what it brings
+367|Finance team, report to management
+368|Follow-up
+369|Follow-up process
+370|Follow-up process: annual remote inspection
+371|Follow-up processes
+372|Follow-up processes (calibration deadlines, remote inspection, billing)
+373|Follow-up processes (calibration deadlines, remote inspection, billing): Experience Layer
+374|Follow-up appointment
+375|Follow-up appointment needed
+376|Plan follow-up appointment
+377|Arrange follow-up appointment
+378|Propose follow-up appointment
+379|Follow-up appointment because tenant was not at home
+380|Follow-up appointment is charged as item FT
+381|Follow-up appointment {n} {n}:{n} proposed
+382|Follow-up appointments
+383|Receivables by due date
+384|Format
+385|Photo W{n} taken
+386|Ask Minol knowledge
+387|Questions
+388|Ask the Minol knowledge base
+389|Explore freely
+390|Approval
+391|Approval by
+392|Deadline {n}: priority urgent
+393|Radio
+394|Radio heat cost allocator Minometer M{n} B.One
+395|Radio heat cost allocator Minometer M{n} B.One HKV-{n}-W{n}-E in W{n}
+396|Radio heat cost allocator Minometer M{n} B.One HKV-{n}-W{n}-X in W{n} (extra quantity: additional radiator in the bathroom)
+397|Radio heat cost allocator Minometer M{n} B.One HKV-{n}-W{n}-{n}-{n} in W{n}
+398|Radio smoke alarm Minoprotect {n} radio
+399|Radio smoke alarm Minoprotect {n} radio RWM-{n}-W{n}-{n}-{n} in W{n}
+400|Radio cold water meter Minomess micro B.One
+401|Radio cold water meter Minomess micro B.One WZK-{n}-W{n}-{n}-{n} in W{n}
+402|Radio hot water meter Minomess micro B.One
+403|Radio hot water meter Minomess micro B.One WZW-{n}-W{n}-{n}-{n} in W{n}
+404|Radio heat meter Minocal C{n} B.One
+405|Radio coverage from Minol Connect
+406|Radio mandate
+407|Radio mandate {n}
+408|Radio check
+409|Radio check at acceptance
+410|Radio check passed: all devices transmit to Minol Connect. Acceptance report created
+411|Radio check: {n} device(s) without reception (no telegram in Minol Connect)
+412|Radio rate
+413|Radio rate at acceptance
+414|Play through the functionality live
+415|Radio retrofit
+416|Radio retrofit before {n}
+417|Radio retrofit · Esslingen
+418|Radio retrofit · Hausverwaltung Beispiel GmbH
+419|Radio retrofit · Step {n}: follow-up appointment needed
+420|Radio retrofit · new
+421|Radio retrofit · {id} · follow-up appointment needed
+422|Radio retrofit: radio mandate {n}, handle first
+423|Underfloor heating
+424|Underfloor heating: heat cost allocators technically not possible
+425|Cases agents have prepared for approval
+426|Due
+427|Leading systems per transaction
+428|Currently leads
+429|Leads today
+430|For your role
+431|For Minol:
+432|For you now
+433|For the group: further STEGARC modules
+435|Building without radio coverage: a gateway must be added
+436|Guided · {n} of {n} · transaction {id}
+437|Guided presentation
+438|Start guided presentation
+439|Mixed property with commercial units. Smoke alarms under service with annual radio inspection according to DIN {n}-{n}.
+440|Device
+441|Device HKV-{n}-W{n}-{n}-{n} defective at installation, being replaced (complaint to warehouse)
+442|Device defective at installation: exchange
+443|Device not transmitting: rework at radio acceptance
+444|Devices
+445|Devices for billing and calibration deadlines
+446|Devices re-registered in Minol Connect, telegrams received
+447|Device inventory from the confirmation
+448|Device master
+449|Device master: {n} devices, calibration deadline {n}-{n}-{n}
+450|Business operations
+451|Management (CEO)
+452|Management: situation and decisions
+453|Business partners (BUT{n})
+454|Reconcile business partners from Dynamics {n} and SAP
+455|Commercial
+456|Commercial · {n} property
+457|Commercial: certified service partners only
+458|Basis for costs: model “Costs {n} years” (RISE rates, escalators and credit as per fact check; STEGARC implementation as an assumption). Basis for operations: transactions in this demo. No actual figures from Brunata Minol.
+459|Group cockpit
+460|Good morning, Operations
+461|Good morning, Dispatch
+462|Good morning, Finance
+463|Good morning, Management
+464|Good morning, IT
+465|Good morning, Back office
+466|Good morning, Customer service
+467|Good morning, Service partner
+468|Good morning, Transformation
+469|Good morning, Sales
+470|Credit in the first RISE year (%)
+471|Credit note {id} to the service partner for {n} € net, document {n} in SAP FI
+472|Credit note agent
+473|Credit notes without manual correction
+474|Self-billing for partners
+475|HKVO: devices that cannot be read remotely may no longer be used from {n}. Existing customer retrofits {n} flats.
+477|Haustechnik Beispiel GmbH is at {n} % utilisation
+480|Hausverwaltung Beispiel GmbH · Existing customer · Bank transfer
+481|Hausverwaltung Beispiel GmbH · Step {n}: follow-up appointment needed
+482|Heating cost billing
+483|Heat cost allocators per unit
+484|Radiators
+485|Heating
+486|Today
+487|Today up to {n} interfaces per transaction (first meeting). Here, order, SAP documents, ticket and partner are in one view; every line shows which system leads.
+488|Today's landscape
+489|This is where most rework comes from. Getting confirmations right almost automates billing as well.
+490|Help for service partners on site
+491|Note
+492|Notes
+493|Notes from operations
+494|Hybrid
+495|IT operations and security
+496|IT infrastructure
+497|IT infrastructure and sizing
+498|IT (CIO)
+499|IT: systems involved
+500|Your next jobs
+501|One click in the sales cockpit.
+502|Included in the maintenance contract, no invoice; follow-up appointment chargeable if the tenant is not at home
+504|Immobilien Muster AG · Step {n}: payment open
+505|Immobilien Muster AG, due {n}
+506|Implementation one-off, infrastructure, SAP residual maintenance during the phase-out; without maintenance contract.
+507|In checking, rework, follow-up appointment or access refused.
+508|Stored in the demo master data; evaluation to follow.
+509|Start in the app
+510|In the demo the knowledge base is small and answers come straight from the best match without a language model. Entries marked “example” stand for interviews with experienced employees. With a model connected (locally via Ollama or via API) it phrases the answer from the same matches.
+511|In the demo: Phase-out cockpit →
+512|In the demo: Inbox →
+513|In the demo: Costs over ten years →
+514|In the demo: without a language model, answer from the best match
+515|Your own ERP in three steps
+516|Inbox
+517|Inbox across all systems
+518|Inbox →
+519|Information

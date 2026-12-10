@@ -228,3 +228,6 @@ body.touring main{padding-bottom:150px}
 .cn,.cr,.pg,.xq,.kx details summary,.ik{color:#6c6e7d}
 .h3,.chd h2{font-size:17px;margin:0}
 .crumb{max-width:240px;overflow:hidden;text-overflow:ellipsis}@media(max-width:1560px){#clock{display:none}}
+/* language switch */
+.langbtn{min-width:40px;font-weight:600;letter-spacing:.02em}
+.langfloat{position:fixed;right:max(12px,env(safe-area-inset-right,0px));bottom:calc(12px + env(safe-area-inset-bottom,0px));z-index:60;background:#fff;border:1px solid var(--bd,#ddd);border-radius:999px;padding:6px 12px;box-shadow:0 2px 8px rgba(0,0,0,.12)}

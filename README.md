@@ -59,3 +59,11 @@ Konfiguration: `SAP_BASE_URL`/`SAP_USER`/`SAP_PASSWORD` (echtes SAP), `OLLAMA_UR
 - Anmeldung über Rollenwahl, nicht über Entra ID
 - SAP, Dynamics 365, Zendesk, Minol Connect und Snowflake simuliert; SAP-Anbindung als Gerüst vorbereitet, nicht gegen ein System getestet
 - Preise, Latenzen und Kosten je Zugriff sind Beispielwerte
+
+## Sprache / Language (DE/EN)
+
+Die Oberfläche ist auf Deutsch geschrieben. Der Knopf **EN/DE** oben rechts (oder `?lang=en` in der URL) schaltet auf Englisch um; die Wahl bleibt im Browser gespeichert. `static/i18n.js` übersetzt sichtbare Texte und die Attribute placeholder, title und aria-label zur Laufzeit. Zahlen und Vorgangsnummern werden vorher herausgelöst, ein Eintrag deckt also alle Aufträge ab. Namen, Adressen und Produktnamen bleiben unverändert.
+
+Wörterbuch pflegen: `i18n/keep.json` (deutsche Muster), `i18n/en*.txt` (Index|Englisch), `i18n/extra.txt` (Deutsch|Englisch). Danach `python3 tools/build_i18n.py i18n static/i18n.js`. Fehlende Texte zeigt `I18N.missing()` in der Browser-Konsole.
+
+Nicht übersetzt: Fehlermeldungen der Engine, Antworten der Wissensbasis außerhalb der getesteten Fragen, Datums- und Zahlenformate (deutsch).
