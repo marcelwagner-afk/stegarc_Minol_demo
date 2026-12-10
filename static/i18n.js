@@ -92,7 +92,8 @@
     if (!s) return raw;
     if (!/[A-Za-zÄÖÜäöüß]/.test(s)) {
       var nm = /^([+\-–]?)(\d+(?:[.,]\d+)*)(\s?(?:€|%|Mio\. €)?)$/.exec(s);
-      return nm ? raw.replace(s, nm[1] + enNum(nm[2]) + nm[3]) : raw;
+      if (!nm) return raw;
+      return (/^\s/.test(raw) ? ' ' : '') + nm[1] + enNum(nm[2]) + nm[3] + (/\s$/.test(raw) ? ' ' : '');
     }
     var out = tr(s);
     if (out === s) return raw;
