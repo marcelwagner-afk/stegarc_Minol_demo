@@ -466,7 +466,7 @@ async function loadZwilling() {
   const rows = [['Rolle', s => cell(esc(s.role))], ['Führt', s => cell(esc(MODE_L[s.mode] || s.mode) + (s.mode === 'sap' ? `<div class="small">${esc(s.legacy)}</div>` : ''), 'm-' + s.mode)],
     ['Agent', s => cell(s.agents.length ? s.agents.map(esc).join('<br>') : '–')], ['Offen', s => cell(`<b>${s.open}</b>`, s.open >= 2 ? 'hot' : '')],
     ['Alarme', s => cell(s.alerts || '–', s.alerts ? 'hot' : '')], ['Ø Verweildauer', s => cell(s.dwell_h ? s.dwell_h + ' h' : '–')]];
-  $('#zw_twin').innerHTML = card('Der Zwilling: jeder Schritt mit Rolle, System, Agent und Lage', `<div class="twin"><table><tr><th></th>${st.map(s => `<th>${s.n}</th>`).join('')}</tr>
+  $('#zw_twin').innerHTML = card('Der Zwilling: jeder Schritt mit Rolle, System, Agent und Lage', `<div class="twin" tabindex="0" role="region" aria-label="Zwilling je Schritt"><table><tr><th></th>${st.map(s => `<th>${s.n}</th>`).join('')}</tr>
     <tr><th>Schritt</th>${st.map(s => `<td class="hd">${esc(s.label)}</td>`).join('')}</tr>${rows.map(([l, f]) => `<tr><th>${esc(l)}</th>${st.map(f).join('')}</tr>`).join('')}</table></div>
     <div class="row small" style="margin-top:10px;gap:18px;flex-wrap:wrap"><span>${T.partners.length} Servicepartner, ${T.partners.filter(p => p.util > 1).length} über 100 % ausgelastet</span><span>${T.systems.length} Systeme, ${T.systems.filter(x => x.status !== 'ok').length} mit Hinweis</span><span>${T.agents} Agenten</span><span>${T.open} offene Aufträge, ${T.alerts} Alarme</span></div>`, tagH('ber'));
   const mx = Math.max(...M.objects.map(o => o.count), 1), sx = Math.max(...M.systems.map(o => o.events), 1);
@@ -529,13 +529,13 @@ document.addEventListener('change', e => { const k = e.target.dataset && e.targe
 let AR_V = 'layer', AR_SEL = 'stegarc';
 const ARCH = {
   stegarc: {n: 'STEGARC Engine', x: 380, y: 200, w: 240, h: 70, c: '#6a45f0', task: 'Prozesse, Regeln und Belege von der Anfrage bis zur Rechnung', sor: 'führend für alle Prozesse, die im Ablöse-Cockpit auf STEGARC stehen', ifc: 'REST-API, Ereignisse, Router zu SAP und Dynamics', mon: 'STEGARC-Engine'},
-  layer: {n: 'Experience Layer', x: 380, y: 60, w: 240, h: 60, c: '#8f74f5', task: 'Eine Oberfläche: Cockpits, Inbox, Teams, Outlook, Servicepartner-App', sor: 'keine eigenen Stammdaten, zeigt das führende System', ifc: 'Browser, Teams-App, PWA offline', mon: 'STEGARC App'},
+  layer: {n: 'Experience Layer', x: 380, y: 60, w: 240, h: 60, c: '#6a45f0', task: 'Eine Oberfläche: Cockpits, Inbox, Teams, Outlook, Servicepartner-App', sor: 'keine eigenen Stammdaten, zeigt das führende System', ifc: 'Browser, Teams-App, PWA offline', mon: 'STEGARC App'},
   ai: {n: 'KI und Agenten', x: 700, y: 60, w: 220, h: 60, c: '#6a45f0', task: 'Minol-Wissensbasis, Assistent, acht Agenten mit Rechten', sor: 'keine, schlägt vor; Freigabe durch Menschen', ifc: 'optional lokales Modell (Ollama) oder API', mon: null},
   sap: {n: 'SAP S/4HANA', x: 60, y: 200, w: 220, h: 70, c: '#3a5f8f', task: 'Vertrieb, Service, Material, Finanzen; Z-Programme', sor: 'heute führend; im Zielbild nur noch FI', ifc: 'OData-APIs, BAPI, IDoc; Extraktion über CDS/ODP und SLT', mon: 'SAP S/4HANA'},
-  crm: {n: 'Dynamics 365', x: 60, y: 60, w: 220, h: 60, c: '#0e8a8a', task: 'Vertrieb und Angebote heute', sor: 'heute führend für Anfrage und Angebot', ifc: 'Dataverse-API', mon: 'Dynamics 365'},
+  crm: {n: 'Dynamics 365', x: 60, y: 60, w: 220, h: 60, c: '#0b6e6e', task: 'Vertrieb und Angebote heute', sor: 'heute führend für Anfrage und Angebot', ifc: 'Dataverse-API', mon: 'Dynamics 365'},
   zd: {n: 'Zendesk', x: 60, y: 340, w: 220, h: 50, c: '#b3661b', task: 'Kundenanliegen', sor: 'führend für Tickets', ifc: 'REST-API', mon: 'Zendesk'},
   sf: {n: 'Snowflake', x: 700, y: 340, w: 220, h: 60, c: '#29b5e8', task: 'Data Lake: Belege, Konfiguration, Ereignisse, Wissen aus SAP', sor: 'Auswertung, nicht operativ', ifc: 'Export und Views aus STEGARC, Extraktoren aus SAP', mon: 'Snowflake'},
-  connect: {n: 'Minol Connect und direct', x: 380, y: 340, w: 240, h: 60, c: '#8a8a8a', task: 'Funk-Gateways, Kundenportal', sor: 'führend für Funkdaten und Portal-Zugänge', ifc: 'LoRaWAN-Cloud, Portal-API', mon: null},
+  connect: {n: 'Minol Connect und direct', x: 380, y: 340, w: 240, h: 60, c: '#6b6b6b', task: 'Funk-Gateways, Kundenportal', sor: 'führend für Funkdaten und Portal-Zugänge', ifc: 'LoRaWAN-Cloud, Portal-API', mon: null},
 };
 const ARLINKS = [['layer', 'stegarc'], ['stegarc', 'sap'], ['stegarc', 'crm'], ['stegarc', 'zd'], ['stegarc', 'sf'], ['stegarc', 'connect'], ['ai', 'stegarc'], ['sap', 'sf']];
 async function loadArch() {

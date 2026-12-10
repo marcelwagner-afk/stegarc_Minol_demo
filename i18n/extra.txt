@@ -298,3 +298,5 @@ SAP steuern, Wissen herausziehen, Parallelbetrieb mit Rückweg und der Zehn-Jahr
 KI-Agenten und Wissen|AI agents and knowledge
 Acht Agenten mit klaren Rechten, drei Regeln und eigene Minol-Sprachmodelle mit Quellenangabe.|Eight agents with clear rights, three rules and Minol's own language models that cite their sources.
 Termin vorschlagen|Propose appointment
+Zwilling je Schritt|Twin by step
+Tabelle, seitlich scrollbar|Table, scrolls sideways

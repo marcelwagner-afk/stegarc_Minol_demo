@@ -28,8 +28,8 @@ main{padding-block:20px 40px}
 .steps{display:grid;grid-template-columns:repeat(12,minmax(0,1fr));gap:3px;margin:12px 0 4px}
 .steps i{height:10px;border-radius:5px;background:var(--line)}.steps i.c{background:var(--mag)}
 .m-sap{background:#3a5f8f}.m-stegarc{background:#6a45f0}.m-parallel{background:repeating-linear-gradient(135deg,#3a5f8f 0 8px,#6a45f0 8px 16px)}
-.m-app{background:#8f74f5}.m-portal{background:#8a8a8a}.m-nachsorge{background:#6a45f0}
-.steps i.m-sap{background:#3a5f8f}.steps i.m-stegarc,.steps i.m-nachsorge{background:#6a45f0}.steps i.m-parallel{background:repeating-linear-gradient(135deg,#3a5f8f 0 6px,#6a45f0 6px 12px)}.steps i.m-app{background:#8f74f5}
+.m-app{background:#6a45f0}.m-portal{background:#6b6b6b}.m-nachsorge{background:#6a45f0}
+.steps i.m-sap{background:#3a5f8f}.steps i.m-stegarc,.steps i.m-nachsorge{background:#6a45f0}.steps i.m-parallel{background:repeating-linear-gradient(135deg,#3a5f8f 0 6px,#6a45f0 6px 12px)}.steps i.m-app{background:#6a45f0}
 .legend{display:flex;flex-wrap:wrap;gap:6px 14px;font-size:13px;color:var(--soft);margin-top:6px}.legend span{display:inline-flex;align-items:center;gap:6px}.legend i{width:13px;height:13px;border-radius:2px;display:inline-block}
 .facts{display:grid;grid-template-columns:auto minmax(0,1fr);gap:4px 14px;font-size:14px;margin:12px 0}.facts dt{color:var(--soft)}.facts dd{margin:0}
 .box{border:1px solid var(--mag);background:var(--magsoft);border-radius:0 0 14px 0;padding:14px;margin:14px 0}.box h4{margin-bottom:8px}
@@ -77,11 +77,11 @@ h2.sec{font-size:26px;margin:32px 0 12px}
 .arrow{text-align:center;color:var(--soft);font-size:18px;line-height:1}
 .systems{display:grid;grid-template-columns:repeat(auto-fit,minmax(150px,1fr));gap:8px}
 .sysbox{border-radius:0 0 12px 0;padding:10px 12px;color:#fff;min-height:96px}.sysbox b{display:block;font-size:16px}.sysbox span{font-size:13px;opacity:.92}
-.sysbox.live{background:#6a45f0}.sysbox.sim{background:#3a5f8f}.sysbox.src{background:#8a8a8a}
-.sysbox .lead{margin-top:6px;font-size:13px;background:rgba(255,255,255,.16);border-radius:3px;padding:3px 6px}
+.sysbox.live{background:#6a45f0}.sysbox.sim{background:#3a5f8f}.sysbox.src{background:#6b6b6b}
+.sysbox .lead{margin-top:6px;font-size:13px;background:rgba(0,0,0,.18);border-radius:3px;padding:3px 6px}
 .phases{display:grid;grid-template-columns:repeat(5,minmax(0,1fr));gap:8px}
 .ph{text-align:left;color:var(--ink);border:1px solid var(--line);border-top:5px solid #d6d6d6;padding:12px 14px;background:#fff;font-weight:400;min-height:0}
-.ph b{display:block;font-size:17px}.ph .w{font-size:13px;font-weight:700;color:var(--mag)}.ph p{margin:4px 0 0;font-size:13px;color:var(--soft)}
+.ph b{display:block;font-size:17px}.ph .w{font-size:13px;font-weight:700;color:var(--dark)}.ph p{margin:4px 0 0;font-size:13px;color:var(--soft)}
 .ph[aria-pressed=true]{border-top-color:#6a45f0;background:#f3effe}
 .seg{display:inline-flex;border:1px solid var(--line);border-radius:0 0 10px 0;overflow:hidden}
 .seg button{border:0;border-radius:0;min-height:34px;padding:5px 9px;color:var(--ink);font-size:14px;background:#fff}
@@ -94,10 +94,10 @@ h2.sec{font-size:26px;margin:32px 0 12px}
 .hb .bar{height:14px;background:var(--line);border-radius:7px;overflow:hidden;display:flex}.hb .bar i{display:block;height:100%}
 .infra{display:grid;grid-template-columns:repeat(auto-fit,minmax(210px,1fr));gap:10px}
 .inf{background:#fff;border:1px solid var(--line);border-left:6px solid #2e7d32;padding:12px 14px;border-radius:0 0 14px 0}
-.inf.warnung{border-left-color:#d89b00}.inf.fehler{border-left-color:var(--mag)}.inf b{display:block;font-size:16px}.inf .lat{font:700 22px "Source Sans 3",sans-serif}
+.inf.warnung{border-left-color:#9a6500}.inf.fehler{border-left-color:var(--mag)}.inf b{display:block;font-size:16px}.inf .lat{font:700 22px "Source Sans 3",sans-serif}
 .inf .sim{font-size:11px;font-weight:700;color:#3a5f8f}
 .alert{display:grid;grid-template-columns:auto minmax(0,1fr) auto;gap:10px;align-items:center;padding:8px 10px;border-bottom:1px solid var(--line);font-size:14px}
-.sev{font-size:12px;font-weight:700;border-radius:3px;padding:1px 7px;color:#fff}.sev.hoch{background:var(--mag)}.sev.mittel{background:#d89b00}.sev.niedrig{background:#8a8a8a}
+.sev{font-size:12px;font-weight:700;border-radius:3px;padding:1px 7px;color:#fff}.sev.hoch{background:var(--mag)}.sev.mittel{background:#9a6500}.sev.niedrig{background:#6b6b6b}
 pre.sql{background:#1b1340;color:#e9e4ff;padding:10px 12px;border-radius:0 0 10px 0;font-size:12px;overflow-x:auto;white-space:pre-wrap}
 .cards2{display:grid;grid-template-columns:repeat(auto-fit,minmax(220px,1fr));gap:12px}
 .card{display:block;text-decoration:none;color:var(--ink);background:#fff;border:1px solid var(--line);border-top:4px solid var(--mag);padding:15px;border-radius:0 0 16px 0}
@@ -338,7 +338,7 @@ details summary{cursor:pointer;font-weight:700}
 
 <section id="v-arch" hidden>
  <div class="phead"><div><h1>Architektur</h1><p class="muted">Systemlandschaft heute und mit STEGARC. Komponente anklicken für Aufgabe, Status, Schnittstellen und Datenverantwortung.</p></div><div class="seg" id="ar_view"><button data-v="heute" aria-pressed="false" class="stegarc">Heute</button><button data-v="layer" aria-pressed="true" class="stegarc">Übergang</button><button data-v="ziel" aria-pressed="false" class="stegarc">Zielbild</button></div></div>
- <div class="archwrap"><div class="card2" style="padding:8px"><svg id="ar_svg" viewBox="0 0 980 420" role="img" aria-label="Architektur"></svg></div><div class="card2" id="ar_info"></div></div>
+ <div class="archwrap"><div class="card2" style="padding:8px"><svg id="ar_svg" viewBox="0 0 980 420" role="group" aria-label="Architektur"></svg></div><div class="card2" id="ar_info"></div></div>
 </section>
 
 <section id="v-filme" hidden>

@@ -5,9 +5,9 @@ body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.5 "Source Sans 3
 h1,h2,h3,h4{font-family:"Source Sans 3","Source Sans Pro",system-ui,sans-serif;font-weight:700;line-height:1.2;margin:0}
 .pad{padding-left:max(3vw,16px,env(safe-area-inset-left,0px));padding-right:max(3vw,16px,env(safe-area-inset-right,0px))}
 .muted{color:var(--soft)}.small{font-size:13px}
-.sys{display:inline-block;font-size:12px;font-weight:700;color:#fff;border-radius:3px;padding:0 6px;margin:2px 4px 0 0;white-space:nowrap;background:#7a8399}
-.sys[data-s="SAP"],.sys[data-s="S/4HANA"],.sys[data-s="S/4 Service"]{background:#3a5f8f}.sys[data-s="STEGARC"]{background:#6a45f0}.sys[data-s="STEGARC App"]{background:#8f74f5}.sys[data-s="Portal"]{background:#8a8a8a}
-.sys[data-s="Dynamics 365"]{background:#0e8a8a}.sys[data-s="Zendesk"]{background:#b3661b}.sys[data-s="Snowflake"]{background:#2a9bd6}.sys[data-s="Outlook"]{background:#6b4bd6}
+.sys{display:inline-block;font-size:12px;font-weight:700;color:#fff;border-radius:3px;padding:0 6px;margin:2px 4px 0 0;white-space:nowrap;background:#5c6479}
+.sys[data-s="SAP"],.sys[data-s="S/4HANA"],.sys[data-s="S/4 Service"]{background:#3a5f8f}.sys[data-s="STEGARC"]{background:#6a45f0}.sys[data-s="STEGARC App"]{background:#6a45f0}.sys[data-s="Portal"]{background:#6b6b6b}
+.sys[data-s="Dynamics 365"]{background:#0b6e6e}.sys[data-s="Zendesk"]{background:#b3661b}.sys[data-s="Snowflake"]{background:#2a9bd6}.sys[data-s="Outlook"]{background:#6b4bd6}
 button{font:600 15px "Source Sans 3","Source Sans Pro",sans-serif;border:1px solid var(--mag);background:#fff;color:var(--mag);border-radius:0 0 12px 0;padding:9px 14px;min-height:40px;cursor:pointer}
 button:hover{background:var(--magsoft)}button:disabled{opacity:.5;cursor:default}
 button.pri{background:var(--mag);border-color:var(--mag);color:#fff}button.pri:hover{background:var(--dark);border-color:var(--dark)}
@@ -25,7 +25,7 @@ table{border-collapse:collapse;width:100%;font-size:14px}th,td{text-align:left;p
 .four{display:grid;grid-template-columns:repeat(5,minmax(0,1fr));gap:14px;margin:26px 0 8px}.four>div{border-top:4px solid #6a45f0;background:#f5f3ff;padding:16px;min-width:0}.four h3{margin:0 0 6px}.four p{margin:0 0 10px}@media(max-width:1100px){.four{grid-template-columns:repeat(2,minmax(0,1fr))}}@media(max-width:520px){.four{grid-template-columns:1fr}}
 
 /* ---------- Cockpit-Look: App-Hülle mit Seitenleiste, Karten, Kacheln ---------- */
-:root{--canvas:#f4f5f8;--card:#ffffff;--bd:#e6e7ee;--stg:#6a45f0;--stgsoft:#f1edff;--good:#1f8a5b;--goodsoft:#e7f6ef;--warnc:#b26a00;--warnsoft:#fff4e0;--rad:14px;--shadow:0 1px 2px rgba(20,20,40,.04),0 6px 20px -12px rgba(20,20,40,.18)}
+:root{--canvas:#f4f5f8;--card:#ffffff;--bd:#e6e7ee;--stg:#6a45f0;--stgsoft:#f1edff;--good:#1f8a5b;--goodsoft:#e7f6ef;--warnc:#8a5200;--warnsoft:#fff4e0;--rad:14px;--shadow:0 1px 2px rgba(20,20,40,.04),0 6px 20px -12px rgba(20,20,40,.18)}
 body{background:var(--canvas)}
 .app{display:grid;grid-template-columns:252px minmax(0,1fr);min-height:100vh}
 .side{position:sticky;top:0;height:100vh;overflow-y:auto;background:#fff;border-right:1px solid var(--bd);display:flex;flex-direction:column;padding:18px 12px calc(14px + env(safe-area-inset-bottom,0px)) max(12px,env(safe-area-inset-left,0px))}
@@ -266,3 +266,6 @@ body.touring main{padding-bottom:150px}
 @media(max-width:760px){.films{grid-template-columns:minmax(0,1fr)}}
 /* Schmale Bildschirme: Tabellen scrollen in sich, lange Wörter brechen */
 @media(max-width:600px){main table:not(.twin table){display:block;max-width:100%;overflow-x:auto;-webkit-overflow-scrolling:touch}main{overflow-wrap:anywhere}}
+/* Kontrast der Etiketten (WCAG AA bei 11 px) */
+.tag.ann{color:#7a4500}.tag.ber{color:#5530d6}
+.cmpt td.n{color:#5f6274}.sys[data-s="STEGARC App"]{background:#6a45f0}#phasebar span[style*="--mag"]{color:#a8101a!important}.chip.r-fehlt{color:#a8101a}

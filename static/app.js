@@ -215,7 +215,7 @@ async function copilot(kind, id) {
 }
 async function phaseBar() {
   try { const t = await api('/api/transition'); const ph = t.phases[t.phase];
-    $('#phasebar').innerHTML = `<b>${esc(ph ? 'Szenario ' + ph.label : 'Individuelles Szenario')}</b><span>${Math.round(t.share_stegarc * 100)} % der Prozesse führt STEGARC</span>${t.recon.some(r => r.diff && !r.resolved) ? '<span style="color:var(--mag);font-weight:700">Abweichung im Parallelbetrieb offen</span>' : ''}<span class="muted">Ablöse-Cockpit →</span>`;
+    $('#phasebar').innerHTML = `<b>${esc(ph ? 'Szenario ' + ph.label : 'Individuelles Szenario')}</b><span>${Math.round(t.share_stegarc * 100)} % der Prozesse führt STEGARC</span>${t.recon.some(r => r.diff && !r.resolved) ? '<span style="color:var(--dark);font-weight:700">Abweichung im Parallelbetrieb offen</span>' : ''}<span class="muted">Ablöse-Cockpit →</span>`;
   } catch {}
 }
 
@@ -224,7 +224,7 @@ async function loadBoard() {
   const [os, t] = await Promise.all([api('/api/orders'), api('/api/transition')]); const modes = modesOf(t);
   $('#board').innerHTML = META.steps.map(([n, title, proc]) => { const m = stepMode(proc, modes);
     const here = os.filter(o => o.step === n && (n === 12 || !o.done_at));
-    return `<div class="col" style="border-top-color:${{sap: '#3a5f8f', parallel: '#6a45f0', stegarc: '#6a45f0', app: '#8f74f5'}[m]}"><h4>${n}. ${esc(title)}<br><span class="small muted">${esc(MODE_LABEL[m])}</span></h4>
+    return `<div class="col" style="border-top-color:${{sap: '#3a5f8f', parallel: '#6a45f0', stegarc: '#6a45f0', app: '#6a45f0'}[m]}"><h4>${n}. ${esc(title)}<br><span class="small muted">${esc(MODE_LABEL[m])}</span></h4>
       ${here.map(o => `<button class="item" data-open="${esc(o.id)}"><b>${esc(o.id)}</b><span class="small">${esc(o.case_short)} · ${esc(o.city)}</span><br><span class="small muted">${esc(o.status)}</span>${o.priority === 'dringend' ? ' ' + chip('fehlt', 'dringend') : ''}</button>`).join('') || '<p class="small muted" style="margin:4px">leer</p>'}</div>`; }).join('');
 }
 $('#board').onclick = e => { const b = e.target.closest('[data-open]'); if (b) open(b.dataset.open); };
@@ -453,7 +453,7 @@ const LSTEP = {
   12: [2, ['Folge-', 'prozesse'], 'Eichtausch, Ferninspektion, erste Heizkostenabrechnung, Jahresrechnung für den Vertrag.'],
 };
 const LVAR = [[7, 6, 'nicht angetroffen: Folgetermin', 'b'], [9, 7, 'Funk fehlt: Nacharbeit', 'a'], [4, 4, 'Bonität knapp: Freigabe', 'e'], [11, 11, 'Rücklastschrift, Mahnung', 'b']];
-const LCOL = {sap: '#3a5f8f', parallel: '#3a5f8f', stegarc: '#6a45f0', app: '#8f74f5'};
+const LCOL = {sap: '#3a5f8f', parallel: '#3a5f8f', stegarc: '#6a45f0', app: '#6a45f0'};
 function laneModes() {
   const t = LANE.t, ph = t.phases[LANE.phase];
   const m = Object.fromEntries(t.processes.map(p => [p.process, p.fixed || 'sap']));
@@ -566,7 +566,7 @@ const ROLES = {
 const eur0 = v => (+v || 0).toLocaleString('de-DE', {style: 'currency', currency: 'EUR', maximumFractionDigits: 0});
 const tile = (label, value, hint, tone, href) => `<a class="tile ${tone || ''}" href="${href || '#cockpit'}"><span class="bar"></span><div class="tl">${esc(label)}</div><div class="tv">${esc(value)}</div><div class="th">${esc(hint || '')}</div></a>`;
 const hbars = (rows, max) => { max = max || Math.max(1, ...rows.map(r => r.v)); return rows.map(r => `<div class="hb"><span>${esc(r.l)}${r.s ? `<br><small class="muted">${esc(r.s)}</small>` : ''}</span><div class="tr"><i style="width:${Math.max(r.v ? 3 : 0, r.v / max * 100)}%;background:${r.c || 'var(--stg)'}"></i></div><span class="v">${esc(r.t ?? r.v)}</span></div>`).join(''); };
-const MODEC = {sap: '#3a5f8f', parallel: '#8b78d9', stegarc: '#6a45f0', app: '#8f74f5'};
+const MODEC = {sap: '#3a5f8f', parallel: '#8b78d9', stegarc: '#6a45f0', app: '#6a45f0'};
 async function loadCockpit() {
   const R = ROLES[role] || ROLES.dispo;
   const [k, orders, wl, inv, t, mon, ag, cs, sw] = await Promise.all([api('/api/kpis'), api('/api/orders'), api('/api/worklist?role=' + WL_ROLE[role]), api('/api/invoices'),
@@ -653,3 +653,7 @@ $('#c_demo').onclick = async () => { $('#c_demo').disabled = true; $('#c_demo').
   try { await STEGARC.ready; await refreshMeta(); $('#status').textContent = `${META.sap}${STEGARC.browserMode ? ' · Engine im Browser' : ''}`; show(); calcBC(); }
   catch (e) { $('#status').textContent = 'Engine nicht erreichbar: ' + e.message; }
 })();
+
+/* Barrierefreiheit: scrollbare Bereiche per Tastatur erreichbar */
+(function () { const fix = () => document.querySelectorAll('main .scroll:not([tabindex]), main .twin:not([tabindex])').forEach(e => { e.tabIndex = 0; if (!e.getAttribute('role')) e.setAttribute('role', 'region'); if (!e.getAttribute('aria-label')) e.setAttribute('aria-label', 'Tabelle, seitlich scrollbar'); });
+  new MutationObserver(fix).observe(document.querySelector('main') || document.body, {childList: true, subtree: true}); fix(); })();

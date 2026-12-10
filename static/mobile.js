@@ -177,7 +177,7 @@ function renderUnit(j, u, body, msg) {
 
 addEventListener('online', () => { net(); flush(); });
 addEventListener('offline', net);
-if ('serviceWorker' in navigator && !STEGARC.browserMode) navigator.serviceWorker.register('/sw.js').catch(() => {});
+if ('serviceWorker' in navigator && location.protocol !== 'file:') navigator.serviceWorker.register(STEGARC.browserMode ? 'sw.js' : '/sw.js').catch(() => {});
 (async () => { try { await STEGARC.ready; } catch {} if (!meta && navigator.onLine) { try { meta = await api('GET', '/api/meta'); store.set('meta', meta); } catch {} }
   await refresh(); flush(); setInterval(() => { if (!document.hidden && !openId) refresh(); }, 20000); })();
 }
