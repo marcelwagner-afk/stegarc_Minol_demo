@@ -24,6 +24,11 @@ if ex.exists():
     for line in ex.read_text().splitlines():
         if "|" in line and not line.startswith("#"):
             de, t = line.split("|", 1); d[ws(de)] = t
+# knowledge base (app/wissen_en.py)
+sys.path.insert(0, str(pathlib.Path(__file__).resolve().parents[1]))
+from app.wissen_en import pairs, NO_ANSWER_EN
+for de, en in pairs().items():
+    d[ws(de)] = en
 js = (out.read_text().split("/*DICT*/")[0] + "/*DICT*/" + json.dumps(d, ensure_ascii=False, separators=(",", ":"))
       + "/*END*/" + out.read_text().split("/*END*/")[1]) if out.exists() else None
 if js is None: sys.exit("template missing")

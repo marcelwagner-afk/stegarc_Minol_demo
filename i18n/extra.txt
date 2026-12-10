@@ -126,3 +126,72 @@ MFH|apartment building
 Hausmeister ab {n}:{n}|caretaker from {n}:{n}
 Kauf|Purchase
 Miete|Rent
+# engine errors
+Aktion unbekannt|Unknown action
+Angebotslink ungültig|Quote link invalid
+Kunde nicht gefunden|Customer not found
+Ticket nicht gefunden|Ticket not found
+Quelltext zu groß|Source code too large
+Abstimmung nicht gefunden|Reconciliation not found
+Anfrage nicht gefunden|Request not found
+Angaben unvollständig|Details incomplete
+Angebot nicht gefunden|Quote not found
+Annahme oder Folgetermin jetzt nicht möglich|Acceptance or follow-up appointment not possible now
+Bestätigungslink ungültig|Confirmation link invalid
+Betrag muss größer 0 sein|Amount must be greater than 0
+Business Case unbekannt|Unknown business case
+Dieser Prozess bleibt in SAP FI|This process stays in SAP FI
+Entscheidung unbekannt|Unknown decision
+Ergebnis unbekannt|Unknown result
+Erst in den Parallelbetrieb, dann bei Differenz {n} umschalten|First move to parallel run, then switch over at a difference of {n}
+Erst nach erfolglosem Termin oder Verweigerung als nicht montierbar abschließen|Close as cannot be installed only after an unsuccessful appointment or refusal
+Foto zu groß|Photo too large
+Für diese Anfrage bitte Funkumrüstung, Neubau oder Rauchwarnmelderservice wählen|For this request, choose radio retrofit, new build or smoke alarm service
+Für jede Einheit ein Ergebnis erfassen (erledigt, nicht angetroffen, verweigert)|Record a result for every unit (done, not at home, refused)
+Gateway ist vorhanden, Geräte neu anlernen|Gateway is present, re-register the devices
+Gerät nicht gefunden|Device not found
+Gerätetyp unbekannt|Unknown device type
+Grund für Mehrmenge oder Fernfühler angeben|Give a reason for extra quantity or remote sensor
+Kein Termin zur Bestätigung offen|No appointment awaiting confirmation
+Keine Nacharbeit offen|No rework open
+Keine offene Prüfung|No open check
+Mindestens ein Gerät angeben|Enter at least one device
+Modus unbekannt|Unknown mode
+Montage ist nicht dran (Termin bestätigen oder Folgetermin vereinbaren)|Installation is not due yet (confirm the appointment or arrange a follow-up)
+Montage läuft gerade nicht (Termin bestätigen oder Folgetermin vereinbaren)|Installation is not in progress (confirm the appointment or arrange a follow-up)
+Nicht zulässig|Not permitted
+Noch kein Auftrag im Parallelbetrieb abgestimmt|No order reconciled in parallel run yet
+Nur bei eingezogener Lastschrift möglich|Only possible for a collected direct debit
+Ohne Gateway hilft Neuanlernen nicht. Erst Gateway nachrüsten|Re-registering does not help without a gateway. Add a gateway first
+Phase unbekannt|Unknown phase
+Prüfungen sind abgeschlossen|Checks are completed
+Rechnung ist bereits bezahlt|Invoice is already paid
+Rechnung nicht gefunden|Invoice not found
+Servicepartner deckt die Region nicht ab|Service partner does not cover the region
+Servicepartner kann jetzt nicht gewählt werden|Service partner cannot be selected now
+Techniker gehört nicht zum Servicepartner|Technician does not belong to the service partner
+Termin im Format JJJJ-MM-TTTHH:MM angeben|Enter the appointment as YYYY-MM-DDTHH:MM
+Termin liegt in der Vergangenheit|Appointment is in the past
+Umlagerung nicht möglich, Bestand reicht nirgends|Transfer not possible, stock is insufficient everywhere
+Unterschrift (Name) fehlt|Signature (name) missing
+Anfrage ist bereits neu|Request is already new
+Anfrage ist bereits Angebot|Request already has a quote
+Anfrage ist bereits Auftrag|Request is already an order
+Anfrage ist bereits abgelehnt|Request was already rejected
+Angebot ist bereits angenommen|Quote is already accepted
+Angebot ist bereits abgelehnt|Quote is already rejected
+Angebot ist bereits offen|Quote is already open
+Auftrag {id} nicht gefunden|Order {id} not found
+Einheit W{n} unbekannt|Unit W{n} unknown
+Einheit Technikraum unbekannt|Unit plant room unknown
+Noch {n} Foto(s) aus erledigten Einheiten|{n} more photo(s) needed from completed units
+Plan für W{n} erfüllt. Zusätzliches Gerät als Mehrmenge mit Grund erfassen|Plan for W{n} fulfilled. Record an additional device as extra quantity with a reason
+Plan für Technikraum erfüllt. Zusätzliches Gerät als Mehrmenge mit Grund erfassen|Plan for plant room fulfilled. Record an additional device as extra quantity with a reason
+{n} offene Abweichung(en) im Parallelbetrieb. Erst klären, dann umschalten|{n} open discrepancy(ies) in parallel run. Resolve first, then switch over
+W{n} ist bereits abgeschlossen|W{n} is already completed
+Technikraum ist bereits abgeschlossen|Plant room is already completed
+W{n}: noch nicht erfasst|W{n}: not yet recorded
+Technikraum: noch nicht erfasst|Plant room: not yet recorded
+Nicht gefunden|Not found
+Engine konnte nicht starten|Engine could not start
+Quellen|Sources

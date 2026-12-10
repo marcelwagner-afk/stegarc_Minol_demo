@@ -500,48 +500,48 @@ async function ask(q) {
   $('#ians').innerHTML = '<div class="small muted">Wird ausgewertet …</div>';
   const D = XS.data && XS.data.role === role ? XS.data : await loadData(); D.role = role;
   let h = '';
-  if (/Potenzial/.test(q) || /RISE/.test(q)) {
+  if (/Potenzial|potential|RISE/i.test(q)) {
     h = icard('info', `STEGARC ${pct(D.tco.best.save)} bis ${pct(D.tco.worst.save)} unter RISE`, `Modell über 10 Jahre: ${mio(D.tco.best.st)} bis ${mio(D.tco.worst.st)} gegenüber ${mio(D.tco.best.rise)} bis ${mio(D.tco.worst.rise)}. Break-even ${D.tco.worst.be} bis ${D.tco.best.be}.`, ['#value', 'Business Value'])
       + icard('rec', `${D.t.z_total.length - D.t.z_retired.length} Z-Objekte sind noch nicht abgelöst`, 'Jedes abgelöste Z-Objekt muss beim Upgrade nicht mehr angepasst werden.', ['#uebergang', 'SAP-Übergang']);
-  } else if (/fakturiert/.test(q)) {
+  } else if (/fakturiert|not yet invoiced|invoiced/i.test(q)) {
     h = D.unbilled.length ? icard('info', `${D.unbilled.length} Aufträge erbracht, ohne Rechnung`, D.unbilled.map(o => `${esc(o.id)}: Schritt ${o.step}, ${esc(o.status)}`).join('<br>')) + D.unbilled.slice(0, 2).map(o => icard('act', `${o.id} zur Abrechnung bringen`, 'Abnahme abschließen, dann entsteht die Rechnung automatisch.', ['open:' + o.id, 'Vorgang öffnen'])).join('')
       : icard('info', 'Alles Erbrachte ist fakturiert', 'Kein Auftrag in Rückmeldung oder Abnahme ohne Rechnung.');
-  } else if (/kritisch|Forderung/.test(q)) {
+  } else if (/kritisch|Forderung|receivable|critical/i.test(q)) {
     h = D.openInv.length ? D.openInv.map(i => icard(i.dunning ? 'rec' : 'info', `${i.id}: ${eur(i.gross - i.paid)} offen`, `${esc(i.customer || '')}, fällig ${fdate(i.due)}${i.dunning ? ', Mahnstufe ' + i.dunning : ''}`, ['open:' + i.order_id, 'Auftrag'])).join('') : icard('info', 'Keine offenen Forderungen', '');
-  } else if (/Termintreue|Engpass|hakt/.test(q)) {
+  } else if (/Termintreue|Engpass|hakt|bottleneck|stuck|schedule reliab/i.test(q)) {
     const risk = D.mon.process.alerts.filter(a => a.order);
     h = (risk.length ? risk.slice(0, 4).map(a => icard(a.severity === 'hoch' ? 'rec' : 'info', a.title, esc(a.text), ['open:' + a.order, 'Vorgang öffnen'])).join('') : icard('info', 'Kein Auftrag gefährdet', ''))
       + icard('info', 'Engpass in der Kette', META.steps.map(([n, t]) => [n, t, D.open.filter(o => o.step === n).length]).sort((a, b) => b[2] - a[2]).slice(0, 2).map(([n, t, c]) => `Schritt ${n} ${esc(t)}: ${c} Vorgänge`).join('<br>'), ['#board', 'Prozessboard']);
-  } else if (/Angebote.*priorisieren/.test(q)) {
+  } else if (/Angebote.*priorisieren|quotes.*prioriti/i.test(q)) {
     const L = D.cs.leads.filter(l => ['neu', 'Angebot'].includes(l.status));
     h = L.length ? L.map(l => icard(l.case_type === 'umruestung' ? 'rec' : 'info', `${l.id} ${l.customer}`, `${esc(META.cases[l.case_type]?.short || '')}${l.case_type === 'umruestung' ? ': Funkpflicht 31.12.2026, zuerst bearbeiten' : ''}`, l.status === 'neu' ? null : null)).join('') + icard('act', 'Angebot erstellen', 'Im Vertriebs-Cockpit mit einem Klick.', ['#cockpit', 'Zum Cockpit']) : icard('info', 'Keine offenen Anfragen', '');
-  } else if (/qualifizierte|Partner.*verfügbar/.test(q)) {
+  } else if (/qualifizierte|Partner.*verfügbar|qualified.*partner|partner.*available/i.test(q)) {
     const P = META.partners.slice().sort((a, b) => a.open_jobs / a.capacity_week - b.open_jobs / b.capacity_week);
     h = P.slice(0, 3).map((p, i) => icard(i ? 'info' : 'rec', `${p.name}: ${pct(p.open_jobs / p.capacity_week)} ausgelastet`, `Qualität ${pct(p.quality)} · ${p.rwm_cert ? 'mit' : 'ohne'} DIN-14676-Fachkraft · ${p.commercial ? 'Gewerbe' : 'nur Wohnen'} · Regionen ${esc(p.regions)}`)).join('');
-  } else if (/Termine diese Woche|heute an/.test(q)) {
+  } else if (/Termine diese Woche|heute an|appointments.*week|on today/i.test(q)) {
     const ap = D.open.filter(o => o.appointment).sort((a, b) => a.appointment.localeCompare(b.appointment));
     h = ap.length ? ap.map(o => icard('info', `${fmt(o.appointment)} · ${o.id}`, `${esc(o.street)}, ${esc(o.city)} · ${esc(o.status)}`, ['open:' + o.id, 'Öffnen'])).join('') : icard('info', 'Keine Termine', '');
-  } else if (/herausgelöst|Nächstes aus SAP/.test(q)) {
+  } else if (/herausgelöst|Nächstes aus SAP|extracted from SAP|next.*SAP/i.test(q)) {
     h = D.t.processes.filter(p => !p.fixed && p.mode !== 'stegarc').map(p => { const st = D.sw.processes.find(x => x.process === p.process), s = transStatus(p, st, D.t.phase);
       return s === 4 && st.stage === 3 ? icard('appr', `${p.label}: bereit zum Umschalten`, 'Parallel gelaufen, keine Abweichung, Wissen kartiert. Umschalten ist freigabepflichtig.', ['#abloesung', 'Im Control Center umschalten'])
         : icard('info', `${p.label}: ${TSTAT[s]}`, esc(p.recon.open ? `${p.recon.open} offene Abweichungen` : st && st.stage < 3 ? `Wissen: ${st.stage_label}` : 'erst Parallelbetrieb starten')); }).join('');
-  } else if (/SAP zu|Zugriffe/.test(q)) {
+  } else if (/SAP zu|Zugriffe|call SAP|calls/i.test(q)) {
     h = icard('info', `${D.t.sap_calls_per_order ?? '–'} Zugriffe auf Altsysteme je Auftrag`, `${D.t.sap_calls} von ${D.totalEv} protokollierten Schritten.`, ['#protokoll', 'Protokoll']);
-  } else if (/Betrieb läuft/.test(q)) {
+  } else if (/Betrieb läuft|operations running/i.test(q)) {
     h = D.mon.infra.map(s => icard(s.status === 'ok' ? 'info' : 'rec', `${s.name}: ${s.status}`, `${esc(s.role)} · ${s.latency_ms ?? '–'} ms${s.simulated ? ' · simuliert' : ''}`)).join('');
-  } else if (/Wissen fehlt|fehlt noch SAP/.test(q)) {
+  } else if (/Wissen fehlt|fehlt noch SAP|knowledge.*missing/i.test(q)) {
     h = D.sw.processes.filter(p => p.stage < 3).map(p => icard('info', p.label, `Stand: ${esc(p.stage_label)}`, ['#uebergang', 'Weiter extrahieren'])).join('') || icard('info', 'Alles kartiert', '');
-  } else if (/Z-Objekte entfallen/.test(q)) {
+  } else if (/Z-Objekte entfallen|Z objects.*(needed|drop)/i.test(q)) {
     h = icard('info', `${D.t.z_retired.length} von ${D.t.z_total.length} entfallen`, esc(D.t.z_retired.join(', ') || 'noch keines'), ['#zcode', 'Z-Code']);
-  } else if (/Prüfung brauchen/.test(q)) {
+  } else if (/Prüfung brauchen|need a check/i.test(q)) {
     const c = D.open.filter(o => o.step === 4); h = c.length ? c.map(o => icard('act', `${o.id}: Prüfung offen`, esc(o.status), ['open:' + o.id, 'Prüfen'])).join('') : icard('info', 'Keine Prüfung offen', '');
-  } else if (/ausgewählten Kunden|Anliegen sind offen/.test(q)) {
+  } else if (/ausgewählten Kunden|Anliegen sind offen|selected customer|cases are open/i.test(q)) {
     const cid = XS.ctx.customer || XS.ctx.o?.customer_id;
-    if (/Anliegen/.test(q) || !cid) { const tk = D.wl.filter(w => w.type === 'ticket'); h = tk.length ? tk.map(t => icard('act', t.title, esc(t.sub), ['#arbeitsplatz', 'Bearbeiten'])).join('') : icard('info', 'Keine Anliegen offen', ''); }
+    if (/Anliegen|cases are open/i.test(q) || !cid) { const tk = D.wl.filter(w => w.type === 'ticket'); h = tk.length ? tk.map(t => icard('act', t.title, esc(t.sub), ['#arbeitsplatz', 'Bearbeiten'])).join('') : icard('info', 'Keine Anliegen offen', ''); }
     else { const d = await api('/api/customers/' + cid); h = icard('info', d.customer.name, d.orders.map(o => `${esc(o.id)}: Schritt ${o.step}, ${esc(o.status)}`).join('<br>') || 'keine Aufträge', ['#kunde', 'Kunde 360']); }
   }
   if (!h) {
-    const a = await api('/api/wissen?q=' + encodeURIComponent(q));
+    const a = await api('/api/wissen?q=' + encodeURIComponent(q) + (window.I18N && I18N.lang === 'en' ? '&lang=en' : ''));
     h = icard('info', a.hits.length ? a.hits[0].title : 'Keine Antwort in der Wissensbasis', esc(a.text)) + (a.hits.length ? `<p class="small muted">Quellen: ${a.hits.map(x => esc(x.source)).join(' · ')}</p>` : '');
   }
   renderIntel(`<div class="small muted" style="margin-bottom:6px">${esc(q)}</div>${h}`);

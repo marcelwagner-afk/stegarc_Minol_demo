@@ -73,6 +73,9 @@ def _sap_entries():
 KNOW = KNOW + _sap_entries()
 
 
+STOP_EN = {"the", "and", "for", "with", "what", "how", "who", "when", "does", "do", "is", "are", "can", "which", "if", "not", "today",
+           "happens", "work", "works", "may", "will", "get", "from", "into", "about", "this", "that", "there", "our", "your", "we", "you"}
+
 STOP = {"der", "die", "das", "den", "dem", "des", "ein", "eine", "einen", "einer", "und", "oder", "bei", "mit", "von", "vom", "zum", "zur",
         "was", "wie", "wer", "wann", "wird", "werden", "ist", "sind", "für", "auf", "aus", "nach", "sap", "macht", "passiert", "funktioniert",
         "darf", "kann", "welche", "welcher", "welches", "wenn", "nicht", "heute", "noch", "erzeugt", "entsteht"}
@@ -81,7 +84,7 @@ STOP = {"der", "die", "das", "den", "dem", "des", "ein", "eine", "einen", "einer
 def _tok(s):
     out = set()
     for w in re.findall(r"[a-zäöüß0-9-]+", s.lower()):
-        if len(w) < 3 or w in STOP:
+        if len(w) < 3 or w in STOP or w in STOP_EN:
             continue
         out.add(w)
         for suf in ("en", "er", "es", "e", "n", "s"):
@@ -101,17 +104,31 @@ def _overlap(q, t):
     return n
 
 
+def _en(title, text, tags):
+    """English fields for an entry, so English questions find German entries too."""
+    from .wissen_en import KNOW_EN, SAP_EN
+    if title in KNOW_EN:
+        return KNOW_EN[title]
+    from .sapwissen import LOGIC
+    for key, (a, b, t) in SAP_EN.items():
+        if key in LOGIC and text == f"{LOGIC[key][0]} Für STEGARC: {LOGIC[key][1]}":
+            return ("", f"{a} {b}", t)
+    return ("", "", "")
+
+
 def search(q, k=3):
     qt = _tok(q)
     hits = []
     for title, source, kind, text, tags in KNOW:
-        score = 3 * _overlap(qt, _tok(title)) + 2 * _overlap(qt, _tok(tags)) + _overlap(qt, _tok(text))
+        et, ex, eg = _en(title, text, tags)
+        score = max(3 * _overlap(qt, _tok(title)) + 2 * _overlap(qt, _tok(tags)) + _overlap(qt, _tok(text)),
+                    3 * _overlap(qt, _tok(et)) + 2 * _overlap(qt, _tok(eg)) + _overlap(qt, _tok(ex)))
         if score >= 3:
             hits.append({"title": title, "source": source, "kind": kind, "text": text, "score": score})
     return sorted(hits, key=lambda h: -h["score"])[:k]
 
 
-def answer(q):
+def answer(q, lang="de"):
     hits = search(q)
     if not hits:
         return {"text": "Dazu steht noch nichts in der Minol-Wissensbasis. Die Frage wird als Wissenslücke an den Fachbereich gemeldet.",
@@ -119,7 +136,8 @@ def answer(q):
     model = llm.available()
     if model:
         ctx = "\n".join(f"- {h['title']} ({h['source']}): {h['text']}" for h in hits)
-        txt = llm.complete("Du bist das Minol-Modell. Antworte kurz auf Deutsch, nur aus dem Kontext, nenne die Quelle.",
+        sprache = "Englisch" if lang == "en" else "Deutsch"
+        txt = llm.complete(f"Du bist das Minol-Modell. Antworte kurz auf {sprache}, nur aus dem Kontext, nenne die Quelle.",
                            f"Kontext:\n{ctx}\n\nFrage: {q}")
         if txt and not txt.startswith("(Modell"):
             return {"text": txt, "hits": hits, "model": model}

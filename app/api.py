@@ -471,7 +471,7 @@ def z_analyze(con, body, **_):
 @route("GET", "/api/wissen")
 def wissen_info(con, query, **_):
     if query.get("q"):
-        return wissen.answer(query["q"])
+        return wissen.answer(query["q"], query.get("lang", "de"))
     return wissen.overview(con)
 
 

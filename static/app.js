@@ -427,7 +427,7 @@ async function loadKI() {
 async function askKI(q) {
   if (!q.trim()) return;
   $('#k_q').value = q; $('#k_out').innerHTML = '<div class="copilot">Minol-Modell sucht …</div>';
-  const a = await api('/api/wissen?q=' + encodeURIComponent(q));
+  const a = await api('/api/wissen?q=' + encodeURIComponent(q) + (window.I18N && I18N.lang === 'en' ? '&lang=en' : ''));
   $('#k_out').innerHTML = `<div class="copilot"><b>Minol-Modell${a.model ? ' (' + esc(a.model) + ')' : ''}:</b> ${esc(a.text)}</div>`
     + a.hits.map(h => `<div class="khit"><b>${esc(h.title)}</b> · ${esc(h.kind)} · Quelle: ${esc(h.source)}</div>`).join('');
 }
