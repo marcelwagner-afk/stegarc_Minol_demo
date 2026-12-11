@@ -19,6 +19,18 @@ for f in sorted(src.glob("en*.txt")):
         if ph(de) != ph(t) and not re.search(r"\{\d+\}", t):
             print("placeholder mismatch", i, de, "=>", t); bad += 1
         d[de] = t
+TOKRX = re.compile(r"\b((?:MO|L|K|O|ANG|KA|V|MA|GS|RE|TK)-\d{3,})\b|(\d+(?:[.,]\d+)*)")
+normtok = lambda t: TOKRX.sub(lambda m: "{id}" if m.group(1) else "{n}", t)
+for f in sorted(src.glob("*_de_en.txt")):
+    for line in f.read_text().splitlines():
+        if "|" not in line or line.startswith("#"): continue
+        de, en = (ws(x) for x in line.split("|", 1))
+        if re.search(r"\d", de):
+            nd, ne = normtok(de), normtok(en)
+            if ph(nd) != ph(ne): print("placeholder mismatch", f.name, de, "=>", en); bad += 1
+            d[nd] = ne
+        else:
+            d[de] = en
 ex = src / "extra.txt"
 if ex.exists():
     for line in ex.read_text().splitlines():

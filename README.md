@@ -25,7 +25,7 @@ Je Nutzeinheit erfasst der Servicepartner in der App: Geräte (Scan, Kamera oder
 ## STEGARC-Bausteine in der Demo
 
 - **Inbox** über alle Systeme mit Rollen, Vorgangsakte, Assistent
-- **Ablöse-Cockpit:** System of Record je Prozess (Altsystem, Parallelbetrieb, STEGARC), Abstimmung, Umschalten nur bei Differenz 0, Rückweg, fünf Szenarien. Faktura kann wechseln, SAP FI bleibt für Finanzen.
+- **Ablöse-Cockpit:** System of Record je Prozess (Altsystem, Parallelbetrieb, STEGARC), Abstimmung, Umschalten nur bei Differenz 0, Rückweg, fünf Szenarien. Faktura kann wechseln; Finanzen bleiben in SAP FI bis zur Stufe „Vollablösung“, dann führt das STEGARC-Hauptbuch mit Saldenübernahme.
 - **Enterprise Experience (Branch ux-enterprise):** zehn Rollen mit eigenen Cockpits, Arbeiten/Entdecken, Befehlspalette (Strg/⌘ K), Assistent im Kontext, Benachrichtigungen, Mehrwert-Einblendung, geführte Präsentation, Business Value, Architektur, Kunde 360; Details in docs/ux-transformation.md
 - **Cockpit je Rolle (Startansicht):** Geschäftsführung, Vertrieb und Kundenservice, Disposition und Innendienst, Finanzen, IT und Transformation; Kennzahl-Kacheln, „Für Sie jetzt“, Diagramm je Rolle, Mehrwert mit STEGARC, Agenten und Hinweise; „Beispieltag“ füllt das Cockpit mit laufenden Vorgängen aus der echten Fachlogik
 - **App-Hülle:** Seitenleiste mit Bereichen, Suche über Aufträge, Rollenwechsel oben rechts, mobil mit Menü
@@ -34,6 +34,9 @@ Je Nutzeinheit erfasst der Servicepartner in der App: Geräte (Scan, Kamera oder
 - **Minol-KI:** eigene Wissensbasis mit Quelle, Fragefeld, optional mit Sprachmodell über Ollama oder API; acht KI-Agenten mit Rechte-Matrix (Lesen, Vorschlagen, Buchen nach Regel, Zahlen nie), Kennzahl je Agent, Live-Protokoll, sechs Regeln und Einführung in drei Wellen
 - **Betrieb und Sicherheit:** Betriebsort eigenes Rechenzentrum, Cloud oder hybrid, Sicherheitsprinzipien, Zustand der Systeme (STEGARC-Engine, App-Sync, SAP S/4HANA, S/4HANA Service, Dynamics 365, Zendesk, Minol Connect, Snowflake), Aufträge je Schritt, Alarme (Funkpflicht, Prüfungen, Funkprüfung, Folgetermin, überfällige Zahlungen, Eichfristen, Abweichungen), Kennzahlen (Durchlauf, Erstbesuch-Quote, Funkquote, offene Posten)
 - **Snowflake:** Export der Tabellen EVENTS, ORDERS, DEVICES, INVOICES, CHECKS ins Schema STEGARC.MINOL, Sichten für Auswertungen, Rückweg für Verbrauchsauffälligkeiten (simuliert)
+- **Messdaten und Abrechnung:** Fernablesung oder Ablesung, Plausibilität, Ersatzwerte nach § 9a HeizkostenV, monatliche Verbrauchsinformation nach § 6a, Heiz- und Warmwasserkostenabrechnung mit Warmwasseranteil (§ 9 Abs. 2) und CO2-Aufteilung nach dem Stufenmodell des CO2KostAufG; Freigabe erzeugt die Rechnung an die Verwaltung. Vereinfacht (keine Nutzerwechsel, keine Leerstände), ersetzt keine geprüfte Abrechnungssoftware
+- **Lager und Einkauf:** Bestellvorschläge aus Meldebestand, Bestellung, Wareneingang mit Buchung
+- **Hauptbuch:** SAP FI oder STEGARC-Hauptbuch je nach Szenario, Summen- und Saldenliste, Journal (Kontenauszug SKR04)
 - **Rechnung und Zahlung:** XRechnung, Gutschrift an Servicepartner, Buchungen in SAP FI, Demo-Uhr für Fälligkeit, Lastschrift, Mahnlauf
 - **Protokoll** mit System, Zugriffsweg und Beispielkosten; **Business Case TCO** mit Worst, Basis und Best Case; **Z-Code-Analyse**
 
@@ -44,6 +47,8 @@ Je Nutzeinheit erfasst der Servicepartner in der App: Geräte (Scan, Kamera oder
 | `app/workflow.py` | STEGARC-Engine: 12 Schritte, Regeln, Varianten |
 | `app/cases.py` | Die vier Business Cases |
 | `app/transition.py` | Ablöse-Cockpit |
+| `app/abrechnung.py` | Messdaten, Verbrauchsinformation, Heizkostenabrechnung, Einkauf |
+| `app/fibu.py` | SAP FI oder STEGARC-Hauptbuch, Saldenübernahme |
 | `app/monitor.py` | Betrieb, Monitoring, Snowflake |
 | `app/api.py` | Funktionstabelle aller Schnittstellen (Server und Browser) |
 | `app/sap.py` | SAP-Adapter: Simulation oder echtes S/4HANA über Standard-APIs (`SAP_BASE_URL`) |
@@ -58,7 +63,7 @@ Konfiguration: `SAP_BASE_URL`/`SAP_USER`/`SAP_PASSWORD` (echtes SAP), `OLLAMA_UR
 
 - Anmeldung über Rollenwahl, nicht über Entra ID
 - SAP, Dynamics 365, Zendesk, Minol Connect und Snowflake simuliert; SAP-Anbindung als Gerüst vorbereitet, nicht gegen ein System getestet
-- Preise, Latenzen und Kosten je Zugriff sind Beispielwerte
+- Preise, Latenzen und Kosten je Zugriff sind Beispielwerte; Brennstoffpreise, Emissionsfaktoren und Abrechnungsentgelte ebenfalls
 
 ## Sprache / Language (DE/EN)
 

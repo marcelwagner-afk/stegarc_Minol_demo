@@ -66,7 +66,11 @@ def _sap_entries():
             "pruefung": "kredit kreditlimit kreditmanagement risikoklasse sperre gesperrt liefersperre bonität freigabe", "serviceauftrag": "serviceauftrag auftragsart status statusschema meldung",
             "disposition": "kapazität terminierung umlagerung bewegungsart lager", "rueckmeldung": "rückmeldung endrückmeldung serialnummer equipment messpunkt zähler zählerstand gerät",
             "faktura": "faktura rechnung erlös erlöskonto kontenfindung buchung", "nachsorge": "wartungsplan wartung zyklus fälligkeit eichtausch frist",
-            "finanzen": "mahnung mahnverfahren zahlprogramm lastschrift sepa universal journal offene posten"}
+            "finanzen": "mahnung mahnverfahren zahlprogramm lastschrift sepa universal journal offene posten hauptbuch",
+            "messdaten": "ablesung fernablesung messwert zählerstand plausibilität ersatzwert schätzung funk",
+            "uvi": "verbrauchsinformation monatlich uvi mieter nutzer app",
+            "abrechnung": "heizkostenabrechnung abrechnung warmwasser verteilerschlüssel co2 stufenmodell grundkosten verbrauchskosten",
+            "einkauf": "einkauf bestellung wareneingang meldebestand lieferant"}
     return [("SAP heute: " + PROCESSES[p]["label"], "SAP S/4HANA Standard", "SAP-Standard", f"{a} Für STEGARC: {b}", tags[p]) for p, (a, b) in LOGIC.items()]
 
 

@@ -1,0 +1,266 @@
+# ERP-Erweiterung: Abrechnungskette, Einkauf, Hauptbuch. DE|EN mit Beispielzahlen; tools/build_i18n.py
+# normalisiert Zahlen und IDs auf beiden Seiten zu {n}/{id} (gleiche Reihenfolge).
+Messdaten|Meter data
+Messdaten und Abrechnung|Meter data and billing
+Messdaten, Verbrauchsinformation und Heizkostenabrechnung|Meter data, consumption information and heating cost billing
+Verbrauchsinformation und Heizkostenabrechnung|Consumption information and heating cost billing
+Die Abrechnungskette: Funkwerte oder Ablesung prüfen, Ersatzwerte bilden, Kosten der Verwaltung übernehmen, nach Heizkostenverordnung und CO2-Kostenaufteilungsgesetz verteilen und freigeben. Die Freigabe erzeugt die Rechnung für den Abrechnungsdienst.|The billing chain: check radio values or readings, form substitute values, take over the property manager's costs, allocate them under the German Heating Cost Ordinance (HeizkostenV) and the CO2 Cost Allocation Act and release. The release creates the invoice for the billing service.
+Lager und Einkauf|Stock and purchasing
+Bestellvorschläge entstehen, wenn ein Lager unter den Meldebestand fällt. Der Wareneingang erhöht den Bestand und bucht Ware an Verbindlichkeit im führenden Finanzsystem.|Purchase proposals are created when a warehouse falls below its reorder point. The goods receipt increases stock and posts goods to payables in the leading finance system.
+Bestand je Lager|Stock by warehouse
+Alle Vorschläge bestellen|Order all proposals
+Bestellungen|Purchase orders
+Bestellung|Purchase order
+Hauptbuch|General ledger
+Solange SAP FI führt, gehen alle Belege an SAP. Im Parallelbetrieb bucht das STEGARC-Hauptbuch mit und jeder Beleg wird abgestimmt. In der Vollablösung führt STEGARC, offene Posten werden beim Umstieg als Saldenvortrag übernommen.|While SAP FI leads, every document goes to SAP. In the parallel run the STEGARC ledger posts alongside and every document is reconciled. After full replacement STEGARC leads; open items are carried over as opening balances at the switch.
+Summen- und Saldenliste|Trial balance
+Journal|Journal
+Kontenrahmen als Auszug aus SKR04. Die Kontenfindung ist bewusst schmal und mit Minols Kontenplan abzugleichen.|Chart of accounts as an extract of SKR04. Account determination is deliberately narrow and must be matched with Minol's chart of accounts.
+Vollablösung|Full replacement
+Szenario Vollablösung|Full replacement scenario
+Szenario Vollablösung aktivieren|Activate full replacement scenario
+Keine offenen Posten.|No open items.
+Noch kein Umsatz.|No revenue yet.
+Verbrauchsinformation|Consumption information
+Monatliche Verbrauchsinformation|Monthly consumption information
+Szenario oben rechts umschalten|Switch the scenario at the top right
+Objekte mit Abrechnung 2025|Properties with 2025 statement
+offene Prüfbefunde|open check findings
+Abrechnungen freigegeben|statements released
+Objekte mit Verbrauchsinfo|properties with consumption info
+Erdgas|Natural gas
+Heizöl|Heating oil
+Fernwärme|District heating
+1 Befund|1 finding
+3 Befunde|3 findings
+Ablesung vor Ort|On-site reading
+Messdaten 2025 prüfen|Check 2025 meter data
+3 Monate ohne Funkwert|3 months without radio value
+Funklücken nach Heizgradtagen, fehlende Ablesung nach § 9a HeizkostenV (Vergleichswert je m²)|Radio gaps by heating degree days, missing reading under § 9a HeizkostenV (comparison value per m²)
+Nutzung|Use
+HKV-Einheiten|HCA units
+Warmwasser m³|Hot water m³
+Befund|Finding
+Wohnen|Residential
+Gewerbe|Commercial
+Funk (Minol Connect)|Radio (Minol Connect)
+Funk und Ersatzwert|Radio and substitute value
+Ersatzwert|Substitute value
+Ersatzwert § 9a (Vergleichswert)|Substitute value § 9a (comparison value)
+Kosten 2025 der Verwaltung|2025 costs from the property manager
+Energie kWh (Erdgas)|Energy kWh (natural gas)
+Energie kWh (Heizöl)|Energy kWh (heating oil)
+Energie kWh (Fernwärme)|Energy kWh (district heating)
+Brennstoffkosten €|Fuel costs €
+Betriebsstrom €|Operating electricity €
+Wartung und Reinigung €|Maintenance and cleaning €
+Messdienst und Gerätemiete €|Metering service and device rental €
+CO2-Preis €/t|CO2 price €/t
+Verbrauchsanteil|Consumption share
+50 % Verbrauch, 50 % Fläche|50 % consumption, 50 % area
+60 % Verbrauch, 40 % Fläche|60 % consumption, 40 % area
+70 % Verbrauch, 30 % Fläche|70 % consumption, 30 % area
+Kosten speichern|Save costs
+Abrechnung berechnen|Calculate statement
+Beispielwerte. Gesamtkosten 8.203,52 €|Sample values. Total costs €8.203,52
+Verbrauchsinformation Nov 2026|Consumption information Nov 2026
+Verbrauchsinformation Okt 2026|Consumption information Oct 2026
+Verbrauchsinformation Dez 2026|Consumption information Dec 2026
+Verbrauch je Monat im Objekt, 2026 gegen Vorjahr|Consumption per month in the property, 2026 vs previous year
+Vorjahr 762|Previous year 762
+Vorjahr|Previous year
+Vormonat|Previous month
+Vorjahresmonat|Same month last year
+Durchschnitt|Average
+Durchschnittsnutzer|Average user
+HKV-Einheiten je Monat. Inhalt nach § 6a HeizkostenV: Monat, Vormonat, Vorjahresmonat, Durchschnittsnutzer.|HCA units per month. Content under § 6a HeizkostenV: month, previous month, same month last year, average user.
+Monat|Month
+An 6 Nutzer senden|Send to 6 users
+An 6 Nutzer per App und E-Mail versendet.|Sent to 6 users by app and email.
+Noch keine Vorgänge zu diesem Objekt.|No activity for this property yet.
+Einkauf|Purchasing
+Einkauf · heute SAP|Purchasing · today SAP
+Lieferant|Supplier
+Konzernlieferant Messtechnik (Beispiel)|Group supplier metering (example)
+Einstandspreis 55 % des Kaufpreises (Annahme)|Landed cost 55 % of sales price (assumption)
+Positionen unter Meldebestand|items below reorder point
+offene Bestellungen|open purchase orders
+Bestellwert offen|open order value
+Wareneingänge|goods receipts
+Wareneingang|Goods receipt
+Wareneingang buchen|Post goods receipt
+Meldebestand|Reorder point
+Vorschlag|Proposal
+290 bestellen|Order 290
+Noch keine Bestellungen. Vorschläge links bestellen.|No purchase orders yet. Order the proposals on the left.
+Wert netto|Net value
+geliefert|delivered
+Beleg 1834384536|Document 1834384536
+SAP FI führt.|SAP FI leads.
+0 Belege liegen in SAP FI. Das STEGARC-Hauptbuch bucht erst im Parallelbetrieb mit.|0 documents are in SAP FI. The STEGARC ledger only posts alongside in the parallel run.
+STEGARC führt die Finanzbuchhaltung.|STEGARC runs financial accounting.
+SAP erhält keine Belege mehr; offene Posten wurden beim Umstieg als Saldenvortrag übernommen.|SAP receives no more documents; open items were carried over as opening balances at the switch.
+Belege im STEGARC-Hauptbuch|documents in the STEGARC ledger
+ausgeglichen|balanced
+Soll gleich Haben|debit equals credit
+Forderungen|Receivables
+Bank|Bank
+Erlöse netto|Net revenue
+Konto|Account
+Bezeichnung|Description
+Soll|Debit
+Haben|Credit
+Saldo|Balance
+Forderungen aus Lieferungen und Leistungen|Trade receivables
+Umsatzsteuer 19 %|VAT 19 %
+Erlöse 19 % USt|Revenue 19 % VAT
+Verbindlichkeiten aus Lieferungen und Leistungen|Trade payables
+Vorsteuer 19 %|Input VAT 19 %
+Waren|Goods
+Noch keine Buchungen im STEGARC-Hauptbuch.|No postings in the STEGARC ledger yet.
+Leer.|Empty.
+Buchungen bis zur Vollablösung in SAP FI (simuliert)|Postings in SAP FI until full replacement (simulated)
+STEGARC-Hauptbuch|STEGARC ledger
+Anfrage bis Rechnung und die ganze Abrechnungskette in STEGARC. SAP FI führt Finanzen, Zahlungseingang und Mahnwesen.|Inquiry to invoice and the whole billing chain in STEGARC. SAP FI leads finance, incoming payments and dunning.
+Alle Prozesse einschließlich Finanzbuchhaltung, Zahlungseingang und Mahnwesen in STEGARC. SAP wird nach der Datenübernahme abgeschaltet und bleibt als lesendes Archiv.|All processes including financial accounting, incoming payments and dunning in STEGARC. SAP is switched off after data migration and stays as a read-only archive.
+Fernablesung und Messdaten|Remote reading and meter data
+Abrechnungskette|Billing chain
+heute SAP|today SAP
+heute Portal|today portal
+Heiz- und Warmwasserkostenabrechnung|Heating and hot water cost statement
+Einkauf und Wareneingang|Purchasing and goods receipt
+Noch keine Abstimmung. Einen Prozess auf „Parallel“ stellen und einen Auftrag durchspielen.|No reconciliation yet. Set a process to "Parallel" and run an order through.
+Einrichtung|Setup
+Zählerstände werden als Messbelege zu Messpunkten gebucht. Plausibilität und Ersatzwerte stecken oft in eigener Logik.|Meter readings are posted as measurement documents to measuring points. Plausibility and substitute values often sit in custom logic.
+Plausibilitätsregeln, Ersatzwertverfahren nach § 9a HeizkostenV und die Zuordnung Gerät → Nutzeinheit.|Plausibility rules, substitute value method under § 9a HeizkostenV and the device-to-unit assignment.
+Die monatliche Information an die Nutzer entsteht aus den Funkwerten und geht über Portal oder App.|The monthly information to users is built from radio values and sent via portal or app.
+Inhalte nach § 6a HeizkostenV (Monat, Vormonat, Vorjahresmonat, Durchschnittsnutzer) und Versandkanäle je Nutzer.|Content under § 6a HeizkostenV (month, previous month, same month last year, average user) and delivery channels per user.
+Die Heiz- und Warmwasserkostenabrechnung verteilt die Kosten nach Verteilerschlüssel; Annahme: heute mit Z-Programmen.|The heating and hot water statement allocates costs by allocation key; assumption: today with Z programs.
+Verteilerschlüssel, Warmwasseranteil, CO2-Stufenmodell, Sonderfälle (Nutzerwechsel, Leerstand) und Formulare.|Allocation key, hot water share, CO2 tier model, special cases (tenant change, vacancy) and forms.
+Die Bedarfsplanung erzeugt Bestellvorschläge aus Meldebestand; der Wareneingang bucht Bestand und Wert.|Requirements planning creates purchase proposals from the reorder point; the goods receipt posts quantity and value.
+Meldebestände je Lager, Lieferantenkonditionen und die Kontenfindung für den Wareneingang.|Reorder points per warehouse, supplier conditions and account determination for goods receipt.
+Bis zur Vollablösung in SAP FI. Für den Umzug: Kontenplan, Mahnverfahren und Zahlprogramm als Regeln, Saldenübernahme zum Stichtag und Parallelbetrieb mit Abstimmung je Beleg.|In SAP FI until full replacement. For the move: chart of accounts, dunning procedure and payment run as rules, balance carry-over at the cut-off date and parallel run with reconciliation per document.
+Ablesedaten liegen heute in SAP, im Workshop prüfen|Reading data is in SAP today, check in the workshop
+Ablesebelege der Fernablesung|Remote reading documents
+Ersatzwertverfahren (Z-Logik)|Substitute value method (Z logic)
+Ableseeinheiten und Termine|Reading units and dates
+Messbelege anlegen (Measurement Document API)|Create measurement documents (Measurement Document API)
+Fernablesbare Ausstattung|Remotely readable equipment
+Messdaten je Monat|Meter data per month
+Monatswerte je Nutzeinheit|Monthly values per unit
+Versandprotokoll an Nutzer|Delivery log to users
+Versandkanäle (App, E-Mail, Post)|Delivery channels (app, email, post)
+Vergleichswerte Durchschnittsnutzer|Average user comparison values
+Portal-Schnittstelle|Portal interface
+Plausible Messdaten|Plausible meter data
+Rechnung für den Abrechnungsdienst|Invoice for the billing service
+Abrechnung heute in SAP mit Z-Programmen, im Workshop prüfen|Billing today in SAP with Z programs, check in the workshop
+Abrechnungseinheiten und Nutzeinheiten|Billing units and dwelling units
+Kostenerfassung der Verwaltung|Property manager cost entry
+Einzelabrechnungen|Individual statements
+Verteilerschlüssel (Grund- und Verbrauchsanteil)|Allocation key (base and consumption share)
+Formulare|Forms
+Abrechnungsergebnis als Beleg zurück an SAP, solange SAP führt|Billing result as a document back to SAP while SAP leads
+Wareneingang bucht in die Finanzbuchhaltung|Goods receipt posts to financial accounting
+Bestellungen (EKKO/EKPO)|Purchase orders (EKKO/EKPO)
+Wareneingänge (MATDOC)|Goods receipts (MATDOC)
+Dispositionsparameter je Material und Werk|MRP parameters per material and plant
+Dispositionsmerkmal und Meldebestand|MRP type and reorder point
+Bewegungsarten|Movement types
+Kontenfindung Wareneingang|Account determination for goods receipt
+API_PURCHASEORDER_PROCESS_SRV, Wareneingang über Materialbeleg|API_PURCHASEORDER_PROCESS_SRV, goods receipt via material document
+Bis zur Vollablösung in SAP FI; danach STEGARC-Hauptbuch mit Saldenübernahme|In SAP FI until full replacement; then STEGARC ledger with balance carry-over
+Journal Entry API, solange SAP FI führt|Journal Entry API while SAP FI leads
+0 Aufträge sind in Arbeit. Es gibt keine offenen Forderungen. Der Parallelbetrieb läuft ohne offene Abweichung. Im Szenario Experience Layer führt STEGARC 0 von 13 Prozessen.|0 orders are in progress. There are no open receivables. The parallel run has no open discrepancy. In the Experience Layer scenario STEGARC leads 0 of 13 processes.
+0 Aufträge sind in Arbeit. 667 € sind offen, nichts davon überfällig. Der Parallelbetrieb läuft ohne offene Abweichung. Im Szenario Vollablösung führt STEGARC 13 von 13 Prozessen.|0 orders are in progress. €667 are open, none overdue. The parallel run has no open discrepancy. In the Full replacement scenario STEGARC leads 13 of 13 processes.
+12 Geräte in O-1004 laufen am 2026-12-31 ab, noch kein Auftrag|12 devices in O-1004 expire on 2026-12-31, no order yet
+Gesetzliche Frist, Bußgeld- und Abrechnungsrisiko|Legal deadline, fine and billing risk
+Ansehen|View
+Abrechnungsdienst|Billing service
+freigegeben|released
+berechnet|calculated
+offen|open
+versendet|sent
+Alle Werte plausibel, 20 % der Fläche mit Ersatzwert.|All values plausible, 20 % of area with substitute value.
+Rechnung RE-260003 über 133,52 € brutto für den Abrechnungsdienst, PDF mit ZUGFeRD, Beleg ST-50003 in STEGARC-Hauptbuch|Invoice RE-260003 for €133,52 gross for the billing service, PDF with ZUGFeRD, document ST-50003 in the STEGARC ledger
+Rechnung RE-260001 über 241,57 € brutto für den Abrechnungsdienst, XRechnung (UBL 2.1), Beleg ST-50001 in STEGARC-Hauptbuch|Invoice RE-260001 for €241,57 gross for the billing service, XRechnung (UBL 2.1), document ST-50001 in the STEGARC ledger
+Rechnung RE-260001 über 241,57 € brutto für den Abrechnungsdienst, XRechnung (UBL 2.1), Beleg 5100000001 in SAP FI|Invoice RE-260001 for €241,57 gross for the billing service, XRechnung (UBL 2.1), document 5100000001 in SAP FI
+Anwender|User
+Abrechnung 2025 Lindenhof 3 freigegeben: 6 Einzelabrechnungen an WEG Lindenhof (Portal, PDF und Datensatz)|2025 statement Lindenhof 3 released: 6 individual statements to WEG Lindenhof (portal, PDF and data record)
+Abrechnung 2025 Lindenhof 3 berechnet: 8.203,52 € Kosten, CO2-Stufe 5 (40 % Vermieter = 290,95 €), Nachzahlungen 556,40 €, Guthaben 167,83 €|2025 statement Lindenhof 3 calculated: costs €8.203,52, CO2 tier 5 (40 % landlord = €290,95), back payments €556,40, credits €167,83
+Ersatzwerte Lindenhof 3: W03: 3 Monate nach Heizgradtagen hochgerechnet.|Substitute values Lindenhof 3: W03: 3 months extrapolated by heating degree days.
+W03: 3 Monate nach Heizgradtagen hochgerechnet.|W03: 3 months extrapolated by heating degree days.
+W07: Vergleichswert 734 Einheiten aus 9.92 je m².|W07: comparison value 734 units from 9.92 per m².
+Verbrauchsinformation 2026-11 an 6 Nutzer in Lindenhof 3 (App und E-Mail): Monat, Vormonat, Vorjahresmonat, Durchschnittsnutzer|Consumption information 2026-11 to 6 users in Lindenhof 3 (app and email): month, previous month, same month last year, average user
+Ergebnis und Freigabe|Result and release
+Kosten Heizung und Warmwasser|Heating and hot water costs
+Warmwasseranteil (14.227 kWh, § 9 Abs. 2)|Hot water share (14.227 kWh, § 9 para. 2)
+CO2-Anteil Vermieter, Stufe 5 (40 %)|CO2 landlord share, tier 5 (40 %)
+Nachzahlungen der Nutzer|Back payments by users
+Guthaben der Nutzer|Credits to users
+27,2 kg CO2 je m² und Jahr|27,2 kg CO2 per m² and year
+13.225 kg aus Erdgas|13.225 kg from natural gas
+13.225 kg aus Heizöl|13.225 kg from heating oil
+13.225 kg aus Fernwärme|13.225 kg from district heating
+CO2-Kosten 727,37 €, davon Nutzer 436,42 €|CO2 cost €727,37, of which users €436,42
+Stufenmodell CO2KostAufG für Wohngebäude: Anteil Vermieter je Stufe, kg CO2 je m² Wohnfläche und Jahr|CO2KostAufG tier model for residential buildings: landlord share per tier, kg CO2 per m² living area and year
+Heizung Grund|Heating base
+Heizung Verbrauch|Heating consumption
+Warmwasser Grund|Hot water base
+Warmwasser Verbrauch|Hot water consumption
+CO2-Entlastung|CO2 relief
+Kosten|Costs
+Vorauszahlung|Prepayment
+Nachzahlung 244,93 €|Back payment €244,93
+Guthaben 184,14 €|Credit €184,14
+Verteilt: 30 % nach Fläche, 70 % nach Verbrauch. Kosten der Nutzer = Gesamtkosten minus CO2-Anteil Vermieter, je Einheit anteilig. Vereinfachte Rechnung ohne Nutzerwechsel und Leerstand.|Allocated: 30 % by area, 70 % by consumption. User costs = total costs minus landlord CO2 share, pro rata per unit. Simplified calculation without tenant changes or vacancy.
+für den Abrechnungsdienst|for the billing service
+Wissen noch nicht vollständig|Knowledge not yet complete
+Alle Werte plausibel, 6 % der Fläche mit Ersatzwert.|All values plausible, 6 % of area with substitute value.
+Keine fernablesbare Ausstattung: Eine monatliche Verbrauchsinformation ist nicht möglich. Nach der Funkumrüstung (Frist 31.12.2026) startet sie automatisch.|No remotely readable equipment: monthly consumption information is not possible. It starts automatically after the radio retrofit (deadline 31.12.2026).
+Funkumrüstung ansehen|View radio retrofit
+Abrechnung 2025 Musterweg 12 freigegeben: 14 Einzelabrechnungen an Hausverwaltung Beispiel GmbH (Portal, PDF und Datensatz)|2025 statement Musterweg 12 released: 14 individual statements to Hausverwaltung Beispiel GmbH (portal, PDF and data record)
+Abrechnung 2025 Musterweg 12 berechnet: 19.577,74 € Kosten, CO2-Stufe 5 (40 % Vermieter = 701,21 €), Nachzahlungen 1.218,82 €, Guthaben 498,29 €|2025 statement Musterweg 12 calculated: costs €19.577,74, CO2 tier 5 (40 % landlord = €701,21), back payments €1.218,82, credits €498,29
+Ersatzwerte Musterweg 12: W07: Vergleichswert 734 Einheiten aus 9.92 je m².|Substitute values Musterweg 12: W07: comparison value 734 units from 9.92 per m².
+Invoice and payment|Invoice and payment
+19.577,74 € Kosten, CO2-Stufe 5 (40 % Vermieter = 701,21 €), Nachzahlungen 1.218,82 €, Guthaben 498,29 €|costs €19.577,74, CO2 tier 5 (40 % landlord = €701,21), back payments €1.218,82, credits €498,29
+App und E-Mail|app and email
+Monat, Vormonat, Vorjahresmonat, Durchschnittsnutzer|month, previous month, same month last year, average user
+Ersatzwerte bilden|Form substitute values
+Vorjahr 762|Previous year 762
+Plausibilitätsregeln|Plausibility rules
+CO2-Stufenmodell|CO2 tier model
+3806 Umsatzsteuer 19 %|3806 VAT 19 %
+4400 Erlöse 19 % USt|4400 Revenue 19 % VAT
+1200 Forderungen aus Lieferungen und Leistungen|1200 Trade receivables
+3300 Verbindlichkeiten aus Lieferungen und Leistungen|3300 Trade payables
+1406 Vorsteuer 19 %|1406 Input VAT 19 %
+PDF mit ZUGFeRD|PDF with ZUGFeRD
+Waren (Messgeräte)|Goods (metering devices)
+1140 Waren (Messgeräte)|1140 Goods (metering devices)
+Forderungen aus Lieferungen und Leistungen|Trade receivables
+1200 Forderungen aus Lieferungen und Leistungen|1200 Trade receivables
+Abziehbare Vorsteuer 19 %|Deductible input VAT 19 %
+1406 Abziehbare Vorsteuer 19 %|1406 Deductible input VAT 19 %
+Bank|Bank
+1800 Bank|1800 Bank
+Verbindlichkeiten aus Lieferungen und Leistungen|Trade payables
+3300 Verbindlichkeiten aus Lieferungen und Leistungen|3300 Trade payables
+Umsatzsteuer 19 %|VAT 19 %
+3806 Umsatzsteuer 19 %|3806 VAT 19 %
+Erlöse 19 % USt|Revenue 19 % VAT
+4400 Erlöse 19 % USt|4400 Revenue 19 % VAT
+Fremdleistungen (Servicepartner)|Third-party services (service partners)
+5900 Fremdleistungen (Servicepartner)|5900 Third-party services (service partners)
+Saldenvorträge (Übernahme aus SAP FI)|Opening balances (carried over from SAP FI)
+9000 Saldenvorträge (Übernahme aus SAP FI)|9000 Opening balances (carried over from SAP FI)
+Debitor-Rechnung|Customer invoice
+Kreditor-Gutschrift|Supplier credit note
+Rücklastschrift|Returned direct debit
+Saldenvortrag|Opening balance
+Referenz|Reference
+Art|Type
+Beleg|Document
+Summe|Total
+Wareneingang BE-450001: 290 × HKV eingelagert, Beleg 5000000001 in SAP FI|Goods receipt BE-450001: 290 × HKV put into stock, document 5000000001 in SAP FI
+Wareneingang BE-450001|Goods receipt BE-450001

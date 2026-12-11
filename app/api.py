@@ -7,7 +7,7 @@ import json
 import re
 from datetime import timedelta
 
-from . import agents, db, twin, llm, monitor, sapwissen, transition as tr, wissen, workflow as wf, zcode
+from . import abrechnung as ab, agents, db, fibu, twin, llm, monitor, sapwissen, transition as tr, wissen, workflow as wf, zcode
 from .cases import CASES, BILLING
 from .sap import adapter
 
@@ -434,6 +434,78 @@ def ledger(con, query, **_):
                                 SUM(e.system LIKE 'STEGARC%') AS stegarc FROM orders o LEFT JOIN events e ON e.order_id=o.id
                                 GROUP BY o.id ORDER BY o.created_at""")
     return {"rows": rows, "by_system": by_sys, "per_order": per_order, "paths": PATHS}
+
+
+# ---------- Abrechnungskette: Messdaten, Verbrauchsinformation, Heizkostenabrechnung ----------
+@route("GET", "/api/abrechnung")
+def abr_overview(con, **_):
+    return ab.overview(con)
+
+
+@route("GET", "/api/abrechnung/{pid}")
+def abr_detail(con, pid, **_):
+    return ab.detail(con, pid)
+
+
+@route("POST", "/api/abrechnung/{pid}/schaetzen")
+def abr_estimate(con, pid, user, **_):
+    return {"done": ab.estimate(con, pid, user)}
+
+
+@route("POST", "/api/abrechnung/{pid}/bestaetigen")
+def abr_accept(con, pid, body, user, **_):
+    ab.accept(con, pid, body.get("unit", ""), user)
+    return {"ok": True}
+
+
+@route("POST", "/api/abrechnung/{pid}/kosten")
+def abr_costs(con, pid, body, user, **_):
+    return ab.set_costs(con, pid, body, user)
+
+
+@route("POST", "/api/abrechnung/{pid}/berechnen")
+def abr_calc(con, pid, user, **_):
+    return ab.calculate(con, pid, user)
+
+
+@route("POST", "/api/abrechnung/{pid}/freigeben")
+def abr_release(con, pid, user, **_):
+    return {"invoice": ab.release(con, pid, user)}
+
+
+@route("POST", "/api/uvi/{pid}/senden")
+def uvi_send(con, pid, user, **_):
+    return {"sent": ab.send_uvi(con, pid, None, user)}
+
+
+@route("POST", "/api/uvi/senden")
+def uvi_send_all(con, user, **_):
+    return {"sent": ab.send_all_uvi(con, user)}
+
+
+# ---------- Einkauf ----------
+@route("GET", "/api/einkauf")
+def purchasing(con, **_):
+    return ab.purchasing(con)
+
+
+@route("POST", "/api/einkauf/bestellen")
+def purchase(con, body, user, **_):
+    if body.get("all"):
+        return {"orders": ab.order_all(con, user)}
+    return {"orders": [ab.order(con, body.get("warehouse"), body.get("material"), user)]}
+
+
+@route("POST", "/api/einkauf/{po}/wareneingang")
+def goods_receipt(con, po, user, **_):
+    return {"doc": ab.receive(con, po, user)}
+
+
+# ---------- Hauptbuch ----------
+@route("GET", "/api/hauptbuch")
+def general_ledger(con, **_):
+    return {"journal": fibu.journal(con), "balance": fibu.trial_balance(con), "mode": tr.mode(con, "finanzen"),
+            "accounts": fibu.ACCOUNTS, "sap_fi": db.row(con, "SELECT COUNT(*) AS n FROM sap_fi")["n"]}
 
 
 # ---------- Betrieb und Monitoring ----------

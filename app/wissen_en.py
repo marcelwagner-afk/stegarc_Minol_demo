@@ -79,8 +79,20 @@ SAP_EN = {
                   "Maintenance plans with cycles and completion dates become deadlines in STEGARC: calibration exchange, smoke alarm inspection, legionella testing.",
                   "maintenance plan maintenance cycle due calibration exchange deadline"),
     "finanzen": ("All postings land in the Universal Journal. The dunning procedure governs dunning levels, intervals, grace days and fees. The payment program collects SEPA direct debits and clears open items.",
-                 "Stays in SAP FI. STEGARC reads dunning level and open items for the credit check and the dunning agent.",
-                 "dunning dunning procedure payment program direct debit sepa universal journal open items"),
+                 "In SAP FI until full replacement. For the move: chart of accounts, dunning procedure and payment run as rules, balance carry-over at the cut-off date and a parallel run with reconciliation per document.",
+                 "dunning dunning procedure payment program direct debit sepa universal journal open items general ledger"),
+    "messdaten": ("Meter readings are posted as measurement documents to measuring points. Plausibility checks and substitute values often sit in custom logic.",
+                  "Plausibility rules, the substitute value method under § 9a HeizkostenV and the device-to-unit assignment.",
+                  "reading remote reading meter value meter reading plausibility substitute value estimate radio"),
+    "uvi": ("The monthly information to users is built from the radio values and sent via portal or app.",
+            "Content under § 6a HeizkostenV (month, previous month, same month last year, average user) and delivery channels per user.",
+            "consumption information monthly tenant user app"),
+    "abrechnung": ("The heating and hot water cost statement allocates costs by allocation key; assumption: done today with Z programs.",
+                   "Allocation key, hot water share, CO2 tier model, special cases (tenant change, vacancy) and forms.",
+                   "heating cost statement billing hot water allocation key co2 tier model base costs consumption costs"),
+    "einkauf": ("Requirements planning creates purchase proposals from the reorder point; the goods receipt posts quantity and value.",
+                "Reorder points per warehouse, supplier conditions and account determination for the goods receipt.",
+                "purchasing purchase order goods receipt reorder point supplier"),
 }
 
 SOURCES_EN = {

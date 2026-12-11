@@ -12,7 +12,7 @@ import json
 import secrets
 from datetime import date, datetime, timedelta
 
-from . import db, transition as tr
+from . import db, fibu, transition as tr
 from .cases import CASES, BILLING
 from .sap import adapter, SAPError
 
@@ -767,8 +767,8 @@ def feedback(con, oid, actor="System"):
     net = round(sum(l["qty"] * l["price"] for l in lines), 2)
     cn = seq(con, "credit_notes", "GS-", 9001)
     con.execute("INSERT INTO credit_notes VALUES(?,?,?,?,?,?)", (cn, oid, o["partner_id"], json.dumps(lines), net, db.now()))
-    fi = adapter().post_fi(con, "Kreditor-Gutschrift", cn, net)
-    log(con, oid, 8, actor, f"Gutschrift {cn} an den Servicepartner über {eur(net)} netto, Beleg {fi} in SAP FI", system="SAP")
+    fi = fibu.post(con, "Kreditor-Gutschrift", cn, net, oid)
+    log(con, oid, 8, actor, f"Gutschrift {cn} an den Servicepartner über {eur(net)} netto, Beleg {fi} in {fibu.where(con)}", system=fibu.system(con))
     tr.record(con, oid, 8, m)
     set_step(con, oid, 9, "Funkprüfung läuft")
     acceptance(con, oid)
@@ -867,12 +867,12 @@ def billing(con, oid, actor="System"):
         log(con, oid, 10, actor, f"Rechnung {inv} in STEGARC erzeugt, {fmt}")
     if m == "parallel":
         tr.reconcile(con, oid, "faktura", net, net, f"Rechnung {inv}")
-    fi = adapter().post_fi(con, "Debitor-Rechnung", inv, round(net + vat, 2))
+    fi = fibu.post(con, "Debitor-Rechnung", inv, round(net + vat, 2), oid)
     con.execute("INSERT INTO invoices VALUES(?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?)",
                 (inv, oid, o["customer_id"], BILLING[o["billing"]], json.dumps(bill), net, vat, round(net + vat, 2), 0,
                  db.today().isoformat(), due, "offen", 0, cust["payment"], fmt, m, fi))
     log(con, oid, 10, actor, f"Rechnung {inv} über {eur(net + vat)} brutto an {cust['name']}, fällig {due}, {cust['payment']}. "
-        f"Offener Posten {fi} in SAP FI", system="SAP")
+        f"Offener Posten {fi} in {fibu.where(con)}", system=fibu.system(con))
     set_step(con, oid, 11, "Zahlung offen")
 
 
@@ -891,11 +891,12 @@ def pay(con, inv_id, amount, method="Überweisung", actor="Buchhaltung", note=""
     paid = round(inv["paid"] + amount, 2)
     status = "bezahlt" if paid >= inv["gross"] - 0.005 else "teilbezahlt"
     con.execute("UPDATE invoices SET paid=?, status=? WHERE id=?", (paid, status, inv_id))
-    fi = adapter().post_fi(con, "Zahlungseingang", inv_id, amount)
-    log(con, inv["order_id"], 11, actor, f"Zahlungseingang {eur(amount)} auf {inv_id} ({method}), Ausgleich {fi} in SAP FI"
-        + ("" if status == "bezahlt" else f", Rest {eur(inv['gross'] - paid)}"), system="SAP")
-    tr.record(con, inv["order_id"], 11, "sap")
-    if status == "bezahlt" and not db.row(con, "SELECT 1 AS x FROM invoices WHERE order_id=? AND status!='bezahlt'", inv["order_id"]):
+    fi = fibu.post(con, "Zahlungseingang", inv_id, amount, inv["order_id"])
+    log(con, inv["order_id"], 11, actor, f"Zahlungseingang {eur(amount)} auf {inv_id} ({method}), Ausgleich {fi} in {fibu.where(con)}"
+        + ("" if status == "bezahlt" else f", Rest {eur(inv['gross'] - paid)}"), system=fibu.system(con))
+    if inv["order_id"]:
+        tr.record(con, inv["order_id"], 11, tr.mode(con, "finanzen"))
+    if status == "bezahlt" and inv["order_id"] and not db.row(con, "SELECT 1 AS x FROM invoices WHERE order_id=? AND status!='bezahlt'", inv["order_id"]):
         o = get_order(con, inv["order_id"])
         if not o["done_at"]:
             aftercare(con, inv["order_id"])
@@ -911,16 +912,17 @@ def return_debit(con, inv_id, actor="Bank"):
                 (inv_id, -inv["paid"], "Rücklastschrift", db.now(), "Konto nicht gedeckt, Bankgebühr 8,50 €"))
     con.execute("UPDATE invoices SET paid=0, status='Rücklastschrift', gross=gross+8.5, method='Überweisung', due=? WHERE id=?",
                 ((db.today() + timedelta(days=7)).isoformat(), inv_id))
-    adapter().post_fi(con, "Rücklastschrift", inv_id, -inv["paid"])
+    fibu.post(con, "Rücklastschrift", inv_id, -inv["paid"], inv["order_id"])
     set_step(con, inv["order_id"], 11, "Rücklastschrift, Zahlung offen")
     log(con, inv["order_id"], 11, actor, f"Rücklastschrift auf {inv_id}: Bankgebühr 8,50 € weiterbelastet, Zahlung per Überweisung binnen 7 Tagen",
-        kind="warn", system="SAP")
+        kind="warn", system=fibu.system(con))
 
 
-def run_payments(con, actor="SAP FI Zahl- und Mahnlauf"):
+def run_payments(con, actor=None):
     """Lastschrift-Einzug bei Fälligkeit; Mahnstufe 1 ab 7, Stufe 2 ab 21 Tagen Verzug (5 € Gebühr)."""
     t = db.today()
     n = 0
+    actor = actor or f"{fibu.where(con)}: Zahl- und Mahnlauf"
     for inv in db.rows(con, "SELECT * FROM invoices WHERE status!='bezahlt'"):
         due = date.fromisoformat(inv["due"])
         if inv["method"] == "Lastschrift" and inv["status"] == "offen" and t >= due:
@@ -934,7 +936,7 @@ def run_payments(con, actor="SAP FI Zahl- und Mahnlauf"):
             con.execute("UPDATE invoices SET dunning=?, gross=gross+?, status=? WHERE id=?", (level, fee, f"Mahnstufe {level}", inv["id"]))
             set_step(con, inv["order_id"], 11, f"Mahnstufe {level}")
             log(con, inv["order_id"], 11, actor, f"Mahnstufe {level} für {inv['id']} ({late} Tage überfällig)"
-                + (", Mahngebühr 5,00 €" if fee else ""), kind="warn", system="SAP")
+                + (", Mahngebühr 5,00 €" if fee else ""), kind="warn", system=fibu.system(con))
             n += 1
     return n
 

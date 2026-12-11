@@ -33,11 +33,22 @@ PROCESSES = {
                 "z": ["Z_SD_FAKTURA_MIETE", "Z_EINVOICE_XRECH"]},
     "nachsorge": {"label": "Folgeprozesse (Eichfristen, Ferninspektion, Abrechnung)", "steps": [12], "step": 12, "legacy": "SAP",
                   "z": ["Z_RWM_WARTUNG_TERM", "Z_EICHFRIST_LAUF"]},
+    "messdaten": {"label": "Fernablesung und Messdaten", "steps": [], "step": None, "legacy": "SAP", "chain": "abrechnung",
+                  "z": ["Z_MESSWERT_IMPORT", "Z_PLAUSI_SCHAETZ"]},
+    "uvi": {"label": "Monatliche Verbrauchsinformation", "steps": [], "step": None, "legacy": "Portal", "chain": "abrechnung",
+            "z": ["Z_UVI_VERSAND"]},
+    "abrechnung": {"label": "Heiz- und Warmwasserkostenabrechnung", "steps": [], "step": None, "legacy": "SAP", "chain": "abrechnung",
+                   "z": ["Z_HKA_ABRECHNUNG", "Z_HKA_CO2_STUFEN", "Z_HKA_DRUCK"]},
+    "einkauf": {"label": "Einkauf und Wareneingang", "steps": [], "step": None, "legacy": "SAP", "chain": "einkauf",
+                "z": ["Z_MM_BESTELLVORSCHLAG"]},
     "finanzen": {"label": "Finanzbuchhaltung, Zahlungseingang, Mahnwesen", "steps": [11], "step": 11, "legacy": "SAP",
-                 "z": [], "fixed": "sap"},
+                 "z": ["Z_FI_ZAHLLAUF_LS", "Z_FI_MAHNTEXT"]},
 }
 # Ein Prozess darf nur dann im Altsystem laufen, wenn sein Vorgänger dort einen Beleg erzeugt.
 DEPENDS = {"serviceauftrag": "kundenauftrag", "rueckmeldung": "serviceauftrag", "faktura": "kundenauftrag"}
+# Umgekehrte Richtung: ein Prozess darf erst nach STEGARC, wenn sein Zulieferer dort mindestens parallel läuft.
+NEEDS = {"finanzen": ("faktura", "Die Finanzbuchhaltung zieht erst um, wenn die Rechnungen in STEGARC entstehen."),
+         "abrechnung": ("messdaten", "Die Abrechnung braucht die Messdaten mindestens im Parallelbetrieb in STEGARC.")}
 
 PHASES = {
     "heute": {"label": "Heute", "when": "2026", "text": "Dynamics 365 und SAP führen, Logik in Z-Programmen, bis zu sieben Oberflächen.",
@@ -48,15 +59,21 @@ PHASES = {
     "entkoppeln": {"label": "Entkoppeln", "when": "2027",
                    "text": "Prüfungen, Disposition und Folgeprozesse führt STEGARC. Vertrieb und Rückmeldung laufen parallel.",
                    "modes": {"pruefung": "stegarc", "disposition": "stegarc", "nachsorge": "stegarc",
-                             "vertrieb": "parallel", "rueckmeldung": "parallel"}},
+                             "vertrieb": "parallel", "rueckmeldung": "parallel", "messdaten": "parallel", "uvi": "stegarc"}},
     "cleancore": {"label": "Clean Core", "when": "2028",
                   "text": "Vertrieb, Montage und Rückmeldung in STEGARC. SAP nahe am Standard, Rechnung läuft parallel.",
                   "modes": {"pruefung": "stegarc", "disposition": "stegarc", "nachsorge": "stegarc", "vertrieb": "stegarc",
-                            "serviceauftrag": "stegarc", "rueckmeldung": "stegarc", "faktura": "parallel"}},
+                            "serviceauftrag": "stegarc", "rueckmeldung": "stegarc", "faktura": "parallel",
+                            "messdaten": "stegarc", "uvi": "stegarc", "abrechnung": "parallel", "einkauf": "parallel"}},
     "ziel": {"label": "Zielbild", "when": "ab 2029",
-             "text": "Anfrage bis Rechnung in STEGARC. SAP FI führt Finanzen, Zahlungseingang und Mahnwesen.",
+             "text": "Anfrage bis Rechnung und die ganze Abrechnungskette in STEGARC. SAP FI führt Finanzen, Zahlungseingang und Mahnwesen.",
              "modes": {p: "stegarc" for p in ("vertrieb", "kundenauftrag", "pruefung", "serviceauftrag", "disposition",
-                                             "rueckmeldung", "faktura", "nachsorge")}},
+                                             "rueckmeldung", "faktura", "nachsorge", "messdaten", "uvi", "abrechnung", "einkauf")}},
+    "voll": {"label": "Vollablösung", "when": "ab 2030",
+             "text": "Alle Prozesse einschließlich Finanzbuchhaltung, Zahlungseingang und Mahnwesen in STEGARC. "
+                     "SAP wird nach der Datenübernahme abgeschaltet und bleibt als lesendes Archiv.",
+             "modes": {p: "stegarc" for p in ("vertrieb", "kundenauftrag", "pruefung", "serviceauftrag", "disposition", "rueckmeldung",
+                                             "faktura", "nachsorge", "messdaten", "uvi", "abrechnung", "einkauf", "finanzen")}},
 }
 DEFAULT_PHASE = "layer"
 
@@ -89,6 +106,9 @@ def problems(m):
         if m[parent] == "stegarc" and m[child] != "stegarc":
             out.append(f"„{PROCESSES[child]['label']}“ braucht einen SAP-Beleg aus „{PROCESSES[parent]['label']}“. "
                        f"Erst „{PROCESSES[child]['label']}“ auf STEGARC umstellen.")
+    for proc, (pre, text) in NEEDS.items():
+        if m.get(proc) == "stegarc" and m.get(pre) == "sap":
+            out.append(text)
     return out
 
 
@@ -98,12 +118,15 @@ def _write(con, process, new, actor, note=""):
     if not old or old["mode"] != new:
         con.execute("INSERT INTO transition_log(ts,process,old,new,actor,note) VALUES(?,?,?,?,?,?)",
                     (db.now(), process, old["mode"] if old else None, new, actor, note))
+        if process == "finanzen" and new in ("stegarc", "parallel"):
+            from . import fibu
+            fibu.migrate(con, actor)
 
 
 def set_mode(con, process, new, actor):
     from .workflow import RuleError
     if process not in PROCESSES or PROCESSES[process].get("fixed"):
-        raise RuleError("Dieser Prozess bleibt in SAP FI")
+        raise RuleError("Dieser Prozess ist nicht umstellbar")
     if new not in MODES:
         raise RuleError("Modus unbekannt")
     cur = mode(con, process)
@@ -184,6 +207,10 @@ def summary(con):
             s = json.loads(o["systems"] or "{}").get(str(meta["step"]))
             if s in runs and not meta.get("fixed"):
                 runs[s] += 1
+        if not meta["steps"] or p == "finanzen":
+            n = con.execute("SELECT COUNT(*) FROM recon WHERE process=?", (p,)).fetchone()[0]
+            if m[p] == "parallel":
+                runs["parallel"] = max(runs["parallel"], n)
         out.append({"process": p, **meta, "mode": m[p], "runs": runs, "recon": recon_stats(con, p)})
     movable = [x for x in out if not x.get("fixed")]
     done = [o for o in orders if o["done_at"]]

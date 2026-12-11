@@ -233,7 +233,7 @@ def test_agents():
 def test_sapwissen():
     from app import api
     s, o = api.dispatch("GET", "/api/sapwissen", {})
-    assert s == 200 and o["total"] == 9 and o["mapped"] == 0
+    assert s == 200 and o["total"] == 13 and o["mapped"] == 0
     for _ in range(4):
         s, o = api.dispatch("POST", "/api/sapwissen/faktura", {}, {})
     assert next(p for p in o["processes"] if p["process"] == "faktura")["stage"] == 3 and o["mapped"] == 1
@@ -251,3 +251,39 @@ def test_twin():
     w = G("/api/whatif", {"units": "4000", "per_job": "10", "cap": "50"})
     assert w["best"]["jobs"] == 440.0 and w["worst"]["jobs"] == 500.0
     assert w["worst"]["capacity"] < w["best"]["capacity"]
+
+
+def test_erp_abrechnung_einkauf_hauptbuch():
+    """Abrechnungskette, Einkauf und Hauptbuch, im Altsystem und nach Vollablösung."""
+    from app import api
+    api.dispatch("POST", "/api/admin/reset", {}, {})
+    s, o = api.dispatch("GET", "/api/abrechnung", {})
+    assert s == 200 and o["properties"]
+    pid = o["properties"][0]["id"]
+    assert api.dispatch("POST", f"/api/abrechnung/{pid}/schaetzen", {}, {})[0] == 200
+    s, calc = api.dispatch("POST", f"/api/abrechnung/{pid}/berechnen", {}, {})
+    assert s == 200 and calc["total"] > 0 and 0 < calc["ww_share"] < 1
+    assert 0 <= calc["co2"]["landlord_share"] <= 0.95
+    assert abs(calc["co2"]["landlord_eur"] + calc["co2"]["tenant_eur"] - calc["co2"]["cost"]) < 0.05
+    s, rel = api.dispatch("POST", f"/api/abrechnung/{pid}/freigeben", {}, {})
+    assert s == 200 and rel["invoice"].startswith("RE-")
+    s, u = api.dispatch("POST", "/api/uvi/senden", {}, {})
+    assert s == 200 and u["sent"] > 0
+    s, b = api.dispatch("POST", "/api/einkauf/bestellen", {}, {"all": True})
+    assert s == 200 and b["orders"]
+    assert api.dispatch("POST", f"/api/einkauf/{b['orders'][0]}/wareneingang", {}, {})[0] == 200
+    # Vollablösung: STEGARC-Hauptbuch führt, Soll = Haben
+    s, _ = api.dispatch("POST", "/api/transition/phase/voll", {}, {})
+    assert s == 200
+    s, hb = api.dispatch("GET", "/api/hauptbuch", {})
+    assert s == 200 and hb["mode"] == "stegarc"
+    pid2 = o["properties"][1]["id"]
+    # Ausreißer werden geprüft und bestätigt, fehlende Werte geschätzt
+    for r in api.dispatch("GET", f"/api/abrechnung/{pid2}", {})[1]["check"]["rows"]:
+        if r["issue"] and "Median" in r["issue"]:
+            assert api.dispatch("POST", f"/api/abrechnung/{pid2}/bestaetigen", {}, {"unit": r["unit"]})[0] == 200
+    api.dispatch("POST", f"/api/abrechnung/{pid2}/schaetzen", {}, {})
+    for st in ("berechnen", "freigeben"):
+        assert api.dispatch("POST", f"/api/abrechnung/{pid2}/{st}", {}, {})[0] == 200
+    s, hb = api.dispatch("GET", "/api/hauptbuch", {})
+    assert hb["balance"]["balanced"] and hb["balance"]["docs"] > 0

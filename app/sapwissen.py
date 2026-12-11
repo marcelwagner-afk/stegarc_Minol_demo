@@ -62,8 +62,28 @@ KNOW = {
     "finanzen": {
         "objects": ["Universal Journal (ACDOCA)", "Offene Posten", "Zahlungen und Mahnungen"],
         "config": ["Kontenplan und Kontenfindung", "Mahnverfahren", "Zahlprogramm"],
-        "extract": ["cds", "slt", "cust"], "control": "Journal Entry API (bleibt SAP)",
-        "deps": ["Bleibt in SAP FI, STEGARC liefert Belege zu"]},
+        "extract": ["cds", "slt", "cust"], "control": "Journal Entry API, solange SAP FI führt",
+        "deps": ["Bis zur Vollablösung in SAP FI; danach STEGARC-Hauptbuch mit Saldenübernahme"]},
+    "messdaten": {
+        "objects": ["Messpunkte und Zählerstände (IMPTT, IMRG)", "Ablesebelege der Fernablesung", "Ersatzwertverfahren (Z-Logik)"],
+        "config": ["Plausibilitätsregeln", "Ableseeinheiten und Termine"],
+        "extract": ["cds", "slt", "abap"], "control": "Messbelege anlegen (Measurement Document API)",
+        "deps": ["Gerätebestand aus der Rückmeldung", "Annahme: Ablesedaten liegen heute in SAP, im Workshop prüfen"]},
+    "uvi": {
+        "objects": ["Monatswerte je Nutzeinheit", "Versandprotokoll an Nutzer"],
+        "config": ["Versandkanäle (App, E-Mail, Post)", "Vergleichswerte Durchschnittsnutzer"],
+        "extract": ["slt", "log"], "control": "Portal-Schnittstelle",
+        "deps": ["Fernablesbare Ausstattung", "Messdaten je Monat"]},
+    "abrechnung": {
+        "objects": ["Abrechnungseinheiten und Nutzeinheiten", "Kostenerfassung der Verwaltung", "Einzelabrechnungen"],
+        "config": ["Verteilerschlüssel (Grund- und Verbrauchsanteil)", "CO2-Stufenmodell", "Formulare"],
+        "extract": ["cds", "cust", "abap"], "control": "Abrechnungsergebnis als Beleg zurück an SAP, solange SAP führt",
+        "deps": ["Plausible Messdaten", "Rechnung für den Abrechnungsdienst", "Annahme: Abrechnung heute in SAP mit Z-Programmen, im Workshop prüfen"]},
+    "einkauf": {
+        "objects": ["Bestellungen (EKKO/EKPO)", "Wareneingänge (MATDOC)", "Dispositionsparameter je Material und Werk"],
+        "config": ["Dispositionsmerkmal und Meldebestand", "Bewegungsarten", "Kontenfindung Wareneingang"],
+        "extract": ["cds", "slt", "cust"], "control": "API_PURCHASEORDER_PROCESS_SRV, Wareneingang über Materialbeleg",
+        "deps": ["Lagerbestände aller Lager", "Wareneingang bucht in die Finanzbuchhaltung"]},
 }
 
 
@@ -86,7 +106,16 @@ LOGIC = {
     "nachsorge": ("Ein Wartungsplan erzeugt zur Fälligkeit ein Abrufobjekt: Meldung, Auftrag oder Leistungserfassungsblatt für Fremdfirmen. Strategien legen die Zyklen fest; das Erledigungsdatum kann die nächste Terminierung bestimmen. Änderungsbelege halten fest, wer welchen Abruf ausgelöst hat.",
                   "Wartungspläne mit Zyklen und Erledigungsdaten werden Fristen in STEGARC: Eichtausch, Rauchwarnmelderprüfung, Legionellenprüfung."),
     "finanzen": ("Alle Buchungen landen im Universal Journal. Das Mahnverfahren regelt Mahnstufen, Intervalle, Kulanztage und Gebühren. Das Zahlprogramm zieht SEPA-Lastschriften ein und gleicht offene Posten aus.",
-                 "Bleibt in SAP FI. STEGARC liest Mahnstufe und offene Posten für Bonitätsprüfung und Mahnagent."),
+                 "Bis zur Vollablösung in SAP FI. Für den Umzug: Kontenplan, Mahnverfahren und Zahlprogramm als Regeln, "
+                 "Saldenübernahme zum Stichtag und Parallelbetrieb mit Abstimmung je Beleg."),
+    "messdaten": ("Zählerstände werden als Messbelege zu Messpunkten gebucht. Plausibilität und Ersatzwerte stecken oft in eigener Logik.",
+                  "Plausibilitätsregeln, Ersatzwertverfahren nach § 9a HeizkostenV und die Zuordnung Gerät → Nutzeinheit."),
+    "uvi": ("Die monatliche Information an die Nutzer entsteht aus den Funkwerten und geht über Portal oder App.",
+            "Inhalte nach § 6a HeizkostenV (Monat, Vormonat, Vorjahresmonat, Durchschnittsnutzer) und Versandkanäle je Nutzer."),
+    "abrechnung": ("Die Heiz- und Warmwasserkostenabrechnung verteilt die Kosten nach Verteilerschlüssel; Annahme: heute mit Z-Programmen.",
+                   "Verteilerschlüssel, Warmwasseranteil, CO2-Stufenmodell, Sonderfälle (Nutzerwechsel, Leerstand) und Formulare."),
+    "einkauf": ("Die Bedarfsplanung erzeugt Bestellvorschläge aus Meldebestand; der Wareneingang bucht Bestand und Wert.",
+                "Meldebestände je Lager, Lieferantenkonditionen und die Kontenfindung für den Wareneingang."),
 }
 
 # Was SAP selbst für den Übergang liefert und wie STEGARC es nutzt

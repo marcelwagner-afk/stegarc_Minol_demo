@@ -46,8 +46,8 @@ function flowHTML(modes) {
   return META.steps.map(([n, t, proc]) => { const m = stepMode(proc, modes);
     const leg = legacyName(proc);
     let short = {sap: leg === 'Dynamics 365' ? 'Dynamics' : leg, parallel: (leg === 'Dynamics 365' ? 'Dynamics' : leg) + ' + STEGARC', stegarc: 'STEGARC', app: 'STEGARC App'}[m];
-    if (proc === 'finanzen') short = 'SAP FI';
-    if (proc === 'faktura' && m === 'stegarc') short = 'STEGARC → SAP FI';
+    if (proc === 'finanzen') short = {sap: 'SAP FI', parallel: 'SAP FI + STEGARC', stegarc: 'STEGARC'}[m];
+    if (proc === 'faktura' && m === 'stegarc' && modes.finanzen !== 'stegarc') short = 'STEGARC → SAP FI';
     return `<div class="fc"><div class="band m-${m}">${esc(short)}</div><div class="nm">${n}. ${esc(t)}<span>${esc(MODE_LABEL[m])}</span></div></div>`; }).join('');
 }
 const legendHTML = () => ['sap', 'parallel', 'stegarc', 'app'].map(m => `<span><i class="m-${m}"></i>${MODE_LABEL[m]}</span>`).join('');
@@ -265,7 +265,7 @@ async function loadTransition() {
   $('#t_kpis').innerHTML = [[Math.round(t.share_stegarc * 100) + ' %', 'Prozesse führt STEGARC'], [`${t.z_retired.length}/${t.z_total.length}`, 'Z-Objekte entfallen'],
     [t.sap_calls_per_order ?? '–', 'Altsystem-Zugriffe je Auftrag'], [open_, 'offene Abweichungen']].map(([v, l]) => `<div><b>${esc(v)}</b><span>${esc(l)}</span></div>`).join('');
   $('#t_proc').innerHTML = '<tr><th>Prozess</th><th>System of Record</th><th>Aufträge</th><th>Abstimmung</th><th>Z-Objekte</th></tr>' + t.processes.map(p => `<tr>
-    <td><b>${esc(p.label)}</b><div class="small muted">Schritt ${p.steps.join(', ')} · heute ${esc(p.legacy)}</div></td>
+    <td><b>${esc(p.label)}</b><div class="small muted">${p.steps.length ? 'Schritt ' + p.steps.join(', ') : (p.chain === 'einkauf' ? 'Einkauf' : 'Abrechnungskette')} · heute ${esc(p.legacy)}</div></td>
     <td>${p.fixed ? '<span class="sys" data-s="SAP">SAP FI bleibt führend</span>' : `<div class="seg">${['sap', 'parallel', 'stegarc'].map(m => `<button class="${m}" data-p="${p.process}" data-m="${m}" aria-pressed="${p.mode === m}">${{sap: p.legacy === 'Dynamics 365' ? 'Dynamics' : 'SAP', parallel: 'Parallel', stegarc: 'STEGARC'}[m]}</button>`).join('')}</div>`}</td>
     <td class="small">${p.fixed ? '' : `Alt ${p.runs.sap} · par. ${p.runs.parallel} · STEGARC ${p.runs.stegarc}`}</td>
     <td class="small">${p.recon.cases ? `${p.recon.cases} Fälle, ${p.recon.diffs} Abw.${p.recon.open ? `, <b style="color:var(--mag)">${p.recon.open} offen</b>` : ''}` : '–'}</td>
@@ -449,7 +449,7 @@ const LSTEP = {
   8: [3, ['Rückmeldung'], 'Geräte gescannt, Fotos, Unterschrift. Unvollständiges geht nicht durch.'],
   9: [2, ['Abnahme und', 'Funkprüfung'], 'Alle Geräte senden? Dann Abnahme. Gutschrift an den Servicepartner.'],
   10: [4, ['Rechnung'], 'Rechnung und XRechnung aus Auftrag, Mehrmengen und Folgeterminen.'],
-  11: [4, ['Zahlungs-', 'eingang'], 'Zahlung, Teilzahlung oder Lastschrift. Mahnwesen bei Verzug. Bleibt in SAP FI.'],
+  11: [4, ['Zahlungs-', 'eingang'], 'Zahlung, Teilzahlung oder Lastschrift. Mahnwesen bei Verzug. SAP FI bis zur Vollablösung, danach STEGARC-Hauptbuch.'],
   12: [2, ['Folge-', 'prozesse'], 'Eichtausch, Ferninspektion, erste Heizkostenabrechnung, Jahresrechnung für den Vertrag.'],
 };
 const LVAR = [[7, 6, 'nicht angetroffen: Folgetermin', 'b'], [9, 7, 'Funk fehlt: Nacharbeit', 'a'], [4, 4, 'Bonität knapp: Freigabe', 'e'], [11, 11, 'Rücklastschrift, Mahnung', 'b']];

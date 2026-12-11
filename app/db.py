@@ -138,8 +138,10 @@ def init(reset: bool = False):
         _offset_cache["v"] = int(r["v"]) if r else 0
         if not row(con, "SELECT 1 AS x FROM catalog LIMIT 1"):
             seed(con)
-        from . import transition
+        from . import transition, fibu, abrechnung
         transition.init(con)
+        fibu.init(con)
+        abrechnung.init(con)
 
 
 # Beispielpreise (netto, €). Minol veröffentlicht keine Preise.
